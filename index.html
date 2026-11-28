@@ -2131,12 +2131,17 @@ body:not(.loading) #app:not([hidden]) .view:not([hidden]){animation:fadeIn .7s c
 
 /* ---- séquence : l'intro s'éteint lentement, fond sombre seul, puis l'attente (si longue), puis le compteur ---- */
 #home.went-go .home-art{opacity:0;transition:opacity 1.6s ease}
-#home.went .home-title,#home.went #btn-dir,#home.went #btn-other,#home.went #st-dir{display:none!important}
 .dis{animation:disOut 1.2s cubic-bezier(.45,0,.25,1) var(--dd,0ms) both!important}
 @keyframes disOut{0%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:0;transform:translate3d(0,-10px,0)}}
 #home.busy .home-busy{animation:busyIn .8s ease 2s both}
 #home.busy.fin .home-busy{animation:busyOut .6s cubic-bezier(.4,0,.2,1) both}
 #home .dis,#home .home-load .dis,#home .home-load .home-open.dis,#home #btn-other.dis{animation:disOut 1.2s cubic-bezier(.45,0,.25,1) var(--dd,0ms) both!important}
+
+/* ---- le message d'attente est posé au centre de l'écran, hors du flux : rien ne bouge quand il apparaît ---- */
+#home>.home-busy{position:absolute;left:50%;top:50%;margin:-34px 0 0 -130px;width:260px;min-width:0;z-index:3}
+#home.busy>.home-busy{display:flex;animation:busyIn .9s ease .8s both}
+#home.busy.fin>.home-busy{animation:busyOut .6s cubic-bezier(.4,0,.2,1) both}
+#home.went .home-title,#home.went #btn-dir,#home.went #btn-other,#home.went #st-dir{visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -2149,6 +2154,7 @@ body:not(.loading) #app:not([hidden]) .view:not([hidden]){animation:fadeIn .7s c
     <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><i class="blob b4"></i>
   </div>
   <button class="themebtn wtheme" type="button"></button>
+<div class="home-busy" id="home-busy" role="status" aria-live="polite"><div class="busy-track" aria-hidden="true"><i id="busy-bar"></i></div><span id="busy-msg">Ouverture de ton encyclopédie…</span></div>
   <div class="home-in">
     <div class="home-num" id="home-num">0</div>
     <div class="home-lbl" id="home-lbl">espèces débloquées</div>
@@ -2159,7 +2165,6 @@ body:not(.loading) #app:not([hidden]) .view:not([hidden]){animation:fadeIn .7s c
       <button class="btn primary home-open slide" id="btn-dir" type="button" aria-label="Commencer"><i class="sl-fill"></i><span class="sl-t">Commencer</span></button>
       <span class="state" id="st-dir">Choisis ton dossier <b>Encyclopedie</b> (avec <b>Saves</b> et <b>Photos</b>)</span>
       <button class="linkbtn" id="btn-other" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Choisir un autre dossier</span></button>
-      <div class="home-busy" id="home-busy" role="status" aria-live="polite"><div class="busy-track" aria-hidden="true"><i id="busy-bar"></i></div><span id="busy-msg">Ouverture de ton encyclopédie…</span></div>
       <div id="w-error" role="alert"></div>
       <button class="linkbtn" id="btn-demo" type="button">Essayer avec des données d'exemple</button>
       <p class="w-note">Rien n'est envoyé nulle part : tout est lu dans ton navigateur. Seuls les fonds de carte détaillés sont téléchargés depuis internet.</p>
@@ -4686,8 +4691,8 @@ function bindUI() {
     const cycle = () => { m.classList.add('out'); busyMT = setTimeout(() => { busyI = (busyI + 1) % BUSY_MSGS.length; m.textContent = BUSY_MSGS[busyI]; m.classList.remove('out'); }, 550); };
     /* la barre avance toujours un peu (même si une étape est longue), et saute en avant quand une étape se termine */
     busyT = setInterval(() => {
-      const t = (Date.now() - busyT0) / 1000, creep = 0.92 * (1 - Math.exp(-t / 14));
-      busyShown = Math.max(busyShown, Math.min(0.97, Math.max(busyReal, creep * Math.max(0.4, busyReal > 0 ? 1 : 0.4))));
+      const t = (Date.now() - busyT0) / 1000, creep = t < 0.8 ? 0 : 0.94 * (1 - Math.exp(-(t - 0.8) / 1.5));
+      busyShown = Math.max(busyShown, Math.min(0.97, creep));
       bar.style.width = (busyShown * 100).toFixed(1) + '%';
       if (Date.now() - lastCyc > 3400) { lastCyc = Date.now(); cycle(); }   // une phrase reste ~3 s, fondu de 0,5 s
     }, 200);
@@ -4783,7 +4788,7 @@ function bindUI() {
       S.files = new Map(); imgs.forEach(f => S.files.set(baseName(f.name), f));
       S.sounds = auds.map(f => { const r = rel(f).split('/'); const i = r.findIndex(x => x.toLowerCase() === 'sons'); return { rel: r.slice(i + 1).join('/'), name: f.name, file: f }; });
       setProg(0.65); await paintNow(); const tP = Date.now(); S.data = await dataFromBufferAsync(await xls[0].arrayBuffer()); S.demo = false; S.tParse = (Date.now() - tP) / 1000; setProg(0.85);
-      const rest = 1700 - (Date.now() - busyT0); if (rest > 0) await new Promise(r => setTimeout(r, rest));
+      const rest = 2800 - (Date.now() - busyT0); if (rest > 0) await new Promise(r => setTimeout(r, rest));
       okLoad = true; S.fsRoot = fsHandle || null; if (fsHandle) { fsSet(fsHandle); $('#btn-other').hidden = false; }
       const tG = Date.now(); start(); S.tStart = (Date.now() - tG) / 1000; setProg(1);
       try { console.log('[chargement] dossier ' + (S.tScan || 0).toFixed(1) + ' s · classeur ' + (S.tParse || 0).toFixed(1) + ' s · affichage ' + S.tStart.toFixed(1) + ' s'); } catch (_) { /* rien */ }
@@ -5451,7 +5456,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.28';
+const ENC_VERSION = '2026-11-28.29';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
