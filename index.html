@@ -2111,6 +2111,17 @@ html:not([data-theme=dark]) .dis-wave{background:radial-gradient(circle,transpar
 html[data-theme=dark] #home .home-bg.on{opacity:.16}
 #home .home-num{font-family:"EncNum",system-ui,sans-serif;font-weight:300;letter-spacing:-.04em;font-feature-settings:"tnum" 1,"lnum" 1}
 #home .home-lbl{font-family:"EncNum",system-ui,sans-serif;font-weight:400;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(.8rem,1.7vw,1.05rem);margin-right:-.32em;margin-top:6px}
+
+/* enchaînements : l'attente se retire en fondu, puis le compteur se révèle */
+#home.busy.fin .home-busy{animation:busyOut .6s cubic-bezier(.4,0,.2,1) both}
+@keyframes busyOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-8px,0)}}
+#home .home-num,#home .home-lbl{transition:opacity 1.1s cubic-bezier(.25,.6,.25,1) .15s,visibility 0s}
+#home .home-swipe{transition:opacity 1.2s ease 1.1s,visibility 0s}
+body.pwa.wco header.top .brand h1{-webkit-app-region:no-drag;app-region:no-drag;cursor:pointer}
+
+#home{transition:transform .95s cubic-bezier(.6,0,.15,1),opacity .85s cubic-bezier(.4,0,.2,1),visibility 0s .95s;will-change:transform,opacity}
+#home.leave{transform:translate3d(0,-104%,0)}
+body:not(.loading) #app:not([hidden]) .view:not([hidden]){animation:fadeIn .7s cubic-bezier(.25,.6,.25,1) both}
 </style>
 </head>
 <body>
@@ -4211,7 +4222,14 @@ function loadSoundDurations(sp) {
 }
 
 function start() {
-  $('#app').hidden = false; $('#home').classList.remove('wait'); document.body.classList.remove('loading');
+  const h = $('#home');
+  if (h && h.classList.contains('busy') && !h.classList.contains('fin') && !reduceMotion()) {   // l'attente s'efface en douceur avant que le compteur n'apparaisse
+    const bar = $('#busy-bar'); if (bar) bar.style.width = '100%';
+    setTimeout(() => { h.classList.add('fin'); setTimeout(() => { startNow(); h.classList.remove('fin'); }, 620); }, 380);
+  } else startNow();
+}
+function startNow() {
+  $('#app').hidden = false; $('#home').classList.remove('wait'); document.body.classList.remove('loading'); if (S.busyOff) S.busyOff();
   document.body.classList.toggle('has-banner', S.demo); $('#demo-banner').hidden = !S.demo;
   attachSounds(); setupFilters(); applyPrefs(); updateStatus(); S.ready = false; S.tree = null; S.dexPath = []; showView('bureau'); bdInit();
   showHome();
@@ -4280,7 +4298,7 @@ function leaveHome() {
   if (!S.homeOpen) return; S.homeOpen = false; setTimeout(warmCrops, 900); const h = $('#home');
   h.style.transform = ''; h.style.opacity = ''; h.classList.add('leave');
   showView('bureau');
-  setTimeout(() => { if (!S.homeOpen) h.hidden = true; }, 750);
+  setTimeout(() => { if (!S.homeOpen) h.hidden = true; }, 1000);
 }
 function bindHome() {
   const h = $('#home'); let y0 = null, t0 = 0, dy = 0, wh = 0, wt = 0;
@@ -4601,6 +4619,7 @@ function bindUI() {
     w.style.width = w.style.height = Math.round(W * 1.5) + 'px';
     setTimeout(() => targets.forEach(el => el.classList.remove('dis')), 1700);
   }
+  S.busyOff = () => setBusy(false);
   function setBusy(on) {
     const h = $('#home'), m = $('#busy-msg'), bar = $('#busy-bar'); if (!h || !m) return;
     if (!on) { clearInterval(busyT); clearTimeout(busyMT); h.classList.remove('busy'); return; }
@@ -5375,7 +5394,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.25';
+const ENC_VERSION = '2026-11-28.26';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
