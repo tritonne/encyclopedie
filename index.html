@@ -1428,7 +1428,8 @@ nav.tabs button[aria-selected="true"]{background:color-mix(in srgb,#fff 22%,tran
 /* écran d'attente pendant le chargement */
 .home-busy{display:none;flex-direction:column;align-items:center;gap:26px;min-width:260px}
 #home.busy .home-busy{display:flex;animation:busyIn .5s ease both}
-#home.busy #btn-dir,#home.busy #btn-other{display:none}
+#home.busy #btn-dir,#home.busy #btn-other,#home.busy .home-title,#home.busy #st-dir{visibility:hidden;transition:visibility 0s 1s}
+#home.busy .home-load .home-busy{animation-delay:.85s}
 .busy-ring{width:46px;height:46px;border-radius:50%;border:3px solid color-mix(in srgb,var(--ink) 14%,transparent);border-top-color:var(--teal);animation:busySpin .9s linear infinite}
 #busy-msg{font-size:1.05rem;color:var(--ink2);text-align:center;transition:opacity .32s ease,transform .32s ease}
 #busy-msg.out{opacity:0;transform:translateY(6px)}
@@ -2097,6 +2098,18 @@ nav.tabs#drawer button span,nav.tabs#drawer:hover button span{opacity:1!importan
 .home-load .home-open.slide:active{transform:scale(.98)}
 .home-open .sl-fill{display:none}
 .home-open .sl-t{opacity:1!important}
+
+/* ---- Commencer : dissolution en onde douce, flottante ---- */
+.dis{animation:disOut 1s cubic-bezier(.4,0,.2,1) var(--dd,0ms) both!important;pointer-events:none}
+@keyframes disOut{0%{opacity:1;transform:none;filter:blur(0)}35%{opacity:.85;transform:translateY(-3px) scale(1.012)}100%{opacity:0;transform:translateY(-16px) scale(1.045);filter:blur(7px)}}
+.dis-wave{position:absolute;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,transparent 46%,color-mix(in srgb,#fff 9%,transparent) 58%,color-mix(in srgb,#fff 3%,transparent) 70%,transparent 78%);filter:blur(14px)}
+html:not([data-theme=dark]) .dis-wave{background:radial-gradient(circle,transparent 46%,color-mix(in srgb,var(--teal) 12%,transparent) 58%,color-mix(in srgb,var(--teal) 4%,transparent) 70%,transparent 78%)}
+
+/* ---- écran du compteur : fond sombre (lisible), chiffres fins et sobres ---- */
+#home .home-bg.on{opacity:.2}
+html[data-theme=dark] #home .home-bg.on{opacity:.16}
+#home .home-num{font-weight:200;letter-spacing:-.045em;font-feature-settings:"tnum" 1,"lnum" 1}
+#home .home-lbl{font-weight:300;letter-spacing:.32em;text-transform:uppercase;font-size:clamp(.8rem,1.7vw,1.05rem);margin-right:-.32em;margin-top:6px}
 </style>
 </head>
 <body>
@@ -3223,16 +3236,16 @@ function ffLayer() {
 const FX_GOLD = ['#f4b41a', '#f7c548', '#ffd978', '#e9a30f'];
 /* Explosion : les lucioles partent très vite, puis flottent un moment avant de s'éteindre */
 function ffBoom(el, n, reach, cols, big) {
-  const layer = $('#home-rip') || ffLayer(), r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const layer = $('#home-rip') || ffLayer(), r = homeRect(el), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   for (let i = 0; i < n; i++) {
-    const p = document.createElement('i'), sz = (4 + Math.random() * 6) * (big || 1), a = Math.random() * Math.PI * 2, d = reach * (0.35 + Math.random() * 0.75);
+    const p = document.createElement('i'), sz = (4 + Math.random() * 6) * (big || 1), a = Math.random() * Math.PI * 2, ex = r.width / 2 + 26, ey = r.height / 2 + 22, d0 = 1 / Math.hypot(Math.cos(a) / ex, Math.sin(a) / ey), d = d0 + reach * (0.2 + Math.random() * 0.65), sx = cx + Math.cos(a) * d0, sy = cy + Math.sin(a) * d0;
     p.className = 'ff'; p.style.cssText = 'width:' + sz + 'px;height:' + sz + 'px;background:' + cols[0];
     const T = (x, y, s) => 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')', bx = cx + Math.cos(a) * d, by = cy + Math.sin(a) * d;
     const fx = bx + (Math.random() - 0.5) * 36, fy = by - 18 - Math.random() * 24;
     p.style.visibility = 'visible'; layer.appendChild(p);
     /* éclatement très rapide, puis flottement léger pendant lequel elles s'éteignent peu à peu */
     p.animate([
-      { transform: T(cx, cy, 0.3), opacity: 0, easing: 'cubic-bezier(.05,.85,.15,1)' },
+      { transform: T(sx, sy, 0.3), opacity: 0, easing: 'cubic-bezier(.05,.85,.15,1)' },
       { transform: T(bx, by, 1), opacity: 1, offset: 0.14, easing: 'ease-out' },
       { transform: T((bx + fx) / 2, (by + fy) / 2, 0.85), opacity: 0.6, offset: 0.55, easing: 'ease-out' },
       { transform: T(fx, fy, 0.6), opacity: 0 }
@@ -4208,13 +4221,20 @@ function setHomeBg() {
   const p = list[Math.floor(Math.random() * list.length)], u = photoURL(p.file), im = new Image();
   im.onload = () => { bg.style.backgroundImage = 'url("' + u + '")'; bg.classList.add('on'); }; im.src = u;
 }
+/* zone à épargner : le nombre ET son libellé */
+function homeRect(el) {
+  const r = el.getBoundingClientRect(), l = $('#home-lbl'); if (el.id !== 'home-num' || !l) return r;
+  const q = l.getBoundingClientRect(), x0 = Math.min(r.left, q.left), x1 = Math.max(r.right, q.right), y0 = Math.min(r.top, q.top), y1 = Math.max(r.bottom, q.bottom);
+  return { left: x0, top: y0, width: x1 - x0, height: y1 - y0 };
+}
 /* Onde en forme de goutte d'eau : chaque nombre fait vibrer l'écran, le dernier en grand */
 function drop(el, color, big) {
-  const box = $('#home-rip'); if (!box) return; const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, W = Math.hypot(innerWidth, innerHeight);
+  const box = $('#home-rip'); if (!box) return; const r = homeRect(el), cx = r.left + r.width / 2, cy = r.top + r.height / 2, W = Math.hypot(innerWidth, innerHeight);
+  const D0 = Math.hypot(r.width, r.height) + 36;   // l'onde naît juste à l'extérieur du nombre : rien ne passe dessus ni dessous
   const ring = (delay, dMax, dur, op, w) => {
     const i = document.createElement('i'); i.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;border:' + w + 'px solid ' + color;
     box.appendChild(i);
-    i.animate([{ width: '40px', height: '40px', opacity: 0 }, { width: dMax * 0.12 + 'px', height: dMax * 0.12 + 'px', opacity: op, offset: 0.08 }, { width: dMax + 'px', height: dMax + 'px', opacity: 0 }], { duration: dur, delay, easing: 'cubic-bezier(.12,.6,.25,1)', fill: 'both' }).onfinish = () => i.remove();
+    i.animate([{ width: D0 + 'px', height: D0 + 'px', opacity: 0 }, { width: D0 + (dMax - D0) * 0.1 + 'px', height: D0 + (dMax - D0) * 0.1 + 'px', opacity: op, offset: 0.08 }, { width: Math.max(dMax, D0 + 40) + 'px', height: Math.max(dMax, D0 + 40) + 'px', opacity: 0 }], { duration: dur, delay, easing: 'cubic-bezier(.12,.6,.25,1)', fill: 'both' }).onfinish = () => i.remove();
   };
   if (big) { [0, 140, 300, 480, 700].forEach((d, k) => ring(d, W * (2.2 - k * 0.1), 2600, 0.8 - k * 0.1, 4 - k * 0.5)); }
   else { ring(0, Math.min(W * 0.9, 760), 1500, 0.4, 2.5); ring(110, Math.min(W * 0.6, 520), 1300, 0.28, 1.8); }
@@ -4569,11 +4589,22 @@ function bindUI() {
   const BUSY_MSGS = ['Ouverture de ton encyclopédie…', 'Je range tes photos…', 'J’écoute les cris et les chants…', 'Je dessine la carte…', 'Je réveille les oiseaux…', 'Je compte tes espèces…', 'Je range les plumes et les poils…', 'Je prépare ton Pokédex…', 'Encore un instant, la nature prend son temps…', 'Presque prêt, merci de ta patience…'];
   let busyT = null, busyMT = null, busyI = 0, busyT0 = 0, busyReal = 0, busyShown = 0;
   const setProg = f => { busyReal = Math.max(busyReal, Math.min(1, f)); };
+  /* « Commencer » : tout s'efface dans une onde douce partie du bouton (sans traits), puis la barre d'attente apparaît */
+  function dissolveHome() {
+    const h = $('#home'), btn = $('#btn-dir'); if (!h || !btn || reduceMotion()) return;
+    const r = btn.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, W = Math.hypot(innerWidth, innerHeight);
+    const targets = [$('.home-title'), btn, $('#st-dir'), $('#btn-other'), $('.themebtn.wtheme')].filter(Boolean);
+    targets.forEach(el => { const b = el.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - cx, b.top + b.height / 2 - cy); el.style.setProperty('--dd', Math.round(d * 0.45) + 'ms'); el.classList.add('dis'); });
+    const w = document.createElement('i'); w.className = 'dis-wave'; w.style.left = cx + 'px'; w.style.top = cy + 'px'; h.appendChild(w);
+    w.animate([{ transform: 'translate(-50%,-50%) scale(.08)', opacity: 0 }, { opacity: .9, offset: .18 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.16,.7,.25,1)', fill: 'both' }).onfinish = () => w.remove();
+    w.style.width = w.style.height = Math.round(W * 1.5) + 'px';
+    setTimeout(() => targets.forEach(el => el.classList.remove('dis')), 1700);
+  }
   function setBusy(on) {
     const h = $('#home'), m = $('#busy-msg'), bar = $('#busy-bar'); if (!h || !m) return;
     if (!on) { clearInterval(busyT); clearTimeout(busyMT); h.classList.remove('busy'); return; }
     if (h.classList.contains('busy')) return;
-    h.classList.add('busy'); busyT0 = Date.now(); busyI = 0; busyReal = 0; busyShown = 0; m.textContent = BUSY_MSGS[0]; m.classList.remove('out'); bar.style.width = '0%';
+    dissolveHome(); h.classList.add('busy'); busyT0 = Date.now(); busyI = 0; busyReal = 0; busyShown = 0; m.textContent = BUSY_MSGS[0]; m.classList.remove('out'); bar.style.width = '0%';
     let lastCyc = Date.now();
     const cycle = () => { m.classList.add('out'); busyMT = setTimeout(() => { busyI = (busyI + 1) % BUSY_MSGS.length; m.textContent = BUSY_MSGS[busyI]; m.classList.remove('out'); }, 550); };
     /* la barre avance toujours un peu (même si une étape est longue), et saute en avant quand une étape se termine */
@@ -4652,7 +4683,7 @@ function bindUI() {
   async function loadFromFiles(all0, fsHandle) {
     const st = $('#st-dir'), err = $('#w-error'), btn = $('#btn-dir'); err.textContent = ''; st.classList.remove('ok');
     if (!all0.length) return;
-    const label = btn.querySelector('.sl-t').textContent; btn.disabled = true; btn.querySelector('.sl-t').textContent = 'Chargement…';
+    const label = btn.querySelector('.sl-t').textContent; btn.disabled = true;
     let okLoad = false; setBusy(true); await paintNow();
     try {
       const all = await expandZips(all0);
@@ -5343,7 +5374,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.23';
+const ENC_VERSION = '2026-11-28.24';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
