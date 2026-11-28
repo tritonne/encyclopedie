@@ -3761,8 +3761,6 @@ function treeLayout() {
   T.W = x + 24;
   T.y = []; let y = 34;
   for (let l = 0; l <= TREE_LEAF; l++) { if (l) y += need[l] ? Math.max(l === TREE_LEAF ? 96 : 120, need[l]) : (l === TREE_LEAF ? 68 : 58); T.y.push(y); }
-  { const base = T.y[TREE_LEAF] - 34, f = Math.max(1, Math.min(2.6, 0.62 * T.W / Math.max(1, base + 108)));   // arbre plus « carré » : on allonge les racines selon la largeur
-    if (f > 1.02) T.y = T.y.map(v => 34 + (v - 34) * f); }
   T.H = T.y[TREE_LEAF] + 74;
   T.nLeaves = nLeaves; T.vis = vis;
 }
@@ -3932,7 +3930,7 @@ function renderTree(keepView) {
   $('#tree-legend').innerHTML = Array.from(groups).map(([c, g]) => '<span><i style="background:' + c + '"></i>' + esc(g) + '</span>').join('');
   if (empty) return;
   treeLayout(); treeDraw();
-  if (T.fresh || !keepView) { treeFit(0.3, false); }
+  if (T.fresh || !keepView) { treeFit(0.55, true); }
   else { treeClamp(); treeApply(); }
   if (T.fresh) { T.fresh = false; const v = $('#tree-view'); v.classList.add('enter'); setTimeout(() => v.classList.remove('enter'), 600); }
 }
@@ -5283,7 +5281,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.17';
+const ENC_VERSION = '2026-11-28.18';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
