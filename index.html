@@ -4553,11 +4553,10 @@ function bindUI() {
     /* un simple clic : petit indice pour montrer qu'il faut glisser */
     const nudge = () => { measure(); set(Math.min(max * .28, 70), 0.9); setTimeout(() => { if (!drag && !done) set(0, 1.4); }, 900); };
     btn.addEventListener('click', e => {
-      if (e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); if (!done && !drag && Date.now() - lastDrag > 450) nudge(); }
+      if (e.isTrusted && e.detail > 0) { e.stopImmediatePropagation(); e.preventDefault(); if (!done && !drag && !btn.disabled && Date.now() - lastDrag > 450) { measure(); done = true; btn.classList.add('done'); set(max, 0.6); setTimeout(() => { btn.click(); }, 320); setTimeout(() => { if (!$('#home').classList.contains('busy')) reset(); }, 1500); } }
     }, true);   // clic souris/doigt : on ne fait que suggérer ; Entrée / Espace au clavier ouvrent directement
     /* rappel discret toutes les quelques secondes */
     const hint = () => { if (!$('#home').classList.contains('wait') || $('#home').classList.contains('busy') || drag || done || x > 2 || Date.now() - lastDrag < 4000 || reduceMotion()) return; nudge(); };
-    setInterval(hint, 5200);
     window.addEventListener('resize', () => { measure(); set(done ? max : 0, 0.01); });
   })();
   /* ---- écran d'attente : barre de progression + phrases qui se succèdent en fondu ---- */
@@ -5338,7 +5337,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.21';
+const ENC_VERSION = '2026-11-28.22';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
