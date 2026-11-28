@@ -2703,7 +2703,25 @@ function parseCad(s) {
 }
 const CAD_KEY = 'enc_cadr_v1';
 function cadLocal() { try { return JSON.parse(localStorage.getItem(CAD_KEY) || '{}'); } catch (_) { return {}; } }
-function cadSave(key, v) { try { const o = cadLocal(); if (v) o[key] = v; else delete o[key]; localStorage.setItem(CAD_KEY, JSON.stringify(o)); } catch (_) { /* tant pis */ } }
+function cadSave(key, v) { try { const o = cadLocal(); if (v) o[key] = v; else delete o[key]; localStorage.setItem(CAD_KEY, JSON.stringify(o)); } catch (_) { /* tant pis */ } cadFileSoon(); }
+/* Les recadrages sont aussi copiés dans ton dossier (Saves/cadrages.json) : ils survivent aux mises à jour, à une réinstallation ou à un nettoyage du navigateur */
+let cadFileT = null;
+function cadFileSoon() {
+  clearTimeout(cadFileT);
+  cadFileT = setTimeout(async () => {
+    try { if (!S.fsRoot || !(await bdCanWrite(false))) return; const d = await bdSavesDir(true); if (!d) return; const w = await (await d.getFileHandle('cadrages.json', { create: true })).createWritable(); await w.write(JSON.stringify(cadLocal(), null, 1)); await w.close(); } catch (_) { /* dossier non inscriptible : la copie du navigateur reste */ }
+  }, 500);
+}
+async function cadFileMerge() {
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist();   // demande au navigateur de ne jamais effacer ces réglages tout seul
+    if (!S.fsRoot) return; const d = await bdSavesDir(); if (!d) return;
+    const f = await (await d.getFileHandle('cadrages.json')).getFile(), fo = JSON.parse(await f.text()), lo = cadLocal(); let n = 0;
+    Object.keys(fo || {}).forEach(k => { if (!lo[k] && Array.isArray(fo[k])) { lo[k] = fo[k]; n++; } });   // ce que le navigateur a perdu est récupéré depuis le dossier
+    if (n) { localStorage.setItem(CAD_KEY, JSON.stringify(lo)); if (S.view === 'especes' || S.view === 'bureau') { try { showView(S.view); toast('Recadrages retrouvés depuis ton dossier.'); } catch (_) { /* rien */ } } }
+    if (Object.keys(lo).length > Object.keys(fo || {}).length) cadFileSoon();   // et inversement
+  } catch (_) { /* pas encore de fichier : rien à fusionner */ }
+}
 const cadOf = p => (p && (cadLocal()[p.key] || p.cad)) || null;
 const cadStyle = c => c ? 'object-position:' + c[0] + '% ' + c[1] + '%' + ((c[2] || 1) > 1.01 ? ';transform:scale(' + c[2] + ');transform-origin:' + c[0] + '% ' + c[1] + '%' : '') : '';
 const cadAttr = p => { const c = cadOf(p); return c ? ' style="' + cadStyle(c) + '"' : ''; };
@@ -4284,7 +4302,7 @@ function startNow() {
 function runInit() {
   if (!S.pendingInit) return; S.pendingInit = false; S.appBuilt = true;
   $('#app').hidden = false;
-  attachSounds(); setupFilters(); applyPrefs(); updateStatus(); S.ready = false; S.tree = null; S.dexPath = []; showView('bureau'); bdInit();
+  attachSounds(); setupFilters(); applyPrefs(); updateStatus(); S.ready = false; S.tree = null; S.dexPath = []; showView('bureau'); bdInit(); cadFileMerge();
 }
 function setHomeBg() {
   const bg = $('#home-bg'), d = S.data, list = d.photos.filter(p => p.file && photoFound(p.file)); bg.classList.remove('on');
@@ -5456,7 +5474,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.29';
+const ENC_VERSION = '2026-11-28.30';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
