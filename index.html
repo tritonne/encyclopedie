@@ -2128,6 +2128,15 @@ body:not(.loading) #app:not([hidden]) .view:not([hidden]){animation:fadeIn .7s c
 #home:not(.wait) .blob{animation-play-state:paused}
 #home:not(.wait) .home-art{display:none}
 .home-rip i{will-change:transform,opacity}
+
+/* ---- séquence : l'intro s'éteint lentement, fond sombre seul, puis l'attente (si longue), puis le compteur ---- */
+#home.went-go .home-art{opacity:0;transition:opacity 1.6s ease}
+#home.went .home-title,#home.went #btn-dir,#home.went #btn-other,#home.went #st-dir{display:none!important}
+.dis{animation:disOut 1.2s cubic-bezier(.45,0,.25,1) var(--dd,0ms) both!important}
+@keyframes disOut{0%{opacity:1;transform:translate3d(0,0,0)}100%{opacity:0;transform:translate3d(0,-10px,0)}}
+#home.busy .home-busy{animation:busyIn .8s ease 2s both}
+#home.busy.fin .home-busy{animation:busyOut .6s cubic-bezier(.4,0,.2,1) both}
+#home .dis,#home .home-load .dis,#home .home-load .home-open.dis,#home #btn-other.dis{animation:disOut 1.2s cubic-bezier(.45,0,.25,1) var(--dd,0ms) both!important}
 </style>
 </head>
 <body>
@@ -4255,9 +4264,10 @@ function loadSoundDurations(sp) {
 
 function start() {
   const h = $('#home');
-  if (h && h.classList.contains('busy') && !h.classList.contains('fin') && !reduceMotion()) {   // l'attente s'efface en douceur avant que le compteur n'apparaisse
-    const bar = $('#busy-bar'); if (bar) bar.style.width = '100%';
-    setTimeout(() => { h.classList.add('fin'); setTimeout(() => { startNow(); h.classList.remove('fin'); }, 620); }, 380);
+  if (h && h.classList.contains('busy') && !h.classList.contains('fin') && !reduceMotion()) {
+    const pn = $('#home-busy'), shown = pn && parseFloat(getComputedStyle(pn).opacity) > 0.05;   // l'attente n'apparaît que si le chargement traîne
+    if (shown) { const bar = $('#busy-bar'); if (bar) bar.style.width = '100%'; setTimeout(() => { h.classList.add('fin'); setTimeout(() => { startNow(); h.classList.remove('fin'); }, 620); }, 380); }
+    else setTimeout(startNow, 350);   // fond sombre seul un instant, puis les chiffres
   } else startNow();
 }
 function startNow() {
@@ -4275,9 +4285,13 @@ function setHomeBg() {
   const bg = $('#home-bg'), d = S.data, list = d.photos.filter(p => p.file && photoFound(p.file)); bg.classList.remove('on');
   if (!list.length) { bg.style.backgroundImage = ''; return; }
   const p = list[Math.floor(Math.random() * list.length)], u = photoURL(p.file), im = new Image();
-  fetch(u).then(r => r.blob()).then(bl => createImageBitmap(bl, { resizeWidth: 48, resizeQuality: 'low' })).then(bm => {
-    const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0); bm.close && bm.close();
-    bg.style.backgroundImage = 'url("' + c.toDataURL('image/jpeg', 0.7) + '")'; bg.classList.add('on');   // 48 px étirés = flou naturel, sans filtre lourd
+  fetch(u).then(r => r.blob()).then(bl => createImageBitmap(bl, { resizeWidth: 64, resizeQuality: 'medium' })).then(bm => {
+    const W = 360, H = Math.max(1, Math.round(W * bm.height / bm.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    const m = 0.22, ww = W * (1 + 2 * m), hh = H * (1 + 2 * m);   // image débordante : le flou ne laisse aucun bord clair
+    try { x.filter = 'blur(16px)'; } catch (_) { /* pas de filtre canvas : l'étirement lisse suffit */ }
+    x.drawImage(bm, -W * m, -H * m, ww, hh); bm.close && bm.close();
+    bg.style.backgroundImage = 'url("' + c.toDataURL('image/jpeg', 0.82) + '")'; bg.classList.add('on');
   }).catch(() => { im.onload = () => { bg.style.backgroundImage = 'url("' + u + '")'; bg.classList.add('on'); }; im.src = u; });
 }
 /* zone à épargner : le nombre ET son libellé */
@@ -4659,12 +4673,13 @@ function bindUI() {
     const w = document.createElement('i'); w.className = 'dis-wave'; w.style.left = cx + 'px'; w.style.top = cy + 'px'; h.appendChild(w);
     w.animate([{ transform: 'translate(-50%,-50%) scale(.08)', opacity: 0 }, { opacity: .9, offset: .18 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: 1500, easing: 'cubic-bezier(.16,.7,.25,1)', fill: 'both' }).onfinish = () => w.remove();
     w.style.width = w.style.height = Math.round(W * 1.5) + 'px';
+    h.classList.add('went-go'); setTimeout(() => { if (h.classList.contains('busy')) h.classList.add('went'); }, 1350);
     setTimeout(() => targets.forEach(el => el.classList.remove('dis')), 1700);
   }
-  S.busyOff = () => setBusy(false);
-  function setBusy(on) {
+  S.busyOff = () => setBusy(false, true);
+  function setBusy(on, keep) {
     const h = $('#home'), m = $('#busy-msg'), bar = $('#busy-bar'); if (!h || !m) return;
-    if (!on) { clearInterval(busyT); clearTimeout(busyMT); h.classList.remove('busy'); return; }
+    if (!on) { clearInterval(busyT); clearTimeout(busyMT); h.classList.remove('busy'); if (!keep) h.classList.remove('went', 'went-go'); return; }
     if (h.classList.contains('busy')) return;
     dissolveHome(); h.classList.add('busy'); busyT0 = Date.now(); busyI = 0; busyReal = 0; busyShown = 0; m.textContent = BUSY_MSGS[0]; m.classList.remove('out'); bar.style.width = '0%';
     let lastCyc = Date.now();
@@ -4768,7 +4783,7 @@ function bindUI() {
       S.files = new Map(); imgs.forEach(f => S.files.set(baseName(f.name), f));
       S.sounds = auds.map(f => { const r = rel(f).split('/'); const i = r.findIndex(x => x.toLowerCase() === 'sons'); return { rel: r.slice(i + 1).join('/'), name: f.name, file: f }; });
       setProg(0.65); await paintNow(); const tP = Date.now(); S.data = await dataFromBufferAsync(await xls[0].arrayBuffer()); S.demo = false; S.tParse = (Date.now() - tP) / 1000; setProg(0.85);
-      const rest = 1300 - (Date.now() - busyT0); if (rest > 0) await new Promise(r => setTimeout(r, rest));
+      const rest = 1700 - (Date.now() - busyT0); if (rest > 0) await new Promise(r => setTimeout(r, rest));
       okLoad = true; S.fsRoot = fsHandle || null; if (fsHandle) { fsSet(fsHandle); $('#btn-other').hidden = false; }
       const tG = Date.now(); start(); S.tStart = (Date.now() - tG) / 1000; setProg(1);
       try { console.log('[chargement] dossier ' + (S.tScan || 0).toFixed(1) + ' s · classeur ' + (S.tParse || 0).toFixed(1) + ' s · affichage ' + S.tStart.toFixed(1) + ' s'); } catch (_) { /* rien */ }
@@ -5436,7 +5451,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.27';
+const ENC_VERSION = '2026-11-28.28';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
