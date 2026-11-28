@@ -2142,6 +2142,18 @@ body:not(.loading) #app:not([hidden]) .view:not([hidden]){animation:fadeIn .7s c
 #home.busy>.home-busy{display:flex;animation:busyIn .9s ease .8s both}
 #home.busy.fin>.home-busy{animation:busyOut .6s cubic-bezier(.4,0,.2,1) both}
 #home.went .home-title,#home.went #btn-dir,#home.went #btn-other,#home.went #st-dir{visibility:hidden!important}
+
+#busy-bar{transition:width .45s cubic-bezier(.25,.6,.3,1)}
+
+/* règle des tiers pendant le recadrage */
+.cad-grid{position:absolute;inset:0;z-index:3;pointer-events:none}
+.cad-grid i{position:absolute;background:rgba(255,255,255,.72);box-shadow:0 0 0 .5px rgba(0,0,0,.28)}
+.cad-grid i:nth-child(1),.cad-grid i:nth-child(2){top:0;bottom:0;width:1px}
+.cad-grid i:nth-child(1){left:33.333%}.cad-grid i:nth-child(2){left:66.666%}
+.cad-grid i:nth-child(3),.cad-grid i:nth-child(4){left:0;right:0;height:1px}
+.cad-grid i:nth-child(3){top:33.333%}.cad-grid i:nth-child(4){top:66.666%}
+.cad-grid{animation:cadGridIn .35s ease both}
+@keyframes cadGridIn{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
@@ -3623,6 +3635,7 @@ function cadStart() {
   const bar = document.createElement('div'); bar.className = 'cad-tools';
   bar.innerHTML = cadBtn('cad-move', 'move', 'Déplacer la photo', 'on') + cadBtn('cad-zoom', 'zoom', 'Zoomer autour du point cliqué (glisse vers la droite ou le haut pour agrandir, vers la gauche ou le bas pour réduire ; ou molette)') + '<i class="cad-sep"></i>' + cadBtn('cad-reset', 'reset', 'Revenir au cadrage automatique', 'small') + cadBtn('cad-ok', 'ok', 'Terminer et enregistrer', 'small ok');
   document.body.appendChild(bar); cad.bar = bar;
+  const grid = document.createElement('div'); grid.className = 'cad-grid'; grid.setAttribute('aria-hidden', 'true'); grid.innerHTML = '<i></i><i></i><i></i><i></i>'; cover.appendChild(grid); cad.grid = grid;   // règle des tiers
   cadGeom();
   if (cad.g) { const st = img.style; st.inset = 'auto'; st.left = '0px'; st.top = '0px'; st.width = cad.g.w.toFixed(2) + 'px'; st.height = cad.g.h.toFixed(2) + 'px'; st.maxWidth = 'none'; st.objectFit = 'fill'; st.transformOrigin = '0 0'; }
   img.style.willChange = 'transform'; cadPlace(); cadShow();
@@ -3662,7 +3675,7 @@ function cadStop(save, reset) {
   if (reset) { cadSave(p.key, null); cadApply(img, p.cad); }
   else if (save) { txt = cadText(); const sv = [Math.round(cad.pos[0]), Math.round(cad.pos[1]), Math.round(cad.pos[2] * 100) / 100]; cadSave(p.key, sv); cadApply(img, sv); }
   else cadApply(img, cadOf(p));
-  img.style.willChange = ''; cover.classList.remove('cad-edit', 'cad-drag', 'mode-move', 'mode-zoom'); if (cad.bar) cad.bar.remove(); cad = null;
+  img.style.willChange = ''; cover.classList.remove('cad-edit', 'cad-drag', 'mode-move', 'mode-zoom'); if (cad.bar) cad.bar.remove(); if (cad.grid) cad.grid.remove(); cad = null;
   if (S.view === 'especes') renderSpecies(); else if (S.view === 'arbre' && S.tree) treeDraw();
   if (save) {
     /* la valeur est copiée toute seule : il n'y a plus qu'à la coller dans la colonne « Cadrage » (feuille Photos) */
@@ -4289,7 +4302,7 @@ function start() {
   const h = $('#home');
   if (h && h.classList.contains('busy') && !h.classList.contains('fin') && !reduceMotion()) {
     const pn = $('#home-busy'), shown = pn && parseFloat(getComputedStyle(pn).opacity) > 0.05;   // l'attente n'apparaît que si le chargement traîne
-    if (shown) { const bar = $('#busy-bar'); if (bar) bar.style.width = '100%'; setTimeout(() => { h.classList.add('fin'); setTimeout(() => { startNow(); h.classList.remove('fin'); }, 620); }, 380); }
+    if (shown) { S.busyFinal = true; const bar = $('#busy-bar'); if (bar) bar.style.width = '100%'; setTimeout(() => { h.classList.add('fin'); setTimeout(() => { startNow(); h.classList.remove('fin'); }, 620); }, 380); }
     else setTimeout(startNow, 350);   // fond sombre seul un instant, puis les chiffres
   } else startNow();
 }
@@ -4704,14 +4717,13 @@ function bindUI() {
     const h = $('#home'), m = $('#busy-msg'), bar = $('#busy-bar'); if (!h || !m) return;
     if (!on) { clearInterval(busyT); clearTimeout(busyMT); h.classList.remove('busy'); if (!keep) h.classList.remove('went', 'went-go'); return; }
     if (h.classList.contains('busy')) return;
-    dissolveHome(); h.classList.add('busy'); busyT0 = Date.now(); busyI = 0; busyReal = 0; busyShown = 0; m.textContent = BUSY_MSGS[0]; m.classList.remove('out'); bar.style.width = '0%';
+    S.busyFinal = false; dissolveHome(); h.classList.add('busy'); busyT0 = Date.now(); busyI = 0; busyReal = 0; busyShown = 0; m.textContent = BUSY_MSGS[0]; m.classList.remove('out'); bar.style.width = '0%';
     let lastCyc = Date.now();
     const cycle = () => { m.classList.add('out'); busyMT = setTimeout(() => { busyI = (busyI + 1) % BUSY_MSGS.length; m.textContent = BUSY_MSGS[busyI]; m.classList.remove('out'); }, 550); };
     /* la barre avance toujours un peu (même si une étape est longue), et saute en avant quand une étape se termine */
     busyT = setInterval(() => {
       const t = (Date.now() - busyT0) / 1000, creep = t < 0.8 ? 0 : 0.94 * (1 - Math.exp(-(t - 0.8) / 1.5));
-      busyShown = Math.max(busyShown, Math.min(0.97, creep));
-      bar.style.width = (busyShown * 100).toFixed(1) + '%';
+      if (!S.busyFinal) { busyShown = Math.max(busyShown, Math.min(0.97, creep)); bar.style.width = (busyShown * 100).toFixed(1) + '%'; }   // une fois la fin lancée, plus personne ne touche à la barre
       if (Date.now() - lastCyc > 3400) { lastCyc = Date.now(); cycle(); }   // une phrase reste ~3 s, fondu de 0,5 s
     }, 200);
   }
@@ -5474,7 +5486,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.30';
+const ENC_VERSION = '2026-11-28.32';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
