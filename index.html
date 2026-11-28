@@ -2200,6 +2200,10 @@ html.phone .timebar.tbf .tseg,html.phone .timebar.tbf #t-range,html.phone .timeb
 html.phone .timebar.tbf .tfold{grid-column:2;grid-row:1;transform:rotate(180deg)}
 html.phone body[data-view="carte"] .fab{bottom:calc(160px + env(safe-area-inset-bottom))!important}
 html.phone body[data-view="carte"]:has(.timebar.tbf) .fab{bottom:calc(128px + env(safe-area-inset-bottom))!important}
+/* téléphone : hauteur figée (la barre d'état qui réapparaît ne doit plus pousser le contenu) */
+html.phone,html.phone body{height:100vh;height:100lvh;overflow:hidden}
+html.phone #app,html.phone body.pwa #app{height:100vh;height:100lvh}
+@supports (height:100lvh){html.phone .view,html.phone #home{min-height:0}}
 </style>
 </head>
 <body>
@@ -5537,7 +5541,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.37';
+const ENC_VERSION = '2026-11-28.38';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
