@@ -2088,6 +2088,9 @@ nav.tabs#drawer button span,nav.tabs#drawer:hover button span{opacity:1!importan
 .atlas-h .ah-up{font-size:.82rem;font-weight:500;color:var(--ink2)}
 .atlas-h .ah-n{margin-left:auto;font-size:.78rem;font-weight:500;color:var(--ink2)}
 .atlas-h .ah-name.sci{font-style:italic}
+
+.expbox{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:1600;display:flex;flex-direction:column;gap:6px;min-width:280px;padding:14px 18px;border-radius:16px;background:var(--tealD,#13313a);color:#fff;box-shadow:0 18px 34px -14px rgba(0,0,0,.6);font-size:.9rem}
+.expbox span{opacity:.85}.expbox i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}.expbox u{display:block;height:100%;width:0;background:#b9dca4;transition:width .25s}
 </style>
 </head>
 <body>
@@ -2146,6 +2149,7 @@ nav.tabs#drawer button span,nav.tabs#drawer:hover button span{opacity:1!importan
   <button class="fm-item" id="m-checks" type="button"><span>Contrôles</span><b class="fm-n" id="m-checks-n" hidden></b></button>
   <button class="fm-item" id="m-avatar" type="button">Ajouter ma photo de profil</button>
   <button class="fm-item" id="m-avremove" type="button" hidden>Retirer ma photo de profil</button>
+  <button class="fm-item" id="m-export" type="button">Exporter pour le téléphone</button>
   <button class="fm-item" id="m-import" type="button" hidden>Importer un autre dossier</button>
   <button class="fm-item" id="m-reset" type="button">Recharger les dossiers</button>
   <div class="fm-ver" id="fm-ver"></div>
@@ -4634,7 +4638,7 @@ function bindUI() {
       const z = await JSZip.loadAsync(f);
       for (const [path, ent] of Object.entries(z.files)) {
         if (ent.dir || /(^|\/)(__MACOSX|\.DS_Store)/.test(path)) continue;
-        const name = path.split('/').pop(); if (!/\.(xlsx|xlsm|jpe?g|png|webp|gif|avif|bmp|svg|mp3|m4a|wav|ogg|oga|opus|flac|aac|webm)$/i.test(name) || name.startsWith('~$') || name.startsWith('._')) continue;
+        const name = path.split('/').pop(); if (!(/\.(xlsx|xlsm|jpe?g|png|webp|gif|avif|bmp|svg|mp3|m4a|wav|ogg|oga|opus|flac|aac|webm)$/i.test(name) || name.toLowerCase() === 'telephone.json') || name.startsWith('~$') || name.startsWith('._')) continue;
         const file = new File([await ent.async('blob')], name); Object.defineProperty(file, 'webkitRelativePath', { value: path }); out.push(file);
       }
     }
@@ -4661,6 +4665,8 @@ function bindUI() {
           (names.length ? '\nJe vois : ' + names.slice(0, 5).join(', ') + '.' : '\nSur ordinateur, choisis le dossier Encyclopedie. Sur téléphone, choisis le .zip du dossier, ou le classeur avec les photos.');
         return;
       }
+      S.xlsFile = xls[0];
+      try { const tj = all.find(f => f.name.toLowerCase() === 'telephone.json'); if (tj) { const o = JSON.parse(await tj.text()); Object.keys(o || {}).forEach(k => { if (/^enc_/.test(k) && typeof o[k] === 'string') { try { localStorage.setItem(k, o[k]); } catch (_) { /* espace plein */ } } }); } } catch (_) { /* fichier de réglages absent ou illisible : on continue */ }
       S.files = new Map(); imgs.forEach(f => S.files.set(baseName(f.name), f));
       S.sounds = auds.map(f => { const r = rel(f).split('/'); const i = r.findIndex(x => x.toLowerCase() === 'sons'); return { rel: r.slice(i + 1).join('/'), name: f.name, file: f }; });
       setProg(0.65); await paintNow(); const tP = Date.now(); S.data = dataFromBuffer(await xls[0].arrayBuffer()); S.demo = false; S.tParse = (Date.now() - tP) / 1000; setProg(0.85);
@@ -4674,6 +4680,55 @@ function bindUI() {
       err.textContent = (ex && ex.message ? ex.message : String(ex)) + (/ne ressemble pas/.test(String(ex && ex.message)) ? '' : '\nSi le fichier est ouvert dans Excel ou LibreOffice, enregistre-le puis rechoisis le dossier.');
     } finally { btn.disabled = false; btn.querySelector('.sl-t').textContent = label; if (!okLoad) setBusy(false); }
   }
+  /* PC -> téléphone : un seul .zip (classeur + photos allégées + sons + réglages) à copier sur le téléphone */
+  async function exportPhone() {
+    if (!S.data || S.demo || !S.xlsFile) { toast('Ouvre d\'abord ton dossier Encyclopedie, puis relance l\'export.'); return; }
+    if (typeof JSZip === 'undefined') { toast('Export indisponible (JSZip manquant).'); return; }
+    const box = document.createElement('div'); box.className = 'expbox'; box.innerHTML = '<b>Export pour le téléphone</b><span id="exp-t">Préparation…</span><i><u id="exp-b"></u></i>'; document.body.appendChild(box);
+    const say = (t, p) => { box.querySelector('#exp-t').textContent = t; if (p != null) box.querySelector('#exp-b').style.width = Math.round(p * 100) + '%'; };
+    const MAXS = 1600;
+    let writer = null, fh = null;
+    try {
+      if (window.showSaveFilePicker) { try { fh = await window.showSaveFilePicker({ suggestedName: 'Encyclopedie_telephone.zip', types: [{ description: 'Archive zip', accept: { 'application/zip': ['.zip'] } }] }); writer = await fh.createWritable(); } catch (e) { if (e && e.name === 'AbortError') { box.remove(); return; } writer = null; } }
+      const z = new JSZip();
+      z.file('Saves/' + S.xlsFile.name, S.xlsFile);
+      const st = {}; ['enc_cadr_v1', 'enc_bureau_v1', 'enc_avatar_v1', 'enc_wx_v1'].forEach(k => { try { const v = localStorage.getItem(k); if (v) st[k] = v; } catch (_) { /* rien */ } });
+      z.file('Saves/telephone.json', JSON.stringify(st));
+      const imgs = Array.from(S.files.entries()); let done = 0, saved = 0;
+      for (const [name, f] of imgs) {
+        say('Photos allégées ' + (done + 1) + ' / ' + imgs.length, 0.05 + 0.8 * done / Math.max(1, imgs.length));
+        let out = f;
+        if (/\.jpe?g$/i.test(name)) {
+          try {
+            const bmp = await createImageBitmap(f), r = Math.min(1, MAXS / Math.max(bmp.width, bmp.height));
+            if (r < 1 || f.size > 700000) {
+              const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(bmp.width * r)); c.height = Math.max(1, Math.round(bmp.height * r));
+              c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+              const bl = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.82)); c.width = c.height = 0;
+              if (bl && bl.size < f.size) { saved += f.size - bl.size; out = bl; }
+            } else bmp.close && bmp.close();
+          } catch (_) { /* on garde l'original */ }
+        }
+        z.file('Photos/' + name, out, { compression: 'STORE' }); done++;
+        if (done % 6 === 0) await new Promise(r => setTimeout(r, 0));
+      }
+      (S.sounds || []).forEach(x => z.file('Sons/' + x.rel, x.file, { compression: 'STORE' }));
+      say('Création de l\'archive…', 0.88);
+      let blob = null;
+      if (writer) {
+        await new Promise((res, rej) => { const sm = z.generateInternalStream({ type: 'uint8array', streamFiles: true, compression: 'STORE' }); let q = Promise.resolve(); sm.on('data', (d, m) => { q = q.then(() => writer.write(d)); if (m && m.percent != null) say('Écriture de l\'archive… ' + Math.round(m.percent) + ' %', 0.88 + 0.12 * m.percent / 100); }); sm.on('error', rej); sm.on('end', () => q.then(() => writer.close()).then(res, rej)); sm.resume(); });
+      } else {
+        blob = await z.generateAsync({ type: 'blob', compression: 'STORE', streamFiles: true });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Encyclopedie_telephone.zip'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      }
+      say('Terminé : ' + plural(imgs.length, 'photo', 'photos') + (saved > 1e6 ? ', ' + Math.round(saved / 1e6) + ' Mo économisés.' : '.'), 1);
+      setTimeout(() => box.remove(), 5200);
+    } catch (ex) {
+      if (writer) { try { await writer.abort(); } catch (_) { /* rien */ } }
+      say('Échec : ' + ((ex && ex.message) || ex), 0); setTimeout(() => box.remove(), 7000);
+    }
+  }
+  $('#m-export').addEventListener('click', () => { closeFab(); exportPhone(); }); if (coarse() || window.EncAndroid) $('#m-export').hidden = true;
   $('#btn-demo').addEventListener('click', () => { S.sounds = []; S.data = buildData(demoSheets()); S.demo = true; S.files = new Map(); start(); });
 }
 
@@ -5283,7 +5338,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.20';
+const ENC_VERSION = '2026-11-28.21';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
