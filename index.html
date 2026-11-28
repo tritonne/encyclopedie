@@ -2091,6 +2091,12 @@ nav.tabs#drawer button span,nav.tabs#drawer:hover button span{opacity:1!importan
 
 .expbox{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:1600;display:flex;flex-direction:column;gap:6px;min-width:280px;padding:14px 18px;border-radius:16px;background:var(--tealD,#13313a);color:#fff;box-shadow:0 18px 34px -14px rgba(0,0,0,.6);font-size:.9rem}
 .expbox span{opacity:.85}.expbox i{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.18);overflow:hidden}.expbox u{display:block;height:100%;width:0;background:#b9dca4;transition:width .25s}
+
+.home-load .home-open.slide{padding:0 20px!important;cursor:pointer;touch-action:manipulation}
+.home-load .home-open.slide:hover{background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.home-load .home-open.slide:active{transform:scale(.98)}
+.home-open .sl-fill{display:none}
+.home-open .sl-t{opacity:1!important}
 </style>
 </head>
 <body>
@@ -2110,7 +2116,7 @@ nav.tabs#drawer button span,nav.tabs#drawer:hover button span{opacity:1!importan
       <div class="home-title" aria-hidden="true"><h2><span>E</span><span>N</span><span>C</span><span>Y</span><span>C</span><span>L</span><span>O</span><span>P</span><span>É</span><span>D</span><span>I</span><span>E</span></h2><div class="ht-sig">tritonne.photography</div></div>
       <input type="file" id="pick-dir" webkitdirectory multiple hidden>
       <input type="file" id="pick-files" multiple accept=".xlsx,.xlsm,.zip,application/zip,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*" hidden>
-      <button class="btn primary home-open slide" id="btn-dir" type="button" aria-label="Commencer : glisse vers la droite"><i class="sl-fill"></i><span class="sl-t">Commencer</span><span class="sl-h" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <button class="btn primary home-open slide" id="btn-dir" type="button" aria-label="Commencer"><i class="sl-fill"></i><span class="sl-t">Commencer</span></button>
       <span class="state" id="st-dir">Choisis ton dossier <b>Encyclopedie</b> (avec <b>Saves</b> et <b>Photos</b>)</span>
       <button class="linkbtn" id="btn-other" type="button" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>Choisir un autre dossier</span></button>
       <div class="home-busy" id="home-busy" role="status" aria-live="polite"><div class="busy-track" aria-hidden="true"><i id="busy-bar"></i></div><span id="busy-msg">Ouverture de ton encyclopédie…</span></div>
@@ -5337,7 +5343,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-28.22';
+const ENC_VERSION = '2026-11-28.23';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
