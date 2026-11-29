@@ -2217,20 +2217,14 @@ html.phone nav.tabs#drawer button.tab-me.avatar[aria-expanded="true"]{box-shadow
 html.phone nav.tabs#drawer button.tab-me.avatar .fab-badge:not([hidden]){display:block!important;top:-5px;right:-7px}
 .tab-me{display:none}
 html.phone #fabmenu{left:12px!important;right:12px!important;top:auto!important;bottom:calc(66px + var(--sab))!important;width:auto!important;max-height:calc(100dvh - 140px - var(--sat) - var(--sab));overflow:auto;border-radius:22px}
-/* accueil téléphone : fond dégradé profond, logo, bouton lumineux */
-html.phone #home.wait:not(.busy):not(.fin){background:radial-gradient(120% 70% at 12% -5%,#365a48 0%,transparent 58%),radial-gradient(90% 60% at 105% 42%,#1d5563 0%,transparent 60%),radial-gradient(110% 60% at 40% 112%,#6a4f2c 0%,transparent 62%),linear-gradient(180deg,#0d1a1d 0%,#0a1316 100%)}
-html.phone #home.wait .wtheme{display:none}
-html.phone #home.wait .home-bg{opacity:0}
-html.phone #home.wait:not(.busy):not(.fin) .home-art{display:none}
-html.phone .home-title .ht-logo{display:block;width:84px;height:84px;margin:0 auto 26px;border-radius:24px;box-shadow:0 18px 44px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
-.home-title .ht-logo{display:none}
-html.phone #home.wait .home-title h2{color:#eef4ee}
-html.phone #home.wait .home-title .ht-sig{color:rgba(238,244,238,.55)}
-html.phone #home.wait .home-load .home-open{color:#0c1a15;background:linear-gradient(135deg,#d6ead8 0%,#9fcfb0 55%,#7fbcb0 100%);border-color:transparent;box-shadow:0 12px 34px rgba(110,190,160,.32),inset 0 1px 0 rgba(255,255,255,.6)}
-html.phone #home.wait .home-load .home-open::after{background-color:#0e2a26}
-html.phone #home.wait .linkbtn,html.phone #home.wait .state,html.phone #home.wait .w-note{color:rgba(238,244,238,.6)}
-html.phone #home.wait:not(.busy):not(.fin)::before{display:none}
 html.phone .themebtn.wtheme{top:calc(14px + var(--sat))}
+
+/* carte téléphone : la carte remplit l'espace entre l'en-tête et la barre du bas ; les commandes suivent les repères du PC */
+html.phone #view-carte.mapview{height:calc(100lvh - 48px - var(--sat) - 58px - var(--sab))}
+html.phone .maploupe{top:10px}
+html.phone .mapwrap .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:58px}
+html.phone .base-tile{top:12px!important}
+html.phone .timebar{bottom:12px!important}
 </style>
 </head>
 <body>
@@ -3033,29 +3027,38 @@ function densColor(t) {
   return DENS_STOPS[DENS_STOPS.length - 1][1];
 }
 const DensityLayer = L.Layer.extend({
-  options: { cell: 26, pad: 0.5 },
+  options: { cell: 26, pad: 0.5, padTouch: 0.3 },
   initialize: function (opts) { L.setOptions(this, opts); this._pts = []; },
   setPoints: function (p) { this._pts = p; if (this._map) this._redraw(); return this; },
   onAdd: function (map) {
     this._map = map;
     if (!this._canvas) { this._canvas = L.DomUtil.create('canvas', 'leaflet-density-layer leaflet-zoom-animated'); this._canvas.style.pointerEvents = 'none'; }
     map.getPane(this.options.pane || 'overlayPane').appendChild(this._canvas);
-    map.on('moveend resize', this._redraw, this); map.on('zoomanim', this._animateZoom, this);
+    map.on('moveend resize', this._redraw, this); map.on('zoomanim', this._animateZoom, this); map.on('zoom', this._onZoom, this);
     this._redraw();
   },
-  onRemove: function (map) { L.DomUtil.remove(this._canvas); map.off('moveend resize', this._redraw, this); map.off('zoomanim', this._animateZoom, this); },
+  onRemove: function (map) { L.DomUtil.remove(this._canvas); map.off('moveend resize', this._redraw, this); map.off('zoomanim', this._animateZoom, this); map.off('zoom', this._onZoom, this); },
+  _pad: function () { return (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? this.options.padTouch : this.options.pad; },
+  /* pincement à deux doigts : la couche suit en direct (simple transformation, comme les tuiles) au lieu de se figer */
+  _onZoom: function () {
+    const m = this._map; if (!m || !this._center || m._animatingZoom) return;
+    const p = this._pad(), zoom = m.getZoom(), center = m.getCenter(), scale = m.getZoomScale(zoom, this._zoom), viewHalf = m.getSize().multiplyBy(0.5 + p);
+    const off = viewHalf.multiplyBy(-scale).add(m.project(this._center, zoom)).subtract(m._getNewPixelOrigin(center, zoom));
+    L.DomUtil.setTransform(this._canvas, off, scale);
+  },
   _animateZoom: function (e) {
-    const m = this._map, sz = m.getSize(), p = this.options.pad;
+    const m = this._map, sz = m.getSize(), p = this._pad();
     const nw = m.containerPointToLatLng([-sz.x * p, -sz.y * p]);
     L.DomUtil.setTransform(this._canvas, m._latLngToNewLayerPoint(nw, e.zoom, e.center), m.getZoomScale(e.zoom));
   },
   _redraw: function () {
     const m = this._map; if (!m) return;
-    const sz = m.getSize(), p = this.options.pad, cv = this._canvas, C = this.options.cell;
+    const sz = m.getSize(), p = this._pad(), cv = this._canvas, C = this.options.cell, dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(sz.x * (1 + 2 * p)), h = Math.round(sz.y * (1 + 2 * p));
+    this._center = m.getCenter(); this._zoom = m.getZoom();
     L.DomUtil.setPosition(cv, m.containerPointToLayerPoint([-sz.x * p, -sz.y * p]));
-    if (cv.width !== w) cv.width = w; if (cv.height !== h) cv.height = h;
-    const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, w, h);
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
+    const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
     const z = m.getZoom(), pb = m.getPixelBounds(), ox = pb.min.x - sz.x * p, oy = pb.min.y - sz.y * p;
     const cells = new Map(); let max = 1;
     for (let i = 0; i < this._pts.length; i++) {
@@ -5569,7 +5572,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.41';
+const ENC_VERSION = '2026-11-29.42';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) { window.addEventListener('enc-update-ready', () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; location.reload(); }; }); return; }
@@ -5628,7 +5631,7 @@ if (document.readyState !== 'loading') bindUI();
   if (!document.documentElement.classList.contains('phone')) { sp.remove(); return; }
   const t0 = performance.now(); let gone = false;
   const bye = () => { if (gone) return; gone = true; const w = Math.max(0, 900 - (performance.now() - t0)); setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 520); }, w); };
-  const arm = () => { try { const im = sp.querySelector('img'), t = document.querySelector('.home-title'); if (im && t && !t.querySelector('.ht-logo')) { const c = im.cloneNode(); c.className = 'ht-logo'; t.insertBefore(c, t.firstChild); } } catch (_) { } };
+  const arm = () => { };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
   if (document.readyState === 'complete') bye(); else addEventListener('load', bye);
   setTimeout(bye, 6000);   /* filet de sécurité */
