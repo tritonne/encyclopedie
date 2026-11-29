@@ -2231,9 +2231,12 @@ html.phone nav.tabs#drawer button.tab-me.avatar .fab-badge:not([hidden]){display
 /* l'onde de changement de fond ne touche plus la frise temporelle */
 html.phone .timebar{z-index:760}
 /* feuille de filtres de la carte : le contenu s'efface en fondu aux bords haut et bas */
-html.phone .mapview .mapside::before,html.phone .mapview .mapside::after{content:"";display:block;flex:none;position:sticky;left:0;right:0;height:26px;z-index:5;pointer-events:none}
-html.phone .mapview .mapside::before{top:0;margin-bottom:-26px;background:linear-gradient(to bottom,var(--paper) 15%,transparent)}
-html.phone .mapview .mapside::after{bottom:0;margin-top:-26px;background:linear-gradient(to top,var(--paper) 15%,transparent)}
+html.phone .mapview .mapside::before,html.phone .mapview .mapside::after{content:"";display:block;flex:none;position:sticky;left:0;right:0;height:64px;z-index:5;pointer-events:none}
+html.phone .mapview .mapside::before{top:0;margin-bottom:-64px;background:linear-gradient(to bottom,var(--paper) 12%,color-mix(in srgb,var(--paper) 70%,transparent) 40%,transparent)}
+html.phone .mapview .mapside::after{bottom:0;margin-top:-64px;background:linear-gradient(to top,var(--paper) 12%,color-mix(in srgb,var(--paper) 70%,transparent) 40%,transparent)}
+
+/* téléphone : pas de bandeau d'attribution sur la carte */
+html.phone .leaflet-control-attribution{display:none!important}
 </style>
 </head>
 <body>
@@ -3066,7 +3069,7 @@ const DensityLayer = L.Layer.extend({
     L.DomUtil.setPosition(cv, m.containerPointToLayerPoint([-sz.x * p, -sz.y * p]));
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-    const z = m.getZoom(), pb = m.getPixelBounds(), ox = pb.min.x - sz.x * p, oy = pb.min.y - sz.y * p;
+    const zf = m.getZoom(), z = Math.round(zf), fz = Math.pow(2, zf - z), pb = m.getPixelBounds(), ox = pb.min.x - sz.x * p, oy = pb.min.y - sz.y * p;
     const cells = new Map(); let max = 1;
     for (let i = 0; i < this._pts.length; i++) {
       const wp = m.project(L.latLng(this._pts[i][0], this._pts[i][1]), z), o = this._pts[i][2];
@@ -3076,7 +3079,7 @@ const DensityLayer = L.Layer.extend({
     const top = Math.max(8, max), list = Array.from(cells.values()).sort((a, b) => a.n - b.n);
     this._cells = [];
     list.forEach(c => {
-      const mx = c.sx / c.n, my = c.sy / c.n, px = mx - pb.min.x, py = my - pb.min.y;
+      const mx = c.sx / c.n, my = c.sy / c.n, px = mx * fz - pb.min.x, py = my * fz - pb.min.y;
       const x = px + sz.x * p - C / 2, y = py + sz.y * p - C / 2;
       if (x + C < 0 || y + C < 0 || x > w || y > h) return;
       const t = Math.min(1, Math.log(c.n) / Math.log(top)), col = densColor(t);
@@ -5579,7 +5582,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.43';
+const ENC_VERSION = '2026-11-29.44';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) { window.addEventListener('enc-update-ready', () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; location.reload(); }; }); return; }
