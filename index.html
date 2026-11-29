@@ -3548,6 +3548,17 @@ function stopQuestFx(row) {
   f.timers.forEach(clearTimeout); f.anims.forEach(a => { try { a.cancel(); } catch (_) { /* déjà fini */ } });
   row._fx = null; row.classList.remove('lit');
 }
+/* petit son de quête (synthétisé, aucun fichier) : tam… tam ! … taaam */
+let _qac = null;
+function qPing(i) {
+  try {
+    _qac = _qac || new (window.AudioContext || window.webkitAudioContext)(); if (_qac.state === 'suspended') _qac.resume();
+    const t = _qac.currentTime, notes = [[523.25], [659.25], [783.99, 1046.5, 1318.5]][i] || [880], dur = [.24, .32, 1.0][i] || .3;
+    notes.forEach(f => { const o = _qac.createOscillator(), g = _qac.createGain(); o.type = i === 2 ? 'triangle' : 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime((i === 2 ? 0.1 : 0.15) / (notes.length > 1 ? 1.7 : 1), t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(_qac.destination); o.start(t); o.stop(t + dur + 0.05); });
+  } catch (_) { /* pas de son */ }
+}
 function questFx(row) {
   stopQuestFx(row);
   const stars = Array.from(row.querySelectorAll('li.done .star')); if (!stars.length) return;
@@ -3557,7 +3568,7 @@ function questFx(row) {
   const plan = BEATS.slice(0, stars.length);
   plan.forEach((b, i) => {
     f.timers.push(setTimeout(() => {
-      const path = stars[i].querySelector('path'), fin = full ? 1.3 : 1.22;
+      qPing(i); const path = stars[i].querySelector('path'), fin = full ? 1.3 : 1.22;
       f.anims.push(path.animate([
         { transform: 'scale(1) rotate(0deg)', filter: 'drop-shadow(0 0 0 #f4b41a00)' },
         { transform: 'scale(.78) rotate(0deg)', filter: 'drop-shadow(0 0 0 #f4b41a00)', offset: 0.14 },
@@ -3684,9 +3695,9 @@ function renderSpecies() {
   const autoNext = !!(S.dexAuto && folders.length === 1 && !direct.length && path.length < DEX_LEVELS.length);
   if (!autoNext) S.dexAuto = false;
   { const L0 = path.length, last = S.dexLastLen == null ? L0 : S.dexLastLen; S.dexLastLen = L0;
-    if (L0 !== last && grid.animate && !reduceMotion()) grid.animate([{ opacity: 0, transform: 'translate3d(' + (L0 > last ? 44 : -44) + 'px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+    if (L0 !== last && grid.animate && !reduceMotion()) grid.animate([{ opacity: 0, transform: 'translate3d(' + (L0 > last ? 44 : -44) + 'px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   clearTimeout(S.dexT);
-  if (autoNext) { const n = path.length, f0 = folders[0]; S.dexT = setTimeout(() => { if (S.dexAuto && (S.dexPath || []).length === n && S.view === 'especes') { S.dexPath.push({ rank: f0.rank, name: f0.name }); renderSpecies(); } }, 420); }   /* on voit chaque étape défiler */
+  if (autoNext) { const n = path.length, f0 = folders[0]; S.dexT = setTimeout(() => { if (S.dexAuto && (S.dexPath || []).length === n && S.view === 'especes') { S.dexPath.push({ rank: f0.rank, name: f0.name }); renderSpecies(); } }, 150); }   /* tac, tac, tac : chaque étape défile vite mais se voit */
   S.dexFolders = folders;
   S.sheetList = cur.map(x => x.id);
   crumbs.innerHTML = '<button type="button" class="crumb' + (path.length ? '' : ' cur') + '" data-action="dex-up" data-i="0">Toutes les espèces</button>' +
@@ -5711,7 +5722,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.54';
+const ENC_VERSION = '2026-11-29.55';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 const BACK = { t: 0 };
 function setLand(on) {
