@@ -4546,7 +4546,16 @@ function showHome() {
 }
 function leaveHome() {
   if (!S.homeOpen) return; S.homeOpen = false; setTimeout(warmCrops, 900); const h = $('#home');
-  const go = () => { h.style.transform = ''; h.style.opacity = ''; h.classList.add('leave'); setTimeout(() => showView('bureau'), 90); setTimeout(() => { if (!S.homeOpen) h.hidden = true; }, 1000); };
+  const go = () => {
+    if (document.documentElement.classList.contains('phone') && h.animate && !reduceMotion()) {   /* téléphone : l'écran part de là où le doigt l'a laissé, une seule animation de transform (carte graphique), sans re-rendre le Bureau */
+      const m = /translate3d?\(\s*0(?:px)?\s*,\s*(-?[\d.]+)px/.exec(h.style.transform || ''), cur = m ? +m[1] : 0;
+      h.style.transform = ''; h.style.opacity = '';
+      const a = h.animate([{ transform: 'translate3d(0,' + cur + 'px,0)' }, { transform: 'translate3d(0,-104%,0)' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
+      h.style.pointerEvents = 'none'; if (S.view !== 'bureau' || !S.appBuilt) showView('bureau');
+      a.onfinish = () => { h.style.transition = 'none'; h.classList.add('leave'); a.cancel(); void h.offsetHeight; h.style.transition = ''; h.style.pointerEvents = ''; if (!S.homeOpen) h.hidden = true; };
+      return;
+    }
+    h.style.transform = ''; h.style.opacity = ''; h.classList.add('leave'); setTimeout(() => showView('bureau'), 90); setTimeout(() => { if (!S.homeOpen) h.hidden = true; }, 1000); };
   if (S.pendingInit) { runInit(); h.style.transform = ''; requestAnimationFrame(() => setTimeout(go, 120)); } else go();   // le Bureau se construit sous l'écran d'accueil, puis on glisse
 }
 function bindHome() {
@@ -5645,7 +5654,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.50';
+const ENC_VERSION = '2026-11-29.51';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) {
@@ -5725,16 +5734,23 @@ if (document.readyState !== 'loading') bindUI();
       const calm = !tb.animate || matchMedia('(prefers-reduced-motion:reduce)').matches;
       if (tb._an) { try { tb._an.cancel(); } catch (_) { } tb._an = null; }
       const rg = document.getElementById('t-range');
-      if (on && !calm && !tb.classList.contains('tbf')) {   /* fermeture : la jauge s'efface d'abord, puis le cadre se resserre vers la flèche */
-        const g = rg && rg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'forwards' });
-        const a = tb._an = tb.animate([{ clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }, { clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }], { duration: 300, delay: 150, easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'both' });
-        a.onfinish = () => { tb.classList.add('tbf'); a.cancel(); if (g) g.cancel(); if (tb._an === a) tb._an = null; };
+      /* « aspiration » : la tirette libère la jauge. Le cadre naît de la tirette (même taille, même couleur, même place) et s'étire ; la flèche glisse du centre vers sa place */
+      const geo = () => { const r = tb.getBoundingClientRect(), fr = f.getBoundingClientRect(), hc = getComputedStyle(document.querySelector('header.top')).backgroundColor, sx = Math.max(0, (r.width - 56) / 2);
+        return { frame: hc, from: 'inset(' + (r.height - 20) + 'px ' + sx + 'px 0px ' + sx + 'px round 14px 14px 0px 0px)', to: 'inset(0px 0px 0px 0px round 24px 24px 24px 24px)', dx: (r.left + r.width / 2) - (fr.left + fr.width / 2) }; };
+      if (on && !calm && !tb.classList.contains('tbf')) {   /* fermeture : la jauge s'efface, puis le cadre est aspiré dans la tirette */
+        const q = geo(), g = rg && rg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-out', fill: 'forwards' });
+        const o = { duration: 400, delay: 90, easing: 'cubic-bezier(.55,0,.2,1)', fill: 'both' };
+        const a = tb._an = tb.animate([{ clipPath: q.to, translate: '0 0', backgroundColor: getComputedStyle(tb).backgroundColor }, { clipPath: q.from, translate: '0 12px', backgroundColor: q.frame }], o);
+        const fa = f.animate([{ translate: '0 0', opacity: 1 }, { translate: q.dx + 'px 0', opacity: 0 }], o);
+        a.onfinish = () => { tb.classList.add('tbf'); a.cancel(); fa.cancel(); if (g) g.cancel(); if (tb._an === a) tb._an = null; };
         return;
       }
       tb.classList.toggle('tbf', on);
-      if (!on && !calm) {   /* ouverture : le cadre se déplie, puis la jauge apparaît */
-        tb._an = tb.animate([{ clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.2,.85,.25,1)' });
-        if (rg) rg.animate([{ opacity: 0 }, { opacity: 0, offset: .62 }, { opacity: 1 }], { duration: 560, easing: 'ease-out' });
+      if (!on && !calm) {   /* ouverture : la jauge est libérée par la tirette */
+        const q = geo(), bg = getComputedStyle(tb).backgroundColor, o = { duration: 520, easing: 'cubic-bezier(.2,.85,.25,1)' };
+        tb._an = tb.animate([{ clipPath: q.from, translate: '0 12px', backgroundColor: q.frame }, { backgroundColor: q.frame, offset: .35 }, { clipPath: q.to, translate: '0 0', backgroundColor: bg }], o);
+        f.animate([{ translate: q.dx + 'px 0', opacity: 0 }, { opacity: 1, offset: .25 }, { translate: '0 0', opacity: 1 }], o);
+        if (rg) rg.animate([{ opacity: 0 }, { opacity: 0, offset: .6 }, { opacity: 1 }], { duration: 620, easing: 'ease-out' });
       }
     };
     let st = false; try { st = localStorage.getItem('enc_tfold') === '1'; } catch (_) { } tb.classList.toggle('tbf', st); f.setAttribute('aria-expanded', String(!st)); if (!document.getElementById('yr-badge')) { const yb = document.createElement('div'); yb.id = 'yr-badge'; yb.setAttribute('aria-hidden', 'true'); yb.textContent = (document.getElementById('t-label') || {}).textContent || ''; (document.getElementById('mapwrap') || document.body).appendChild(yb); } document.getElementById('yr-badge').classList.toggle('on', !st);
