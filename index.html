@@ -2267,6 +2267,33 @@ html.phone .sh-cover.cad-edit .cad-grid{display:block}
 html.phone #home{transition:transform .62s cubic-bezier(.22,.8,.24,1),opacity .55s ease,visibility 0s .62s}
 html.phone #home.drag{transition:none}
 html.phone #home.drag #home-rip,html.phone #home.drag .blob{visibility:hidden}
+
+/* v52 : rognage : ✕ et ✓ en bas de l'image */
+html.phone .cad-tools.cad-phone{top:auto;bottom:8px}
+/* v52 : photo en haut, infos compactes en bas, sans défilement */
+html.phone #lightbox{padding:calc(var(--sat) + 8px) 8px calc(var(--sab) + 8px);align-items:center;overflow:hidden}
+html.phone .lb-sheet{flex-direction:column;max-height:none;width:100%;border-radius:18px}
+html.phone .lb-photo{order:-1;flex:none;max-height:none;background:#fff}
+html.phone #lb-img{display:block;width:100%;height:auto;max-height:calc(100lvh - var(--sat) - var(--sab) - 16px - 196px);object-fit:contain}
+html.phone .lb-info{order:1;flex:none;max-height:none;overflow:visible;padding:12px 16px 12px}
+html.phone .lb-names{margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
+html.phone .lb-fr{font-size:1.1rem}
+html.phone .lb-sci{font-size:.88rem;margin:0}
+html.phone .lb-en{font-size:.76rem;margin:0;flex-basis:100%}
+html.phone .lb-facts{grid-template-columns:1fr 1fr;gap:6px 14px;margin:0 0 8px;padding-top:8px}
+html.phone .lb-facts>div{min-width:0}
+html.phone .lb-facts dt{font-size:.68rem}
+html.phone .lb-facts dd{font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.phone .lb-credit{font-size:.72rem;padding-top:7px;display:inline}
+html.phone .lb-count{display:inline;float:right;margin:0;font-size:.72rem}
+/* v52 : arbre en paysage */
+.tbrot{display:none}
+html.phone .tbrot.loupe{display:inline-grid;position:absolute;top:10px;left:14px;z-index:5}
+html.phone.land header.top,html.phone.land nav.tabs#drawer{display:none!important}
+html.phone.land #app{padding:0!important;height:100%!important}
+html.phone.land #view-arbre{height:100%!important;max-height:none!important;margin:0!important}
+html.phone.land #view-arbre .treewrap{height:100%!important;min-height:0!important;flex:1}
+html.phone.land .tbrot.loupe{left:calc(14px + var(--sat))}
 </style>
 </head>
 <body>
@@ -2415,6 +2442,7 @@ html.phone #home.drag #home-rip,html.phone #home.drag .blob{visibility:hidden}
       <span id="tree-legend" class="tree-legend"></span>
     </div>
     <div class="treewrap" id="treewrap">
+      <button class="loupe tbrot" id="tree-rot" type="button" aria-label="Voir l'arbre en paysage" title="Paysage"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="2.2"/><path d="M3 10.5a9 9 0 0 1 3-5.2M21 13.5a9 9 0 0 1-3 5.2M3 5.5v5h5M21 18.5v-5h-5" opacity=".0"/><path d="M10.5 18h3"/></svg></button>
       <button class="loupe tbtoggle" id="tbar-toggle" type="button" aria-expanded="false" aria-controls="tbar" aria-label="Outils de l'arbre" title="Rechercher et outils"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="fbadge" id="tb-badge" hidden></span></button>
       <button type="button" class="gut-toggle" id="gutter-toggle" aria-expanded="true" aria-label="Replier la colonne des rangs" title="Replier la colonne des rangs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arbre de classification de mes espèces">
@@ -5654,7 +5682,31 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.51';
+const ENC_VERSION = '2026-11-29.52';
+/* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
+const BACK = { t: 0 };
+function setLand(on) {
+  const d = document.documentElement; on = !!on; if (!!S.land === on) return; S.land = on; d.classList.toggle('land', on);
+  const rb = document.getElementById('tree-rot'); if (rb) rb.classList.toggle('on', on);
+  try { if (window.EncAndroid && EncAndroid.setLandscape) EncAndroid.setLandscape(on); else if (screen.orientation && screen.orientation.lock) { if (on) screen.orientation.lock('landscape').catch(() => { toast('Active la rotation automatique du téléphone pour voir l\'arbre en paysage.'); }); else if (screen.orientation.unlock) screen.orientation.unlock(); } } catch (_) { /* rien */ }
+  [350, 800].forEach(t => setTimeout(() => { window.dispatchEvent(new Event('resize')); if (S.tree && S.view === 'arbre') treeFit(0.12); }, t));
+}
+window.__encBack = function () {
+  const open = id => { const e = document.getElementById(id); return e && !e.hidden; };
+  if (open('lightbox')) { closeLightbox(); return 'ok'; }
+  if (cad) { cadStop(false); return 'ok'; }
+  if (open('bd-modal')) { bdClose(); return 'ok'; }
+  if (open('modal')) { closeModal(); return 'ok'; }
+  if (open('fabmenu')) { closeFab(); return 'ok'; }
+  if (S.popOpen && S.map) { S.map.closePopup(); return 'ok'; }
+  if (S.land) { setLand(false); return 'ok'; }
+  if (S.view === 'carte' && !S.sidehid) { setSide(false); return 'ok'; }
+  if (S.view === 'arbre' && S.tbar) { setTbar(false); return 'ok'; }
+  if (S.view === 'especes' && S.dexbar) { setDexbar(false); return 'ok'; }
+  const now = Date.now(); if (now - BACK.t < 2200) return 'exit';
+  BACK.t = now; toast('Appuyez de nouveau pour fermer'); return 'ok';
+};
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#tree-rot'); if (b) setLand(!S.land); });
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) {
