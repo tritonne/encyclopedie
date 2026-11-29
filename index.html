@@ -4831,7 +4831,7 @@ function bindUI() {
   $('#m-anim').addEventListener('click', () => { setAnim(S.anim === false); });
   $('#m-checks').addEventListener('click', () => { closeFab(); showChecks(); });
   bindHome(); bindColor(); bindFab();
-  $('#m-reset').addEventListener('click', () => location.reload());
+  $('#m-reset').addEventListener('click', () => hardReload());
   $('#modal-x').addEventListener('click', closeModal);
   $('#sheet-prev').addEventListener('click', () => sheetStep(-1));
   $('#sheet-next').addEventListener('click', () => sheetStep(1));
@@ -4904,7 +4904,7 @@ function bindUI() {
     } catch (ex) { err.textContent = (ex && ex.message) || String(ex); S.stored = false; $('#m-import').hidden = true; }
     finally { btn.disabled = false; btn.querySelector('.sl-t').textContent = label; }
   }
-  $('#m-import').addEventListener('click', async () => { closeFab(); if (window.EncAndroid) window.EncAndroid.forget(); try { const db = await idb(), tx = db.transaction('f', 'readwrite'); tx.objectStore('f').clear(); await idbDone(tx); db.close(); } catch (e) { /* ok */ } location.reload(); });
+  $('#m-import').addEventListener('click', async () => { closeFab(); if (window.EncAndroid) window.EncAndroid.forget(); try { const db = await idb(), tx = db.transaction('f', 'readwrite'); tx.objectStore('f').clear(); await idbDone(tx); db.close(); } catch (e) { /* ok */ } hardReload(); });
   if (coarse() && !window.EncAndroid) hasStored().then(ok => { if (ok) { S.stored = true; $('#m-import').hidden = false; $('#m-reset').hidden = true; } });
   /* Application Android : le dossier est choisi avec le sélecteur de dossiers d'Android (accès mémorisé), les fichiers sont lus sur place */
   const droid = window.EncAndroid, label0 = $('#btn-dir').textContent;
@@ -5751,8 +5751,13 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.57';
+const ENC_VERSION = '2026-11-29.58';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
+/* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
+function hardReload() {
+  try { const q = location.search.replace(/[?&]u=\d+/g, '').replace(/^&/, ''); location.replace(location.pathname + (q && q !== '?' ? (q[0] === '?' ? q : '?' + q) + '&' : '?') + 'u=' + Date.now()); } catch (_) { location.reload(); }
+  setTimeout(() => { try { location.reload(); } catch (_) { /* rien */ } }, 1500);
+}
 const BACK = { t: 0 };
 function setLand(on) {
   const d = document.documentElement; on = !!on; if (!!S.land === on) return; S.land = on; d.classList.toggle('land', on);
