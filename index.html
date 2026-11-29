@@ -2241,10 +2241,12 @@ html.phone .leaflet-control-attribution{display:none!important}
 /* v45 */
 html:not(.phone) nav.tabs#drawer button.tab-me{display:none!important}
 html.phone .themebtn.wtheme{display:none!important}
-html.phone .timebar.tbf{grid-template-columns:auto;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(62px + var(--sab))!important;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0}
-html.phone .timebar.tbf .tplay{display:none}
-html.phone .timebar.tbf .tfold{grid-column:1;width:40px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--paper) 78%,transparent);box-shadow:0 1px 6px rgba(0,0,0,.25);transform:rotate(180deg)}
-html.phone .timebar.tbf .tfold svg{width:16px;height:16px}
+html.phone .timebar .tplay,html.phone .timebar .tseg{display:none!important}
+html.phone .timebar{grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto auto}
+html.phone #t-label{grid-column:1!important;text-align:left}
+html.phone .timebar.tbf{grid-template-columns:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:0!important;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0}
+html.phone .timebar.tbf .tfold{grid-column:1;width:56px;height:20px;border-radius:14px 14px 0 0;background:var(--frame);color:rgba(255,255,255,.75);box-shadow:none;transform:none}
+html.phone .timebar.tbf .tfold svg{width:16px;height:16px;transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -2890,7 +2892,7 @@ const uniq = a => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare
 const capFirst = t => t.charAt(0).toUpperCase() + t.slice(1);
 function setupTime() {
   S.years = Array.from(new Set(S.data.obs.map(o => +(o.date || '').slice(0, 4)).filter(Boolean))).sort((a, b) => a - b);
-  $('#timebar').hidden = !S.years.length; if (!S.timeMode) S.timeMode = 'annee';
+  $('#timebar').hidden = !S.years.length; if (!S.timeMode || document.documentElement.classList.contains('phone')) S.timeMode = 'annee';
 }
 function syncTime() {
   const m = S.timeMode, r = $('#t-range');
@@ -2972,6 +2974,7 @@ function bindFilters() {
   $('#dex-toggle').addEventListener('click', () => setDexbar(!S.dexbar));
   ['#dexbar', '#tbar'].forEach(q => { $(q).addEventListener('input', updateBadges); $(q).addEventListener('change', updateBadges); });
   $('#side-toggle').addEventListener('click', () => setSide(!!S.sidehid));
+  $('#map').addEventListener('click', () => { if (document.documentElement.classList.contains('phone') && !S.sidehid) setSide(false); });   /* téléphone : toucher la carte referme les filtres */
   $('#f-reset').addEventListener('click', () => { stopPlay(); S.f = defaultFilters(); syncFilterUI(); refreshMap(true); savePrefs(); });
   bindTime();
 }
@@ -3074,16 +3077,6 @@ const DensityLayer = L.Layer.extend({
     const sz = m.getSize(), p = this._pad(), cv = this._canvas, C = this.options.cell, dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(sz.x * (1 + 2 * p)), h = Math.round(sz.y * (1 + 2 * p));
     this._center = m.getCenter(); this._zoom = m.getZoom();
-    const zg0 = Math.round(this._zoom);
-    if (this._zg !== undefined && zg0 !== this._zg && cv.width > 0 && cv.animate && !reduceMotion()) {   /* le regroupement change : fondu enchaîné entre l'ancien et le nouveau dessin au lieu d'un saut */
-      if (this._ghost) { try { this._ghost.remove(); } catch (_) { } }
-      const gh = this._ghost = document.createElement('canvas'); gh.className = 'leaflet-density-layer leaflet-zoom-animated'; gh.style.pointerEvents = 'none';
-      gh.width = cv.width; gh.height = cv.height; gh.style.width = cv.style.width; gh.style.height = cv.style.height; gh.style.transform = cv.style.transform; gh.style.transformOrigin = cv.style.transformOrigin;
-      gh.getContext('2d').drawImage(cv, 0, 0); cv.parentNode.insertBefore(gh, cv);
-      gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => { try { gh.remove(); } catch (_) { } if (this._ghost === gh) this._ghost = null; };
-      cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-in' });
-    }
-    this._zg = zg0;
     L.DomUtil.setPosition(cv, m.containerPointToLayerPoint([-sz.x * p, -sz.y * p]));
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -5600,7 +5593,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.46';
+const ENC_VERSION = '2026-11-29.47';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) {
@@ -5675,7 +5668,7 @@ if (document.readyState !== 'loading') bindUI();
 /* téléphone : frise temporelle réductible (mémorisée) */
 (function () {
   const go = () => { const tb = document.getElementById('timebar'), f = document.getElementById('t-fold'); if (!tb || !f) return;
-    const set = on => { tb.classList.toggle('tbf', on); f.setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('enc_tfold', on ? '1' : '0'); } catch (_) { } };
+    const set = on => { tb.classList.toggle('tbf', on); if (!on && tb.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) tb.animate([{ opacity: 0, transform: 'translate3d(0,18px,0) scale(.96)' }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' }); f.setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('enc_tfold', on ? '1' : '0'); } catch (_) { } };
     let st = false; try { st = localStorage.getItem('enc_tfold') === '1'; } catch (_) { } tb.classList.toggle('tbf', st); f.setAttribute('aria-expanded', String(!st));
     f.addEventListener('click', () => set(!tb.classList.contains('tbf'))); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
