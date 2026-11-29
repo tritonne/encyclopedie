@@ -2167,7 +2167,7 @@ html.phone #splash.out{opacity:0;pointer-events:none}
 @keyframes spIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 html.phone,html.phone body,html.phone body.pwa{background:var(--frame,#0c1618)}
 html.phone #app,html.phone body.pwa #app{height:100vh;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(58px + var(--sab))}
-html.phone header.top,html.phone body.pwa header.top{border-radius:0!important;height:48px;justify-content:center;padding:0 12px;background:var(--frame)!important}
+html.phone header.top,html.phone body.pwa header.top{border-radius:0!important;height:36px;justify-content:center;padding:0 12px;background:var(--frame)!important}
 html.phone header.top .brand,html.phone body.pwa header.top .brand{position:static!important;transform:none!important;margin:0 auto!important;width:auto;display:block!important;pointer-events:auto}
 html.phone header.top .brand h1{font-size:1.05rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.phone body.pwa::after,html.phone body::after{display:none}
@@ -2187,7 +2187,7 @@ html.phone .toast,html.phone #toast{bottom:calc(74px + var(--sab))!important}
 
 .tfold{display:none}
 html.phone #app{overflow:hidden}
-html.phone header.top,html.phone body.pwa header.top{padding-top:var(--sat);height:calc(48px + var(--sat))}
+html.phone header.top,html.phone body.pwa header.top{padding-top:var(--sat);height:calc(36px + var(--sat))}
 html.phone .tfold{display:grid;place-items:center;flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--tint);color:var(--ink2);padding:0;transition:transform .25s}
 html.phone .timebar{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:8px;left:12px!important;right:12px!important;bottom:calc(70px + var(--sab))!important;transform:none!important;max-width:none!important;width:auto;border-radius:24px;padding:8px 10px 10px 8px;box-sizing:border-box}
 html.phone .timebar[hidden]{display:none!important}
@@ -2217,7 +2217,7 @@ html.phone #fabmenu{left:12px!important;right:12px!important;top:auto!important;
 html.phone .themebtn.wtheme{top:calc(14px + var(--sat))}
 
 /* carte téléphone : la carte remplit l'espace entre l'en-tête et la barre du bas ; les commandes suivent les repères du PC */
-html.phone #view-carte.mapview{height:calc(100lvh - 48px - var(--sat) - 58px - var(--sab))}
+html.phone #view-carte.mapview{height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab))}
 html.phone .maploupe{top:10px}
 html.phone .mapwrap .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:58px}
 html.phone .base-tile{top:12px!important}
@@ -2237,6 +2237,14 @@ html.phone .mapview .mapside::after{bottom:0;margin-top:-64px;background:linear-
 
 /* téléphone : pas de bandeau d'attribution sur la carte */
 html.phone .leaflet-control-attribution{display:none!important}
+
+/* v45 */
+html:not(.phone) nav.tabs#drawer button.tab-me{display:none!important}
+html.phone .themebtn.wtheme{display:none!important}
+html.phone .timebar.tbf{grid-template-columns:auto;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(62px + var(--sab))!important;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0}
+html.phone .timebar.tbf .tplay{display:none}
+html.phone .timebar.tbf .tfold{grid-column:1;width:40px;height:22px;border-radius:999px;background:color-mix(in srgb,var(--paper) 78%,transparent);box-shadow:0 1px 6px rgba(0,0,0,.25);transform:rotate(180deg)}
+html.phone .timebar.tbf .tfold svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -3066,6 +3074,16 @@ const DensityLayer = L.Layer.extend({
     const sz = m.getSize(), p = this._pad(), cv = this._canvas, C = this.options.cell, dpr = Math.min(window.devicePixelRatio || 1, 2);
     const w = Math.round(sz.x * (1 + 2 * p)), h = Math.round(sz.y * (1 + 2 * p));
     this._center = m.getCenter(); this._zoom = m.getZoom();
+    const zg0 = Math.round(this._zoom);
+    if (this._zg !== undefined && zg0 !== this._zg && cv.width > 0 && cv.animate && !reduceMotion()) {   /* le regroupement change : fondu enchaîné entre l'ancien et le nouveau dessin au lieu d'un saut */
+      if (this._ghost) { try { this._ghost.remove(); } catch (_) { } }
+      const gh = this._ghost = document.createElement('canvas'); gh.className = 'leaflet-density-layer leaflet-zoom-animated'; gh.style.pointerEvents = 'none';
+      gh.width = cv.width; gh.height = cv.height; gh.style.width = cv.style.width; gh.style.height = cv.style.height; gh.style.transform = cv.style.transform; gh.style.transformOrigin = cv.style.transformOrigin;
+      gh.getContext('2d').drawImage(cv, 0, 0); cv.parentNode.insertBefore(gh, cv);
+      gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-out', fill: 'forwards' }).onfinish = () => { try { gh.remove(); } catch (_) { } if (this._ghost === gh) this._ghost = null; };
+      cv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-in' });
+    }
+    this._zg = zg0;
     L.DomUtil.setPosition(cv, m.containerPointToLayerPoint([-sz.x * p, -sz.y * p]));
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = w + 'px'; cv.style.height = h + 'px'; }
     const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -3146,7 +3164,7 @@ function setBase(i, anim) {
   const land = buildLand();
   if (land && S.map.hasLayer(land)) S.map.removeLayer(land);
   let ok = 0, err = 0;
-  const tl = L.tileLayer(b.url, Object.assign({}, b.opt, b.id === 'light' ? { className: 'tl-light' } : {})).addTo(S.map); S.baseLayer = tl;
+  const tl = L.tileLayer(b.url, Object.assign({ keepBuffer: 4, updateWhenIdle: false, updateInterval: 120 }, b.opt, b.id === 'light' ? { className: 'tl-light' } : {})).addTo(S.map); S.baseLayer = tl;
   tl.on('tileload', () => { ok++; });
   tl.on('tileerror', () => {
     err++;
@@ -4491,8 +4509,8 @@ function leaveHome() {
 function bindHome() {
   const h = $('#home'); let y0 = null, t0 = 0, dy = 0, wh = 0, wt = 0;
   h.addEventListener('pointerdown', e => { if (!S.homeOpen || e.target.closest('.themebtn,button,input,a')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; h.classList.add('drag'); try { h.setPointerCapture(e.pointerId); } catch (_) { /* ok */ } });
-  h.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.min(0, e.clientY - y0); h.style.transform = 'translateY(' + dy * 0.9 + 'px)'; h.style.opacity = String(1 - Math.min(0.5, -dy / innerHeight)); });
-  const end = () => { if (y0 === null) return; const v = -dy / Math.max(1, performance.now() - t0); y0 = null; h.classList.remove('drag');
+  let raf = 0; h.addEventListener('pointermove', e => { if (y0 === null) return; dy = Math.min(0, e.clientY - y0); if (raf) return; raf = requestAnimationFrame(() => { raf = 0; h.style.transform = 'translate3d(0,' + dy * 0.9 + 'px,0)'; }); });   /* glissement : transform seul, une fois par image */
+  const end = () => { if (y0 === null) return; if (raf) { cancelAnimationFrame(raf); raf = 0; } const v = -dy / Math.max(1, performance.now() - t0); y0 = null; h.classList.remove('drag');
     if (-dy > innerHeight * 0.18 || (-dy > 40 && v > 0.5)) leaveHome(); else { h.style.transform = ''; h.style.opacity = ''; } };
   h.addEventListener('pointerup', end); h.addEventListener('pointercancel', end);
   h.addEventListener('wheel', e => { if (!S.homeOpen) return; const now = performance.now(); if (now - wt > 400) wh = 0; wt = now; if (e.deltaY > 0) wh += e.deltaY; else wh = 0; if (wh > 70) leaveHome(); }, { passive: true });
@@ -5582,10 +5600,17 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.44';
+const ENC_VERSION = '2026-11-29.46';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
-  if (window.EncAndroid) { window.addEventListener('enc-update-ready', () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; location.reload(); }; }); return; }
+  if (window.EncAndroid) {
+    const cmp = (a, b) => { const x = String(a).split(/[-.]/).map(Number), y = String(b).split(/[-.]/).map(Number); for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
+    const show = () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; location.reload(); }; };
+    const look = () => { try { if (EncAndroid.cachedVersion) { const cv = EncAndroid.cachedVersion(); if (cv && !/^__/.test(ENC_VERSION) && cmp(cv, ENC_VERSION) > 0) show(); } if (EncAndroid.checkUpdate) EncAndroid.checkUpdate(); } catch (_) { } };
+    window.addEventListener('enc-update-ready', show);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
+    look(); return;
+  }
   if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return;
   const bar = $('#upd'); let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
