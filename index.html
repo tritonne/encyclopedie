@@ -2316,6 +2316,23 @@ html.phone .crumbrow .tseg{order:2;margin-left:auto}
 html.phone .crumbs .crumb{padding:4px 11px;font-size:.84rem}
 html.phone .crumbs .crumb small{font-size:.62rem}
 html.phone .crumbs .crumb-sep{display:none}
+
+/* v56 : infos de la photo : retour à la ligne plutôt que « … », et la photo se serre toute seule pour laisser la place aux infos */
+html.phone .lb-sheet{max-height:calc(100lvh - var(--sat) - var(--sab) - 16px)}
+html.phone .lb-photo{display:flex;flex-direction:column;flex:0 1 auto;min-height:0;overflow:hidden}
+html.phone #lb-img{width:100%;height:auto;min-height:0;max-height:none;flex:0 1 auto;object-fit:contain}
+html.phone .lb-info{flex:none}
+html.phone .lb-facts dd{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+html.phone .lb-facts>div:last-child{grid-column:1/-1}
+
+/* v57 : comme sur PC, la fenêtre claire a ses coins arrondis et flotte dans le cadre sombre, relié à la barre du haut et à celle du bas */
+html.phone #app{background:var(--frame,#0c1618)}
+html.phone .view{margin-left:5px;margin-right:5px;border-radius:20px;background:var(--mist);overflow-clip-margin:0}
+html.phone #view-carte.mapview,html.phone #view-arbre{overflow:hidden}
+html.phone #view-carte.mapview{margin-left:5px;margin-right:5px;height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab))}
+html.phone .view[hidden]{display:none!important}
+html.phone .view:not(#view-carte){flex:none;height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab));max-height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab));box-sizing:border-box}
+html.phone.land #view-arbre{height:100%!important;max-height:none!important;margin:0!important;border-radius:0}
 </style>
 </head>
 <body>
@@ -4746,6 +4763,15 @@ function clearAvatar() {
   try { localStorage.removeItem(AV_KEY); } catch (e) { /* stockage indisponible */ }
   updateAvatarUI(false);
 }
+/* photo de profil exportée depuis le PC (Saves/tritonne_photo.jpg) : reprise automatique sur le téléphone, une seule fois par fichier */
+async function adoptAvatarFile(file) {
+  try {
+    const key = file.name + ':' + file.size; let cur = null, src = null; try { cur = localStorage.getItem(AV_KEY); src = localStorage.getItem('enc_avatar_src'); } catch (_) { /* rien */ }
+    if (cur && src === key) return;
+    const r = await processAvatarFile(file); applyAvatar(r.dataURL, r.theme);
+    try { localStorage.setItem(AV_KEY, r.dataURL); localStorage.setItem('enc_avatar_src', key); } catch (_) { /* rien */ }
+  } catch (_) { /* image illisible : on garde l'actuelle */ }
+}
 function processAvatarFile(file) {
   return new Promise((res, rej) => {
     const url = URL.createObjectURL(file), img = new Image();
@@ -4899,6 +4925,7 @@ function bindUI() {
       const au = paths.filter(p => /(^|\/)sons\//i.test(p) && AUD_RE.test(p) && !base(p).startsWith('._'));
       S.sounds = au.map(p => { const parts = p.split('/'), i = parts.findIndex(x => x.toLowerCase() === 'sons'); return { rel: parts.slice(i + 1).join('/'), name: base(p), encUrl: url(p) }; });
       S.files = new Map(); imgs.forEach(p => S.files.set(baseName(base(p)), { encUrl: url(p), name: base(p) }));
+      { const ap = paths.find(p => /^tritonne_photo\.(jpe?g|png|webp)$/i.test(base(p))); if (ap) fetch(url(ap)).then(r => r.blob()).then(bl => adoptAvatarFile(new File([bl], base(ap), { type: bl.type }))).catch(() => { }); }
       S.data = await dataFromBufferAsync(buf); S.demo = false; S.stored = true; $('#m-import').hidden = false; $('#m-reset').hidden = true; start();
       if ((S.tScan || 0) + (S.tParse || 0) + S.tStart > 6) toast('Chargement long : lecture du dossier ' + (S.tScan || 0).toFixed(0) + ' s, classeur ' + (S.tParse || 0).toFixed(0) + ' s, affichage ' + S.tStart.toFixed(0) + ' s.');
       if (!imgs.length) toast('Aucune photo trouvée : l\'encyclopédie s\'ouvre sans photos.');
@@ -5035,6 +5062,7 @@ function bindUI() {
     let okLoad = false; setBusy(true); await paintNow(); await new Promise(r => setTimeout(r, reduceMotion() ? 0 : 950));
     try {
       const all = await expandZips(all0);
+      if (coarse()) { const af = all.find(f => /^tritonne_photo\.(jpe?g|png|webp)$/i.test(f.name)); if (af) adoptAvatarFile(af); }
       const rel = f => (f.webkitRelativePath || f.name).replace(/\\/g, '/'), segs = f => rel(f).split('/');
       const inDir = (f, d) => segs(f).slice(0, -1).some(x => x.toLowerCase() === d);
       const root = segs(all[0])[0];
@@ -5078,6 +5106,7 @@ function bindUI() {
       z.file('Saves/' + S.xlsFile.name, S.xlsFile);
       const st = {}; ['enc_cadr_v1', 'enc_bureau_v1', 'enc_avatar_v1', 'enc_wx_v1'].forEach(k => { try { const v = localStorage.getItem(k); if (v) st[k] = v; } catch (_) { /* rien */ } });
       z.file('Saves/telephone.json', JSON.stringify(st));
+      try { const av = localStorage.getItem(AV_KEY), m = av && /^data:image\/(\w+);base64,(.+)$/.exec(av); if (m) z.file('Saves/tritonne_photo.' + (m[1] === 'jpeg' ? 'jpg' : m[1]), m[2], { base64: true }); } catch (_) { /* pas de photo de profil */ }   // ta photo de profil voyage avec l'export
       const imgs = Array.from(S.files.entries()); let done = 0, saved = 0;
       for (const [name, f] of imgs) {
         say('Photos allégées ' + (done + 1) + ' / ' + imgs.length, 0.05 + 0.8 * done / Math.max(1, imgs.length));
@@ -5722,7 +5751,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.55';
+const ENC_VERSION = '2026-11-29.57';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 const BACK = { t: 0 };
 function setLand(on) {
