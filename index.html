@@ -2256,6 +2256,12 @@ html.phone .timebar{grid-template-rows:auto;padding:8px 10px 8px 16px}
 html.phone #yr-badge{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:760;pointer-events:none;padding:3px 12px;border-radius:999px;font-size:.78rem;font-weight:500;letter-spacing:.12em;white-space:nowrap;color:#fff;background:color-mix(in srgb,var(--frame) 62%,transparent);opacity:0;transition:opacity .35s ease}
 html.phone #yr-badge.on{opacity:1}
 html.phone .timebar.tbf .tfold{grid-row:1}
+
+/* v49 : rognage au doigt (téléphone) : seulement ✕ et ✓ dans le coin de la vignette */
+html.phone .cad-tools.cad-phone{position:absolute;top:8px;right:8px;left:auto!important;bottom:auto!important;flex-direction:row;gap:8px;padding:0;background:none;box-shadow:none;border:0;z-index:6;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.phone .cad-tools.cad-phone .cad-btn{width:40px;height:40px;background:rgba(12,22,24,.78);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+html.phone .cad-tools.cad-phone .cad-btn.ok{background:#2fa863;color:#fff}
+html.phone .sh-cover.cad-edit .cad-grid{display:block}
 </style>
 </head>
 <body>
@@ -3217,6 +3223,9 @@ function openObsPopup(o, list, idx) {
         bt.addEventListener('click', ev => { ev.stopPropagation(); stepPop(d === 'prev' ? -1 : 1); });
         w.appendChild(bt);
       });
+      let sx = null, sy = 0; w.addEventListener('pointerdown', e => { if (e.target.closest('button,a,input')) return; sx = e.clientX; sy = e.clientY; });   /* glisser le doigt : observation suivante / précédente */
+      w.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) stepPop(dx < 0 ? 1 : -1); });
+      w.addEventListener('pointercancel', () => { sx = null; });
     });
   }
   S.curPop = pop; pop.openOn(S.map);
@@ -3227,6 +3236,7 @@ function stepPop(d) {
   const o = S.popList[S.popIdx];
   S.curPop.setLatLng([o.lat, o.lon]).setContent(popupHtml(o));
   settleCrops(S.curPop.getElement());
+  try { const c = S.curPop.getElement().querySelector('.leaflet-popup-content'); if (c && c.animate) c.animate([{ opacity: 0, transform: 'translate3d(' + (d > 0 ? 34 : -34) + 'px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch (_) { }
 }
 function cellPopupHtml(c) {
   S.cellObs = c.obs.slice().sort((a, b) => cmp(b.date, a.date) || cmp(b.min == null ? -1 : b.min, a.min == null ? -1 : a.min)); S.cellLL = c.ll;
@@ -3738,7 +3748,8 @@ const CAD_IC = {
   move: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
   zoom: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  reset: '<path d="M9 14L4 9l5-5M4 9h10a5 5 0 0 1 5 5v3"/>'
+  reset: '<path d="M9 14L4 9l5-5M4 9h10a5 5 0 0 1 5 5v3"/>',
+  x: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 const cadBtn = (act, ic, title, cls) => '<button type="button" class="cad-btn' + (cls ? ' ' + cls : '') + '" data-action="' + act + '" title="' + title + '" aria-label="' + title + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + CAD_IC[ic] + '</svg></button>';
 function cadStart() {
@@ -3748,7 +3759,9 @@ function cadStart() {
   cad = { cover, img, p, mode: 'move', pos: (cadOf(p) || [50, 50, 1]).slice() }; if (cad.pos.length < 3) cad.pos[2] = 1;
   const bar = document.createElement('div'); bar.className = 'cad-tools';
   bar.innerHTML = cadBtn('cad-move', 'move', 'Déplacer la photo', 'on') + cadBtn('cad-zoom', 'zoom', 'Zoomer autour du point cliqué (glisse vers la droite ou le haut pour agrandir, vers la gauche ou le bas pour réduire ; ou molette)') + '<i class="cad-sep"></i>' + cadBtn('cad-reset', 'reset', 'Revenir au cadrage automatique', 'small') + cadBtn('cad-ok', 'ok', 'Terminer et enregistrer', 'small ok');
-  document.body.appendChild(bar); cad.bar = bar;
+  if (document.documentElement.classList.contains('phone')) { bar.className = 'cad-tools cad-phone'; bar.innerHTML = cadBtn('cad-cancel', 'x', 'Annuler le rognage') + cadBtn('cad-ok', 'ok', 'Valider le rognage', 'ok'); cover.appendChild(bar); }
+  else document.body.appendChild(bar);
+  cad.bar = bar;
   const grid = document.createElement('div'); grid.className = 'cad-grid'; grid.setAttribute('aria-hidden', 'true'); grid.innerHTML = '<i></i><i></i><i></i><i></i>'; cover.appendChild(grid); cad.grid = grid;   // règle des tiers
   cadGeom();
   if (cad.g) { const st = img.style; st.inset = 'auto'; st.left = '0px'; st.top = '0px'; st.width = cad.g.w.toFixed(2) + 'px'; st.height = cad.g.h.toFixed(2) + 'px'; st.maxWidth = 'none'; st.objectFit = 'fill'; st.transformOrigin = '0 0'; }
@@ -3759,10 +3772,10 @@ function cadGeom() {
   const k = Math.max(cw / iw, ch / ih); cad.g = { cw, ch, w: iw * k, h: ih * k };
   const st = img.style; st.width = cad.g.w.toFixed(2) + 'px'; st.height = cad.g.h.toFixed(2) + 'px';
 }
-function cadMode(m) { if (!cad) return; cad.mode = m; cad.cover.classList.toggle('mode-move', m === 'move'); cad.cover.classList.toggle('mode-zoom', m === 'zoom'); cad.bar.querySelector('[data-action=cad-move]').classList.toggle('on', m === 'move'); cad.bar.querySelector('[data-action=cad-zoom]').classList.toggle('on', m === 'zoom'); }
+function cadMode(m) { if (!cad || cad.bar.classList.contains('cad-phone')) return; cad.mode = m; cad.cover.classList.toggle('mode-move', m === 'move'); cad.cover.classList.toggle('mode-zoom', m === 'zoom'); cad.bar.querySelector('[data-action=cad-move]').classList.toggle('on', m === 'move'); cad.bar.querySelector('[data-action=cad-zoom]').classList.toggle('on', m === 'zoom'); }
 /* les outils se placent à gauche de la fiche (petit espace) pour qu'on voie la vignette ; sans place, en bas à gauche de l'écran */
 function cadPlace() {
-  if (!cad || !cad.bar) return; const sh = $('#modal .sheet'), bar = cad.bar; if (!sh) return;
+  if (!cad || !cad.bar || cad.bar.classList.contains('cad-phone')) return; const sh = $('#modal .sheet'), bar = cad.bar; if (!sh) return;
   const r = sh.getBoundingClientRect(), cr = cad.cover.getBoundingClientRect(), w = 50;
   if (r.left - w - 14 >= 8) { bar.classList.remove('low'); bar.style.left = (r.left - w - 14) + 'px'; bar.style.top = Math.max(8, cr.top) + 'px'; bar.style.bottom = ''; }
   else { bar.classList.add('low'); bar.style.left = '12px'; bar.style.top = ''; bar.style.bottom = '12px'; }
@@ -3798,14 +3811,30 @@ function cadStop(save, reset) {
   }
 }
 (() => {
-  let d = null;
+  let d = null, pd = null; const ptrs = new Map();
+  const startDrag = (e, img) => {
+    const r = cad.cover.getBoundingClientRect(), iw = img.naturalWidth, ih = img.naturalHeight, k = Math.max(r.width / iw, r.height / ih), z = cad.pos[2] || 1;
+    d = { x: e.clientX, y: e.clientY, qx: e.clientX - r.left, qy: e.clientY - r.top, p0: cad.pos.slice(), ox: Math.max(0, iw * k * z - r.width), oy: Math.max(0, ih * k * z - r.height) };
+  };
   document.addEventListener('pointerdown', e => {
     if (!cad || !e.target.closest) return; const img = e.target.closest('.cad-edit img'); if (!img) return;
-    const r = cad.cover.getBoundingClientRect(), iw = img.naturalWidth, ih = img.naturalHeight, k = Math.max(r.width / iw, r.height / ih), z = cad.pos[2] || 1;
-    d = { x: e.clientX, y: e.clientY, qx: e.clientX - r.left, qy: e.clientY - r.top, p0: cad.pos.slice(), ox: Math.max(0, iw * k * z - r.width), oy: Math.max(0, ih * k * z - r.height) }; cad.cover.classList.add('cad-drag'); try { img.setPointerCapture(e.pointerId); } catch (_) { /* rien */ } e.preventDefault();
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); cad.cover.classList.add('cad-drag'); try { img.setPointerCapture(e.pointerId); } catch (_) { /* rien */ } e.preventDefault();
+    if (ptrs.size === 2) {   /* deux doigts : pincer pour zoomer, déplacer ensemble pour cadrer */
+      const [a, b] = [...ptrs.values()], r = cad.cover.getBoundingClientRect();
+      pd = { dist: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, qx: (a.x + b.x) / 2 - r.left, qy: (a.y + b.y) / 2 - r.top, p0: cad.pos.slice() }; d = null;
+    } else if (ptrs.size === 1) startDrag(e, img);
   });
   document.addEventListener('pointermove', e => {
-    if (!d || !cad) return;
+    if (!cad) return; if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pd && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()], dist = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      cadZoomAt(pd.p0, pd.p0[2] * dist / pd.dist, pd.qx, pd.qy);
+      const r = cad.cover.getBoundingClientRect(), iw = cad.img.naturalWidth, ih = cad.img.naturalHeight, k = Math.max(r.width / iw, r.height / ih), z = cad.pos[2] || 1, ox = Math.max(0, iw * k * z - r.width), oy = Math.max(0, ih * k * z - r.height);
+      if (ox > 1) cad.pos[0] = Math.max(0, Math.min(100, cad.pos[0] - (mx - pd.mx) / ox * 100));
+      if (oy > 1) cad.pos[1] = Math.max(0, Math.min(100, cad.pos[1] - (my - pd.my) / oy * 100));
+      cadShow(); return;
+    }
+    if (!d) return;
     if (cad.mode === 'zoom') { cadZoomAt(d.p0, d.p0[2] * Math.exp(((e.clientX - d.x) - (e.clientY - d.y)) / 170), d.qx, d.qy); return; }
     else {
       if (d.ox > 1) cad.pos[0] = Math.max(0, Math.min(100, d.p0[0] - (e.clientX - d.x) / d.ox * 100));
@@ -3814,7 +3843,11 @@ function cadStop(save, reset) {
     cadShow();
   });
   document.addEventListener('wheel', e => { if (!cad || !e.target.closest || !e.target.closest('.cad-edit')) return; e.preventDefault(); const r = cad.cover.getBoundingClientRect(); cadZoomAt(cad.pos, (cad.pos[2] || 1) * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
-  const up = () => { d = null; if (cad) cad.cover.classList.remove('cad-drag'); };
+  const up = e => {
+    ptrs.delete(e.pointerId); if (ptrs.size < 2) pd = null;
+    if (ptrs.size === 1 && cad) { const [id, q] = [...ptrs.entries()][0]; startDrag({ clientX: q.x, clientY: q.y }, cad.img); }   /* un doigt reste : on continue à déplacer sans saut */
+    else if (ptrs.size === 0) { d = null; if (cad) cad.cover.classList.remove('cad-drag'); }
+  };
   document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
 })();
 function openSpecies(id) {
@@ -4725,6 +4758,7 @@ function bindUI() {
     }
     else if (act === 'cadrer') cadStart();
     else if (act === 'cad-ok') cadStop(true);
+    else if (act === 'cad-cancel') cadStop(false);
     else if (act === 'cad-reset') cadStop(false, true);
     else if (act === 'cad-move') cadMode('move');
     else if (act === 'cad-zoom') cadMode('zoom');
@@ -5603,12 +5637,12 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.48';
+const ENC_VERSION = '2026-11-29.49';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) {
     const cmp = (a, b) => { const x = String(a).split(/[-.]/).map(Number), y = String(b).split(/[-.]/).map(Number); for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
-    const show = () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; location.reload(); }; };
+    const show = () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { const g = $('#upd-go'); g.textContent = '…'; const q = location.search.replace(/[?&]u=\d+/g, '').replace(/^&/, '?'); location.replace(location.pathname + (q || '?') + (q && q !== '?' ? '&' : '') + 'u=' + Date.now()); setTimeout(() => { try { location.reload(); } catch (_) { } }, 1500); }; };
     const look = () => { try { if (EncAndroid.cachedVersion) { const cv = EncAndroid.cachedVersion(); if (cv && !/^__/.test(ENC_VERSION) && cmp(cv, ENC_VERSION) > 0) show(); } if (EncAndroid.checkUpdate) EncAndroid.checkUpdate(); } catch (_) { } };
     window.addEventListener('enc-update-ready', show);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
@@ -5678,7 +5712,18 @@ if (document.readyState !== 'loading') bindUI();
 /* téléphone : frise temporelle réductible (mémorisée) */
 (function () {
   const go = () => { const tb = document.getElementById('timebar'), f = document.getElementById('t-fold'); if (!tb || !f) return;
-    const set = on => { tb.classList.toggle('tbf', on); const yb = document.getElementById('yr-badge'); if (yb) yb.classList.toggle('on', !on); if (!on && tb.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) tb.animate([{ clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); f.setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('enc_tfold', on ? '1' : '0'); } catch (_) { } };
+    const set = on => {
+      const yb = document.getElementById('yr-badge'); if (yb) yb.classList.toggle('on', !on); f.setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('enc_tfold', on ? '1' : '0'); } catch (_) { }
+      const calm = !tb.animate || matchMedia('(prefers-reduced-motion:reduce)').matches;
+      if (tb._an) { try { tb._an.cancel(); } catch (_) { } tb._an = null; }
+      if (on && !calm && !tb.classList.contains('tbf')) {   /* fermeture : la frise se resserre vers la flèche, puis seulement la flèche reste */
+        const a = tb._an = tb.animate([{ clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }, { clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }], { duration: 300, easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'forwards' });
+        a.onfinish = () => { tb.classList.add('tbf'); a.cancel(); if (tb._an === a) tb._an = null; };
+        return;
+      }
+      tb.classList.toggle('tbf', on);
+      if (!on && !calm) tb._an = tb.animate([{ clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' });
+    };
     let st = false; try { st = localStorage.getItem('enc_tfold') === '1'; } catch (_) { } tb.classList.toggle('tbf', st); f.setAttribute('aria-expanded', String(!st)); if (!document.getElementById('yr-badge')) { const yb = document.createElement('div'); yb.id = 'yr-badge'; yb.setAttribute('aria-hidden', 'true'); yb.textContent = (document.getElementById('t-label') || {}).textContent || ''; (document.getElementById('mapwrap') || document.body).appendChild(yb); } document.getElementById('yr-badge').classList.toggle('on', !st);
     f.addEventListener('click', () => set(!tb.classList.contains('tbf'))); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
