@@ -2304,14 +2304,18 @@ html.phone #view-arbre .treebar,html.phone #view-arbre.tbopen .treebar{z-index:8
 html.phone .tbtoggle.loupe{z-index:9}
 html.phone.land #view-arbre .treewrap{height:100%!important}
 
-/* v53 : espèces : pleine largeur sur téléphone, fil d'Ariane sur une ligne défilante */
+/* v53/54 : espèces : pleine largeur sur téléphone avec marges égales, fil d'Ariane complet qui passe à la ligne */
 html.phone #view-especes .page,html.phone #view-bureau .page.bureau{padding-right:0!important}
-html.phone #view-especes .crumbrow{padding:0 14px}
-html.phone #dex-grid{grid-template-columns:minmax(0,1fr);gap:14px;padding:0 14px}
+html.phone #view-especes .page{padding-left:16px!important;padding-right:16px!important}
+html.phone #dex-grid{grid-template-columns:minmax(0,1fr);gap:14px;padding:0}
 html.phone #dex-grid .fold{padding:0 12px 14px 0}
-html.phone .crumbrow .crumbs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-html.phone .crumbrow .crumbs::-webkit-scrollbar{display:none}
-html.phone .crumbs .crumb,html.phone .crumbs .crumb-sep{flex:none;white-space:nowrap}
+html.phone .crumbrow{flex-wrap:wrap;gap:10px}
+html.phone .crumbrow .crumbs{order:3;flex:1 1 100%;flex-wrap:wrap;gap:6px;margin:0}
+html.phone .crumbrow .loupe{order:1}
+html.phone .crumbrow .tseg{order:2;margin-left:auto}
+html.phone .crumbs .crumb{padding:4px 11px;font-size:.84rem}
+html.phone .crumbs .crumb small{font-size:.62rem}
+html.phone .crumbs .crumb-sep{display:none}
 </style>
 </head>
 <body>
@@ -3677,14 +3681,17 @@ function renderSpecies() {
   cur.forEach(x => { const v = rank ? (x.v(rank) || '').trim() : ''; if (!v) direct.push(x); else { if (!kids.has(v)) kids.set(v, []); kids.get(v).push(x); } });
   const folders = Array.from(kids, ([name, arr]) => ({ name, rank, arr })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
   /* un seul dossier et aucune espèce isolée : on descend tout seul jusqu'à ce qu'il y ait un vrai choix (ou jusqu'à l'espèce) */
-  if (S.dexAuto && folders.length === 1 && !direct.length && path.length < DEX_LEVELS.length) { path.push({ rank: folders[0].rank, name: folders[0].name }); renderSpecies(); return; }
-  S.dexAuto = false;
+  const autoNext = !!(S.dexAuto && folders.length === 1 && !direct.length && path.length < DEX_LEVELS.length);
+  if (!autoNext) S.dexAuto = false;
+  { const L0 = path.length, last = S.dexLastLen == null ? L0 : S.dexLastLen; S.dexLastLen = L0;
+    if (L0 !== last && grid.animate && !reduceMotion()) grid.animate([{ opacity: 0, transform: 'translate3d(' + (L0 > last ? 44 : -44) + 'px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+  clearTimeout(S.dexT);
+  if (autoNext) { const n = path.length, f0 = folders[0]; S.dexT = setTimeout(() => { if (S.dexAuto && (S.dexPath || []).length === n && S.view === 'especes') { S.dexPath.push({ rank: f0.rank, name: f0.name }); renderSpecies(); } }, 420); }   /* on voit chaque étape défiler */
   S.dexFolders = folders;
   S.sheetList = cur.map(x => x.id);
   crumbs.innerHTML = '<button type="button" class="crumb' + (path.length ? '' : ' cur') + '" data-action="dex-up" data-i="0">Toutes les espèces</button>' +
     path.map((p, i) => '<i class="crumb-sep" aria-hidden="true">›</i><button type="button" class="crumb' + (i === path.length - 1 ? ' cur' : '') + '" data-action="dex-up" data-i="' + (i + 1) + '"><small>' + esc(p.rank) + '</small>' + esc(p.name) + '</button>').join('') +
     '<span class="crumb-count">' + plural(cur.length, 'espèce', 'espèces') + '</span>';
-  crumbs.scrollLeft = crumbs.scrollWidth;
   const foldHtml = folders.map((f, i) => {
     /* une couche par espèce du dossier, 3 au maximum, chacune avec sa propre photo */
     const nr = DEX_LEVELS[path.length + 1], els = new Map(), loose = [];
@@ -4817,7 +4824,7 @@ function bindUI() {
     const act = a.dataset.action, id = a.dataset.id;
     if (act === 'acc') toggleAcc(a);
     else if (act === 'dex-open') { const f = (S.dexFolders || [])[+a.dataset.k]; if (f) { (S.dexMarks = S.dexMarks || []).push((S.dexPath || []).length); S.dexAuto = true; S.dexPath = (S.dexPath || []).concat([{ rank: f.rank, name: f.name }]); renderSpecies(); $('#view-especes').scrollTop = 0; } }
-    else if (act === 'dex-up') { S.dexPath = (S.dexPath || []).slice(0, +a.dataset.i); S.dexMarks = (S.dexMarks || []).filter(m => m < +a.dataset.i); S.dexAuto = false; renderSpecies(); $('#view-especes').scrollTop = 0; }
+    else if (act === 'dex-up') { S.dexPath = (S.dexPath || []).slice(0, +a.dataset.i); S.dexMarks = (S.dexMarks || []).filter(m => m < +a.dataset.i); S.dexAuto = false; clearTimeout(S.dexT); renderSpecies(); $('#view-especes').scrollTop = 0; }
     else if (act === 'tree-group') {
       const g = a.dataset.g; closeModal(); showView('arbre');
       setTimeout(() => { if (!treeFocusGroup(g)) toast('Aucune espèce « ' + g + ' » dans l\'arbre (il faut au moins une observation).'); }, 120);
@@ -5704,7 +5711,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.53';
+const ENC_VERSION = '2026-11-29.54';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 const BACK = { t: 0 };
 function setLand(on) {
@@ -5725,7 +5732,7 @@ window.__encBack = function () {
   if (S.view === 'carte' && !S.sidehid) { setSide(false); return 'ok'; }
   if (S.view === 'arbre' && S.tbar) { setTbar(false); return 'ok'; }
   if (S.view === 'especes' && S.dexbar) { setDexbar(false); return 'ok'; }
-  if (S.view === 'especes' && (S.dexPath || []).length) { const m = (S.dexMarks || []).pop(); S.dexPath.length = m == null ? S.dexPath.length - 1 : Math.min(m, S.dexPath.length - 1); S.dexAuto = false; renderSpecies(); const v = document.getElementById('view-especes'); if (v) v.scrollTop = 0; return 'ok'; }
+  if (S.view === 'especes' && (S.dexPath || []).length) { const m = (S.dexMarks || []).pop(); S.dexPath.length = m == null ? S.dexPath.length - 1 : Math.min(m, S.dexPath.length - 1); S.dexAuto = false; clearTimeout(S.dexT); renderSpecies(); const v = document.getElementById('view-especes'); if (v) v.scrollTop = 0; return 'ok'; }
   const now = Date.now(); if (now - BACK.t < 2200) return 'exit';
   BACK.t = now; toast('Appuyez de nouveau pour fermer', true); return 'ok';
 };
