@@ -2212,9 +2212,6 @@ html.phone,html.phone *{-webkit-tap-highlight-color:transparent}
 html.phone button,html.phone [role=tab],html.phone a,html.phone summary,html.phone .card,html.phone .tile{outline:none;-webkit-user-select:none;user-select:none}
 html.phone :focus:not(:focus-visible){outline:none}
 html.phone #fab,html.phone .statchip{display:none!important}
-html.phone nav.tabs#drawer button.tab-me.avatar{display:block!important;flex:none!important;width:34px!important;height:34px!important;max-width:none;padding:0!important;margin:5px 0 0;border-radius:50%!important;background:var(--avatar, radial-gradient(circle at 34% 30%, hsl(var(--h) 75% 88%) 0 12%, hsl(var(--h) 55% 48%) 42%, hsl(var(--h) 60% 20%) 100%))!important;background-size:cover!important;background-position:center!important;box-shadow:0 0 0 2px var(--frame),0 0 0 3.5px color-mix(in srgb,#fff 28%,transparent)!important;position:relative}
-html.phone nav.tabs#drawer button.tab-me.avatar[aria-expanded="true"]{box-shadow:0 0 0 2px var(--frame),0 0 0 3.5px #fff!important}
-html.phone nav.tabs#drawer button.tab-me.avatar .fab-badge:not([hidden]){display:block!important;top:-5px;right:-7px}
 .tab-me{display:none}
 html.phone #fabmenu{left:12px!important;right:12px!important;top:auto!important;bottom:calc(66px + var(--sab))!important;width:auto!important;max-height:calc(100dvh - 140px - var(--sat) - var(--sab));overflow:auto;border-radius:22px}
 html.phone .themebtn.wtheme{top:calc(14px + var(--sat))}
@@ -2225,6 +2222,18 @@ html.phone .maploupe{top:10px}
 html.phone .mapwrap .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:58px}
 html.phone .base-tile{top:12px!important}
 html.phone .timebar{bottom:12px!important}
+
+/* onglet Profil : photo de 20 px (zone de toucher inchangée) */
+html.phone nav.tabs#drawer button.tab-me.avatar{display:flex!important;align-items:center;justify-content:center;flex:1 1 0!important;width:auto!important;height:44px!important;max-width:96px;padding:0!important;margin:0!important;border-radius:16px!important;background:none!important;box-shadow:none!important;position:relative}
+html.phone nav.tabs#drawer button.tab-me.avatar::before{content:"";width:20px;height:20px;border-radius:50%;background:var(--avatar, radial-gradient(circle at 34% 30%, hsl(var(--h) 75% 88%) 0 12%, hsl(var(--h) 55% 48%) 42%, hsl(var(--h) 60% 20%) 100%));background-size:cover;background-position:center;box-shadow:0 0 0 1.5px color-mix(in srgb,#fff 35%,transparent);transition:box-shadow .2s}
+html.phone nav.tabs#drawer button.tab-me.avatar[aria-expanded="true"]::before{box-shadow:0 0 0 1.5px #fff}
+html.phone nav.tabs#drawer button.tab-me.avatar .fab-badge:not([hidden]){display:block!important;position:absolute;top:4px;left:calc(50% + 4px);right:auto;min-width:16px;height:16px;line-height:16px;font-size:.65rem;padding:0 4px}
+/* l'onde de changement de fond ne touche plus la frise temporelle */
+html.phone .timebar{z-index:760}
+/* feuille de filtres de la carte : le contenu s'efface en fondu aux bords haut et bas */
+html.phone .mapview .mapside::before,html.phone .mapview .mapside::after{content:"";display:block;flex:none;position:sticky;left:0;right:0;height:26px;z-index:5;pointer-events:none}
+html.phone .mapview .mapside::before{top:0;margin-bottom:-26px;background:linear-gradient(to bottom,var(--paper) 15%,transparent)}
+html.phone .mapview .mapside::after{bottom:0;margin-top:-26px;background:linear-gradient(to top,var(--paper) 15%,transparent)}
 </style>
 </head>
 <body>
@@ -3037,14 +3046,12 @@ const DensityLayer = L.Layer.extend({
     map.on('moveend resize', this._redraw, this); map.on('zoomanim', this._animateZoom, this); map.on('zoom', this._onZoom, this);
     this._redraw();
   },
-  onRemove: function (map) { L.DomUtil.remove(this._canvas); map.off('moveend resize', this._redraw, this); map.off('zoomanim', this._animateZoom, this); map.off('zoom', this._onZoom, this); },
+  onRemove: function (map) { L.DomUtil.remove(this._canvas); map.off('moveend resize', this._redraw, this); map.off('zoomanim', this._animateZoom, this); map.off('zoom', this._onZoom, this); if (this._raf) { cancelAnimationFrame(this._raf); this._raf = 0; } },
   _pad: function () { return (window.matchMedia && matchMedia('(pointer:coarse)').matches) ? this.options.padTouch : this.options.pad; },
-  /* pincement à deux doigts : la couche suit en direct (simple transformation, comme les tuiles) au lieu de se figer */
+  /* pincement : la couche se recalcule en direct, image par image (regroupement et taille suivent le zoom), au lieu de se figer */
   _onZoom: function () {
-    const m = this._map; if (!m || !this._center || m._animatingZoom) return;
-    const p = this._pad(), zoom = m.getZoom(), center = m.getCenter(), scale = m.getZoomScale(zoom, this._zoom), viewHalf = m.getSize().multiplyBy(0.5 + p);
-    const off = viewHalf.multiplyBy(-scale).add(m.project(this._center, zoom)).subtract(m._getNewPixelOrigin(center, zoom));
-    L.DomUtil.setTransform(this._canvas, off, scale);
+    const m = this._map; if (!m || m._animatingZoom || this._raf) return;
+    this._raf = requestAnimationFrame(() => { this._raf = 0; if (this._map && !this._map._animatingZoom) this._redraw(); });
   },
   _animateZoom: function (e) {
     const m = this._map, sz = m.getSize(), p = this._pad();
@@ -5572,7 +5579,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.42';
+const ENC_VERSION = '2026-11-29.43';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) { window.addEventListener('enc-update-ready', () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; location.reload(); }; }); return; }
