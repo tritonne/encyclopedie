@@ -2269,7 +2269,7 @@ html.phone #home.drag{transition:none}
 html.phone #home.drag #home-rip,html.phone #home.drag .blob{visibility:hidden}
 
 /* v52 : rognage : ✕ et ✓ en bas de l'image */
-html.phone .cad-tools.cad-phone{top:auto;bottom:8px}
+html.phone .cad-tools.cad-phone{top:auto!important;bottom:8px!important}
 /* v52 : photo en haut, infos compactes en bas, sans défilement */
 html.phone #lightbox{padding:calc(var(--sat) + 8px) 8px calc(var(--sab) + 8px);align-items:center;overflow:hidden}
 html.phone .lb-sheet{flex-direction:column;max-height:none;width:100%;border-radius:18px}
@@ -2290,10 +2290,28 @@ html.phone .lb-count{display:inline;float:right;margin:0;font-size:.72rem}
 .tbrot{display:none}
 html.phone .tbrot.loupe{display:inline-grid;position:absolute;top:10px;left:14px;z-index:5}
 html.phone.land header.top,html.phone.land nav.tabs#drawer{display:none!important}
-html.phone.land #app{padding:0!important;height:100%!important}
+html.phone.land #app{padding:var(--sat) 0 var(--sab) 0!important;height:100%!important;box-sizing:border-box}
 html.phone.land #view-arbre{height:100%!important;max-height:none!important;margin:0!important}
 html.phone.land #view-arbre .treewrap{height:100%!important;min-height:0!important;flex:1}
 html.phone.land .tbrot.loupe{left:calc(14px + var(--sat))}
+
+/* v53 */
+#toast.one{white-space:nowrap;max-width:none;font-size:.9rem;padding:8px 14px}
+html.phone .tbrot .ro-p{display:none}
+html.phone .tbrot.on .ro-l{display:none}
+html.phone .tbrot.on .ro-p{display:block}
+html.phone #view-arbre .treebar,html.phone #view-arbre.tbopen .treebar{z-index:8}
+html.phone .tbtoggle.loupe{z-index:9}
+html.phone.land #view-arbre .treewrap{height:100%!important}
+
+/* v53 : espèces : pleine largeur sur téléphone, fil d'Ariane sur une ligne défilante */
+html.phone #view-especes .page,html.phone #view-bureau .page.bureau{padding-right:0!important}
+html.phone #view-especes .crumbrow{padding:0 14px}
+html.phone #dex-grid{grid-template-columns:minmax(0,1fr);gap:14px;padding:0 14px}
+html.phone #dex-grid .fold{padding:0 12px 14px 0}
+html.phone .crumbrow .crumbs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.phone .crumbrow .crumbs::-webkit-scrollbar{display:none}
+html.phone .crumbs .crumb,html.phone .crumbs .crumb-sep{flex:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -2442,7 +2460,7 @@ html.phone.land .tbrot.loupe{left:calc(14px + var(--sat))}
       <span id="tree-legend" class="tree-legend"></span>
     </div>
     <div class="treewrap" id="treewrap">
-      <button class="loupe tbrot" id="tree-rot" type="button" aria-label="Voir l'arbre en paysage" title="Paysage"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="3" width="11" height="18" rx="2.2"/><path d="M3 10.5a9 9 0 0 1 3-5.2M21 13.5a9 9 0 0 1-3 5.2M3 5.5v5h5M21 18.5v-5h-5" opacity=".0"/><path d="M10.5 18h3"/></svg></button>
+      <button class="loupe tbrot" id="tree-rot" type="button" aria-label="Changer l'orientation de l'écran" title="Paysage / portrait"><svg class="ro-l" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6.5" width="19" height="11" rx="2.4"/><path d="M18.2 10.8v2.4"/></svg><svg class="ro-p" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.8 18.2h2.4"/></svg></button>
       <button class="loupe tbtoggle" id="tbar-toggle" type="button" aria-expanded="false" aria-controls="tbar" aria-label="Outils de l'arbre" title="Rechercher et outils"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="fbadge" id="tb-badge" hidden></span></button>
       <button type="button" class="gut-toggle" id="gutter-toggle" aria-expanded="true" aria-label="Replier la colonne des rangs" title="Replier la colonne des rangs"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
       <svg id="tree-svg" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arbre de classification de mes espèces">
@@ -3658,11 +3676,15 @@ function renderSpecies() {
   const rank = DEX_LEVELS[path.length], kids = new Map(), direct = [];
   cur.forEach(x => { const v = rank ? (x.v(rank) || '').trim() : ''; if (!v) direct.push(x); else { if (!kids.has(v)) kids.set(v, []); kids.get(v).push(x); } });
   const folders = Array.from(kids, ([name, arr]) => ({ name, rank, arr })).sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+  /* un seul dossier et aucune espèce isolée : on descend tout seul jusqu'à ce qu'il y ait un vrai choix (ou jusqu'à l'espèce) */
+  if (S.dexAuto && folders.length === 1 && !direct.length && path.length < DEX_LEVELS.length) { path.push({ rank: folders[0].rank, name: folders[0].name }); renderSpecies(); return; }
+  S.dexAuto = false;
   S.dexFolders = folders;
   S.sheetList = cur.map(x => x.id);
   crumbs.innerHTML = '<button type="button" class="crumb' + (path.length ? '' : ' cur') + '" data-action="dex-up" data-i="0">Toutes les espèces</button>' +
     path.map((p, i) => '<i class="crumb-sep" aria-hidden="true">›</i><button type="button" class="crumb' + (i === path.length - 1 ? ' cur' : '') + '" data-action="dex-up" data-i="' + (i + 1) + '"><small>' + esc(p.rank) + '</small>' + esc(p.name) + '</button>').join('') +
     '<span class="crumb-count">' + plural(cur.length, 'espèce', 'espèces') + '</span>';
+  crumbs.scrollLeft = crumbs.scrollWidth;
   const foldHtml = folders.map((f, i) => {
     /* une couche par espèce du dossier, 3 au maximum, chacune avec sa propre photo */
     const nr = DEX_LEVELS[path.length + 1], els = new Map(), loose = [];
@@ -4202,7 +4224,7 @@ function treeClamp() {
   T.ty = Math.min(ch - 60, Math.max(60 - T.H * T.k, T.ty));
 }
 function treeZoomAt(mx, my, f) {
-  const T = S.tree, k2 = Math.max(0.12, Math.min(2.5, T.k * f)); if (k2 === T.k) return;
+  const T = S.tree, k2 = Math.max(0.03, Math.min(2.5, T.k * f)); if (k2 === T.k) return;
   T.tx = mx - (mx - T.tx) * k2 / T.k; T.ty = my - (my - T.ty) * k2 / T.k; T.k = k2; treeClamp(); treeApply();
 }
 function treeFit(minK, widthOnly) {
@@ -4276,7 +4298,7 @@ function bindTree() {
       if (suppress) { T.tx += dx; T.ty += dy; treeClamp(); treeApply(); }
     } else if (ptrs.size === 2 && pinch) {
       const [a, b] = Array.from(ptrs.values()), d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-      const k2 = Math.max(0.12, Math.min(2.5, pinch.k * d / pinch.d)), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      const k2 = Math.max(0.03, Math.min(2.5, pinch.k * d / pinch.d)), cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
       T.k = k2; T.tx = cx - pinch.wx * k2; T.ty = cy - pinch.wy * k2; treeClamp(); treeApply();
     }
   });
@@ -4360,7 +4382,7 @@ function showChecks() {
   showOverlay($('#modal')); document.body.classList.add('noscroll'); $('#modal').scrollTop = 0; $('#modal-x').focus();
 }
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
+function toast(msg, one) { const t = $('#toast'); t.classList.toggle('one', !!one); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 5000); }
 
 const PREF_KEY = 'enc_prefs_v1';
 function loadPrefs() { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { return {}; } }
@@ -4579,12 +4601,12 @@ function leaveHome() {
       const m = /translate3d?\(\s*0(?:px)?\s*,\s*(-?[\d.]+)px/.exec(h.style.transform || ''), cur = m ? +m[1] : 0;
       h.style.transform = ''; h.style.opacity = '';
       const a = h.animate([{ transform: 'translate3d(0,' + cur + 'px,0)' }, { transform: 'translate3d(0,-104%,0)' }], { duration: 520, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' });
-      h.style.pointerEvents = 'none'; if (S.view !== 'bureau' || !S.appBuilt) showView('bureau');
+      h.style.pointerEvents = 'none'; if (S.pendingInit) setTimeout(runInit, 60); else if (S.view !== 'bureau') showView('bureau');   /* le gros travail du Bureau passe APRÈS le départ du glissement */
       a.onfinish = () => { h.style.transition = 'none'; h.classList.add('leave'); a.cancel(); void h.offsetHeight; h.style.transition = ''; h.style.pointerEvents = ''; if (!S.homeOpen) h.hidden = true; };
       return;
     }
     h.style.transform = ''; h.style.opacity = ''; h.classList.add('leave'); setTimeout(() => showView('bureau'), 90); setTimeout(() => { if (!S.homeOpen) h.hidden = true; }, 1000); };
-  if (S.pendingInit) { runInit(); h.style.transform = ''; requestAnimationFrame(() => setTimeout(go, 120)); } else go();   // le Bureau se construit sous l'écran d'accueil, puis on glisse
+  if (S.pendingInit && !document.documentElement.classList.contains('phone')) { runInit(); h.style.transform = ''; requestAnimationFrame(() => setTimeout(go, 120)); } else go();   // le Bureau se construit sous l'écran d'accueil, puis on glisse
 }
 function bindHome() {
   const h = $('#home'); let y0 = null, t0 = 0, dy = 0, wh = 0, wt = 0;
@@ -4794,8 +4816,8 @@ function bindUI() {
     const a = e.target.closest && e.target.closest('[data-action]'); if (!a) return;
     const act = a.dataset.action, id = a.dataset.id;
     if (act === 'acc') toggleAcc(a);
-    else if (act === 'dex-open') { const f = (S.dexFolders || [])[+a.dataset.k]; if (f) { S.dexPath = (S.dexPath || []).concat([{ rank: f.rank, name: f.name }]); renderSpecies(); $('#view-especes').scrollTop = 0; } }
-    else if (act === 'dex-up') { S.dexPath = (S.dexPath || []).slice(0, +a.dataset.i); renderSpecies(); $('#view-especes').scrollTop = 0; }
+    else if (act === 'dex-open') { const f = (S.dexFolders || [])[+a.dataset.k]; if (f) { (S.dexMarks = S.dexMarks || []).push((S.dexPath || []).length); S.dexAuto = true; S.dexPath = (S.dexPath || []).concat([{ rank: f.rank, name: f.name }]); renderSpecies(); $('#view-especes').scrollTop = 0; } }
+    else if (act === 'dex-up') { S.dexPath = (S.dexPath || []).slice(0, +a.dataset.i); S.dexMarks = (S.dexMarks || []).filter(m => m < +a.dataset.i); S.dexAuto = false; renderSpecies(); $('#view-especes').scrollTop = 0; }
     else if (act === 'tree-group') {
       const g = a.dataset.g; closeModal(); showView('arbre');
       setTimeout(() => { if (!treeFocusGroup(g)) toast('Aucune espèce « ' + g + ' » dans l\'arbre (il faut au moins une observation).'); }, 120);
@@ -5682,14 +5704,14 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.52';
+const ENC_VERSION = '2026-11-29.53';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 const BACK = { t: 0 };
 function setLand(on) {
   const d = document.documentElement; on = !!on; if (!!S.land === on) return; S.land = on; d.classList.toggle('land', on);
   const rb = document.getElementById('tree-rot'); if (rb) rb.classList.toggle('on', on);
   try { if (window.EncAndroid && EncAndroid.setLandscape) EncAndroid.setLandscape(on); else if (screen.orientation && screen.orientation.lock) { if (on) screen.orientation.lock('landscape').catch(() => { toast('Active la rotation automatique du téléphone pour voir l\'arbre en paysage.'); }); else if (screen.orientation.unlock) screen.orientation.unlock(); } } catch (_) { /* rien */ }
-  [350, 800].forEach(t => setTimeout(() => { window.dispatchEvent(new Event('resize')); if (S.tree && S.view === 'arbre') treeFit(0.12); }, t));
+  [350, 800].forEach(t => setTimeout(() => { try { if (window.EncAndroid && EncAndroid.insets) { const v = EncAndroid.insets().split(','); d.style.setProperty('--sat', parseFloat(v[0]) + 'px'); d.style.setProperty('--sab', parseFloat(v[1]) + 'px'); } } catch (_) { } window.dispatchEvent(new Event('resize')); if (S.tree && S.view === 'arbre') treeFit(0.12); }, t));
 }
 window.__encBack = function () {
   const open = id => { const e = document.getElementById(id); return e && !e.hidden; };
@@ -5703,8 +5725,9 @@ window.__encBack = function () {
   if (S.view === 'carte' && !S.sidehid) { setSide(false); return 'ok'; }
   if (S.view === 'arbre' && S.tbar) { setTbar(false); return 'ok'; }
   if (S.view === 'especes' && S.dexbar) { setDexbar(false); return 'ok'; }
+  if (S.view === 'especes' && (S.dexPath || []).length) { const m = (S.dexMarks || []).pop(); S.dexPath.length = m == null ? S.dexPath.length - 1 : Math.min(m, S.dexPath.length - 1); S.dexAuto = false; renderSpecies(); const v = document.getElementById('view-especes'); if (v) v.scrollTop = 0; return 'ok'; }
   const now = Date.now(); if (now - BACK.t < 2200) return 'exit';
-  BACK.t = now; toast('Appuyez de nouveau pour fermer'); return 'ok';
+  BACK.t = now; toast('Appuyez de nouveau pour fermer', true); return 'ok';
 };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#tree-rot'); if (b) setLand(!S.land); });
 function encPwa() {
