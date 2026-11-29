@@ -2262,6 +2262,11 @@ html.phone .cad-tools.cad-phone{position:absolute;top:8px;right:8px;left:auto!im
 html.phone .cad-tools.cad-phone .cad-btn{width:40px;height:40px;background:rgba(12,22,24,.78);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 html.phone .cad-tools.cad-phone .cad-btn.ok{background:#2fa863;color:#fff}
 html.phone .sh-cover.cad-edit .cad-grid{display:block}
+
+/* v50 : l'écran d'accueil part du doigt, sans à-coup (départ rapide qui ralentit), et les ondes se taisent pendant le glissement */
+html.phone #home{transition:transform .62s cubic-bezier(.22,.8,.24,1),opacity .55s ease,visibility 0s .62s}
+html.phone #home.drag{transition:none}
+html.phone #home.drag #home-rip,html.phone #home.drag .blob{visibility:hidden}
 </style>
 </head>
 <body>
@@ -3002,6 +3007,8 @@ const THEME = { h: 190, sf: 1 };
 const hsl = (h, s, l) => 'hsl(' + Math.round(h) + ', ' + s.toFixed(1) + '%, ' + l + '%)';
 const mapColors = () => S.dark ? ({ land: hsl(THEME.h, 14 * THEME.sf, 17), coast: hsl(THEME.h, 14 * THEME.sf, 34) }) : ({ land: hsl(THEME.h, 18 * THEME.sf, 98.5), coast: hsl(THEME.h, 20 * THEME.sf, 76) });
 
+/* tuiles chargées un peu au-delà de l'écran : en se déplaçant, il n'y a plus de vide */
+const PadTile = L.TileLayer.extend({ _getTiledPixelBounds: function (c) { const b = L.GridLayer.prototype._getTiledPixelBounds.call(this, c), p = this.options.pad || 0; return L.bounds(b.min.subtract([p, p]), b.max.add([p, p])); } });
 const BASES = [
   { id: 'light', name: 'Plan léger', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', opt: { maxNativeZoom: 16, maxZoom: 18, attribution: 'Fond © Esri' } },
   { id: 'sat', name: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt: { maxZoom: 18, attribution: 'Imagerie © Esri' } }
@@ -3173,7 +3180,7 @@ function setBase(i, anim) {
   const land = buildLand();
   if (land && S.map.hasLayer(land)) S.map.removeLayer(land);
   let ok = 0, err = 0;
-  const tl = L.tileLayer(b.url, Object.assign({ keepBuffer: 4, updateWhenIdle: false, updateInterval: 120 }, b.opt, b.id === 'light' ? { className: 'tl-light' } : {})).addTo(S.map); S.baseLayer = tl;
+  const tl = new PadTile(b.url, Object.assign({ keepBuffer: 4, updateWhenIdle: false, updateInterval: 100, pad: 300 }, b.opt, b.id === 'light' ? { className: 'tl-light' } : {})).addTo(S.map); S.baseLayer = tl;
   tl.on('tileload', () => { ok++; });
   tl.on('tileerror', () => {
     err++;
@@ -4472,10 +4479,10 @@ function setHomeBg() {
   if (!list.length) { bg.style.backgroundImage = ''; return; }
   const p = list[Math.floor(Math.random() * list.length)], u = photoURL(p.file), im = new Image();
   fetch(u).then(r => r.blob()).then(bl => createImageBitmap(bl, { resizeWidth: 64, resizeQuality: 'medium' })).then(bm => {
-    const W = 360, H = Math.max(1, Math.round(W * bm.height / bm.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const PH = document.documentElement.classList.contains('phone'), W = PH ? 120 : 360, H = Math.max(1, Math.round(W * bm.height / bm.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
     const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     const m = 0.22, ww = W * (1 + 2 * m), hh = H * (1 + 2 * m);   // image débordante : le flou ne laisse aucun bord clair
-    try { x.filter = 'blur(16px)'; } catch (_) { /* pas de filtre canvas : l'étirement lisse suffit */ }
+    try { x.filter = 'blur(' + (PH ? 6 : 16) + 'px)'; } catch (_) { /* pas de filtre canvas : l'étirement lisse suffit */ }
     x.drawImage(bm, -W * m, -H * m, ww, hh); bm.close && bm.close();
     bg.style.backgroundImage = 'url("' + c.toDataURL('image/jpeg', 0.82) + '")'; bg.classList.add('on');
   }).catch(() => { im.onload = () => { bg.style.backgroundImage = 'url("' + u + '")'; bg.classList.add('on'); }; im.src = u; });
@@ -4539,7 +4546,7 @@ function showHome() {
 }
 function leaveHome() {
   if (!S.homeOpen) return; S.homeOpen = false; setTimeout(warmCrops, 900); const h = $('#home');
-  const go = () => { h.style.transform = ''; h.style.opacity = ''; h.classList.add('leave'); showView('bureau'); setTimeout(() => { if (!S.homeOpen) h.hidden = true; }, 1000); };
+  const go = () => { h.style.transform = ''; h.style.opacity = ''; h.classList.add('leave'); setTimeout(() => showView('bureau'), 90); setTimeout(() => { if (!S.homeOpen) h.hidden = true; }, 1000); };
   if (S.pendingInit) { runInit(); h.style.transform = ''; requestAnimationFrame(() => setTimeout(go, 120)); } else go();   // le Bureau se construit sous l'écran d'accueil, puis on glisse
 }
 function bindHome() {
@@ -4799,9 +4806,10 @@ function bindUI() {
   /* Application Android : le dossier est choisi avec le sélecteur de dossiers d'Android (accès mémorisé), les fichiers sont lus sur place */
   const droid = window.EncAndroid, label0 = $('#btn-dir').textContent;
   if (droid) { S.stored = !!droid.hasSaved(); $('#m-import').hidden = !S.stored; $('#m-reset').hidden = S.stored; }
-  window.__onTreeError = msg => { $('#w-error').textContent = msg || 'Dossier illisible.'; S.stored = false; $('#m-import').hidden = true; $('#m-reset').hidden = false; $('#btn-dir').disabled = false; $('#btn-dir').textContent = label0; };
+  window.__onTreeError = msg => { setBusy(false); $('#w-error').textContent = msg || 'Dossier illisible.'; S.stored = false; $('#m-import').hidden = true; $('#m-reset').hidden = false; $('#btn-dir').disabled = false; $('#btn-dir').textContent = label0; };
   window.__onTree = async paths => {
     const btn = $('#btn-dir'), err = $('#w-error'); err.textContent = ''; btn.disabled = true; btn.querySelector('.sl-t').textContent = 'Chargement…';
+    if (!$('#home').classList.contains('busy')) { setBusy(true); await paintNow(); }   /* même onde et même écran d'attente que sur PC */
     try {
       const base = p => p.split('/').pop();
       const xls = paths.filter(p => /^encyclopedie_cls(\.xlsx|\.xlsm)?$/i.test(base(p)) && !base(p).startsWith('~$')).sort((a, b) => (/(^|\/)saves\//i.test(b) - /(^|\/)saves\//i.test(a)) || (/\.xlsx$/i.test(b) - /\.xlsx$/i.test(a)));
@@ -4817,10 +4825,10 @@ function bindUI() {
       S.data = await dataFromBufferAsync(buf); S.demo = false; S.stored = true; $('#m-import').hidden = false; $('#m-reset').hidden = true; start();
       if ((S.tScan || 0) + (S.tParse || 0) + S.tStart > 6) toast('Chargement long : lecture du dossier ' + (S.tScan || 0).toFixed(0) + ' s, classeur ' + (S.tParse || 0).toFixed(0) + ' s, affichage ' + S.tStart.toFixed(0) + ' s.');
       if (!imgs.length) toast('Aucune photo trouvée : l\'encyclopédie s\'ouvre sans photos.');
-    } catch (ex) { err.textContent = (ex && ex.message) || String(ex); S.stored = false; }
+    } catch (ex) { setBusy(false); err.textContent = (ex && ex.message) || String(ex); S.stored = false; }
     finally { btn.disabled = false; btn.querySelector('.sl-t').textContent = label0; }
   };
-  $('#btn-dir').addEventListener('click', () => { if (droid) { if (S.stored) { $('#btn-dir').disabled = true; $('#btn-dir .sl-t').textContent = 'Chargement…'; droid.scanSaved(); } else droid.pickFolder(); return; } if (S.stored && coarse()) loadStored(); else if (fsOK()) openWithFS(false); else (coarse() ? $('#pick-files') : $('#pick-dir')).click(); });
+  $('#btn-dir').addEventListener('click', () => { if (droid) { if (S.stored) { $('#btn-dir').disabled = true; $('#btn-dir .sl-t').textContent = 'Chargement…'; setBusy(true); droid.scanSaved(); } else droid.pickFolder(); return; } if (S.stored && coarse()) loadStored(); else if (fsOK()) openWithFS(false); else (coarse() ? $('#pick-files') : $('#pick-dir')).click(); });
   $('#btn-other').addEventListener('click', () => openWithFS(true));
   /* accueil : « tirette » — on fait glisser la flèche jusqu'au bout pour ouvrir */
   (() => {
@@ -5637,7 +5645,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.49';
+const ENC_VERSION = '2026-11-29.50';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) {
@@ -5716,13 +5724,18 @@ if (document.readyState !== 'loading') bindUI();
       const yb = document.getElementById('yr-badge'); if (yb) yb.classList.toggle('on', !on); f.setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('enc_tfold', on ? '1' : '0'); } catch (_) { }
       const calm = !tb.animate || matchMedia('(prefers-reduced-motion:reduce)').matches;
       if (tb._an) { try { tb._an.cancel(); } catch (_) { } tb._an = null; }
-      if (on && !calm && !tb.classList.contains('tbf')) {   /* fermeture : la frise se resserre vers la flèche, puis seulement la flèche reste */
-        const a = tb._an = tb.animate([{ clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }, { clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }], { duration: 300, easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'forwards' });
-        a.onfinish = () => { tb.classList.add('tbf'); a.cancel(); if (tb._an === a) tb._an = null; };
+      const rg = document.getElementById('t-range');
+      if (on && !calm && !tb.classList.contains('tbf')) {   /* fermeture : la jauge s'efface d'abord, puis le cadre se resserre vers la flèche */
+        const g = rg && rg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: 'ease-out', fill: 'forwards' });
+        const a = tb._an = tb.animate([{ clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }, { clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }], { duration: 300, delay: 150, easing: 'cubic-bezier(.5,0,.75,.3)', fill: 'both' });
+        a.onfinish = () => { tb.classList.add('tbf'); a.cancel(); if (g) g.cancel(); if (tb._an === a) tb._an = null; };
         return;
       }
       tb.classList.toggle('tbf', on);
-      if (!on && !calm) tb._an = tb.animate([{ clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' });
+      if (!on && !calm) {   /* ouverture : le cadre se déplie, puis la jauge apparaît */
+        tb._an = tb.animate([{ clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.2,.85,.25,1)' });
+        if (rg) rg.animate([{ opacity: 0 }, { opacity: 0, offset: .62 }, { opacity: 1 }], { duration: 560, easing: 'ease-out' });
+      }
     };
     let st = false; try { st = localStorage.getItem('enc_tfold') === '1'; } catch (_) { } tb.classList.toggle('tbf', st); f.setAttribute('aria-expanded', String(!st)); if (!document.getElementById('yr-badge')) { const yb = document.createElement('div'); yb.id = 'yr-badge'; yb.setAttribute('aria-hidden', 'true'); yb.textContent = (document.getElementById('t-label') || {}).textContent || ''; (document.getElementById('mapwrap') || document.body).appendChild(yb); } document.getElementById('yr-badge').classList.toggle('on', !st);
     f.addEventListener('click', () => set(!tb.classList.contains('tbf'))); };
