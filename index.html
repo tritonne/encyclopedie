@@ -2247,6 +2247,15 @@ html.phone #t-label{grid-column:1!important;text-align:left}
 html.phone .timebar.tbf{grid-template-columns:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:0!important;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0}
 html.phone .timebar.tbf .tfold{grid-column:1;width:56px;height:20px;border-radius:14px 14px 0 0;background:var(--frame);color:rgba(255,255,255,.75);box-shadow:none;transform:none}
 html.phone .timebar.tbf .tfold svg{width:16px;height:16px;transform:rotate(180deg)}
+
+/* v48 : jauge seule, année affichée en haut de la carte */
+html.phone #t-label{display:none!important}
+html.phone #t-range{grid-column:1!important;grid-row:1!important;margin:0 4px}
+html.phone .timebar{grid-template-rows:auto;padding:8px 10px 8px 16px}
+#yr-badge{display:none}
+html.phone #yr-badge{display:block;position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:760;pointer-events:none;padding:3px 12px;border-radius:999px;font-size:.78rem;font-weight:500;letter-spacing:.12em;white-space:nowrap;color:#fff;background:color-mix(in srgb,var(--frame) 62%,transparent);opacity:0;transition:opacity .35s ease}
+html.phone #yr-badge.on{opacity:1}
+html.phone .timebar.tbf .tfold{grid-row:1}
 </style>
 </head>
 <body>
@@ -2895,6 +2904,7 @@ function setupTime() {
   $('#timebar').hidden = !S.years.length; if (!S.timeMode || document.documentElement.classList.contains('phone')) S.timeMode = 'annee';
 }
 function syncTime() {
+  setTimeout(() => { const y = $('#yr-badge'), l = $('#t-label'); if (y && l) y.textContent = l.textContent; }, 0);
   const m = S.timeMode, r = $('#t-range');
   $$('#timebar [data-tm]').forEach(b => b.classList.toggle('on', b.dataset.tm === m));
   if (m === 'annee') { r.max = String(S.years.length); r.value = String(S.f.annee ? S.years.indexOf(+S.f.annee) + 1 : 0); $('#t-label').textContent = S.f.annee || 'Toutes les années'; }
@@ -5593,7 +5603,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.47';
+const ENC_VERSION = '2026-11-29.48';
 function encPwa() {
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) {
@@ -5668,8 +5678,8 @@ if (document.readyState !== 'loading') bindUI();
 /* téléphone : frise temporelle réductible (mémorisée) */
 (function () {
   const go = () => { const tb = document.getElementById('timebar'), f = document.getElementById('t-fold'); if (!tb || !f) return;
-    const set = on => { tb.classList.toggle('tbf', on); if (!on && tb.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) tb.animate([{ opacity: 0, transform: 'translate3d(0,18px,0) scale(.96)' }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' }); f.setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('enc_tfold', on ? '1' : '0'); } catch (_) { } };
-    let st = false; try { st = localStorage.getItem('enc_tfold') === '1'; } catch (_) { } tb.classList.toggle('tbf', st); f.setAttribute('aria-expanded', String(!st));
+    const set = on => { tb.classList.toggle('tbf', on); const yb = document.getElementById('yr-badge'); if (yb) yb.classList.toggle('on', !on); if (!on && tb.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) tb.animate([{ clipPath: 'inset(100% 42% 0 42% round 22px)', translate: '0 10px' }, { clipPath: 'inset(0% 0% 0% 0% round 24px)', translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.2,.85,.25,1)' }); f.setAttribute('aria-expanded', String(!on)); try { localStorage.setItem('enc_tfold', on ? '1' : '0'); } catch (_) { } };
+    let st = false; try { st = localStorage.getItem('enc_tfold') === '1'; } catch (_) { } tb.classList.toggle('tbf', st); f.setAttribute('aria-expanded', String(!st)); if (!document.getElementById('yr-badge')) { const yb = document.createElement('div'); yb.id = 'yr-badge'; yb.setAttribute('aria-hidden', 'true'); yb.textContent = (document.getElementById('t-label') || {}).textContent || ''; (document.getElementById('mapwrap') || document.body).appendChild(yb); } document.getElementById('yr-badge').classList.toggle('on', !st);
     f.addEventListener('click', () => set(!tb.classList.contains('tbf'))); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
 })();
