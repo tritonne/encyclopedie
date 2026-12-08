@@ -2350,11 +2350,10 @@ html.phone #home::before{background:color-mix(in srgb,var(--mist) 68%,transparen
 .ph-tile-t b{font-weight:600;font-size:.95rem}.ph-tile-t small{color:var(--ink2);font-size:.76rem}
 .ph-tile-go{font-size:1.5rem;color:var(--ink2)}
 html.phone .mod-grip{opacity:.65}
-.ph-sheet{position:absolute;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:10px}
-.ph-back{position:fixed;inset:0;background:rgba(10,18,22,.4);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.ph-card{position:relative;width:100%;max-height:78vh;display:flex;flex-direction:column;border-radius:24px;background:var(--paper);box-shadow:0 18px 50px rgba(10,20,28,.28);overflow:hidden;will-change:transform,opacity}
-.ph-sheet.tall .ph-card{height:88vh;max-height:88vh}
-.ph-sheet{position:fixed;inset:0;padding-bottom:calc(10px + var(--sab,0px))}
+.ph-sheet{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:calc(14px + var(--sat,0px)) 14px calc(14px + var(--sab,0px))}
+.ph-back{position:fixed;inset:0;background:rgba(10,18,22,.32);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+.ph-card{position:relative;width:100%;max-height:calc(100% - 20px);display:flex;flex-direction:column;border-radius:24px;background:var(--paper);box-shadow:0 18px 50px rgba(10,20,28,.28);overflow:hidden;will-change:transform,opacity}
+.ph-sheet.tall .ph-card{height:100%;max-height:100%}
 .ph-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px 18px}
 .ph-head h3{margin:0;font-size:1.02rem;font-weight:600}
 .ph-x{width:34px;height:34px;border-radius:50%;border:none;background:var(--tint);color:var(--ink2);display:grid;place-items:center;padding:0}
@@ -2370,6 +2369,11 @@ html.phone .mod-grip{opacity:.65}
 .ph-sheet .in-list{max-height:none;overflow:visible}
 #bd-hold{display:none}
 html.phone #bd-hold:not([hidden]){display:none}
+
+.cy{padding:0 18px 6px}.cy-bar{position:relative;height:12px;border-radius:7px;overflow:hidden}
+.cy-bar i{position:absolute;top:0;bottom:0}.cy-now{position:absolute;top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}
+.cy-icons{position:relative;height:22px;margin-top:6px}.cy-ic{position:absolute;transform:translateX(-50%);display:grid}
+.cy-h{display:flex;justify-content:space-between;font-size:.68rem;color:var(--ink2)}
 </style>
 </head>
 <body>
@@ -5637,22 +5641,52 @@ function inatBind() {
   b.addEventListener('click', e => { if (e.target.closest('[data-in="more"]')) { inatMore += 12; renderInat(); return; } const t = e.target.closest('[data-in="sp"]'); if (t) inatPick(t.dataset.sp); });
 }
 
+const PHONE = document.documentElement.classList.contains('phone');
+const PH_ICO = {
+  star: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 16.7 6.5 19.8l1.2-6.2L3.1 9.3l6.2-.8z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>',
+  leaf: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>',
+  move: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>'
+};
+const PH_TILE = '<button type="button" class="ph-tile" id="ph-inat" aria-label="À découvrir autour de toi"><span class="ph-tile-i">' + PH_ICO.leaf + '</span><span class="ph-tile-t"><b>À découvrir autour de toi</b><small id="ph-inat-sub">Espèces vues par la communauté iNaturalist</small></span><span class="ph-tile-go" aria-hidden="true">›</span></button>';
+
 /* ---------- téléphone : fenêtres flottantes (lumière, quêtes, météo détaillée, iNaturalist) ---------- */
 let phSheet = null;
+function phPhase(c, now) {   /* nuit · aube · jour · crépuscule, selon l'heure du téléphone */
+  const h = now.getHours() + now.getMinutes() / 60; let rise = 7.5 * 36e5, set = 18 * 36e5, t = null;
+  try { if (c) t = sunTimes(now, c.lat, c.lon); } catch (_) { t = null; }
+  const R = t && t.rise ? +t.rise : null, Sx = t && t.set ? +t.set : null, n = +now, H = 36e5;
+  if (R && Sx) { if (n >= R - H && n < R + H) return 'dawn'; if (n >= Sx - H && n < Sx + H) return 'dusk'; return n >= R && n < Sx ? 'day' : 'night'; }
+  if (h >= 6.5 && h < 8.5) return 'dawn'; if (h >= 17 && h < 19.5) return 'dusk'; return h >= 8.5 && h < 17 ? 'day' : 'night';
+}
+const PH_PH = {
+  night: { c: '#7a86c9', t: 'Nuit', svg: PH_ICO.moon },
+  dawn: { c: '#e8896a', t: 'Lever du soleil', svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0" fill="currentColor" fill-opacity=".35"/><path d="M12 4.5v3M12 4.5l-1.8 1.8M12 4.5l1.8 1.8M4.6 10.6l1.6 1.2M19.4 10.6l-1.6 1.2"/></svg>' },
+  day: { c: '#d9a21f', t: 'Plein jour', svg: PH_ICO.sun },
+  dusk: { c: '#d6603f', t: 'Coucher du soleil', svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0" fill="currentColor" fill-opacity=".35"/><path d="M12 10V4.5M12 10l-1.8-1.8M12 10l1.8-1.8M4.6 10.6l1.6 1.2M19.4 10.6l-1.6 1.2"/></svg>' }
+};
 function phLightIcon(c, now) {
-  const b = $('#ph-light'); if (!b) return; let day = now.getHours() >= 6 && now.getHours() < 20;
-  try { if (c) { const t = sunTimes(now, c.lat, c.lon); if (t && t.rise && t.set) day = now >= t.rise && now < t.set; } } catch (_) { /* heure par défaut */ }
-  b.innerHTML = (day ? PH_ICO.sun : PH_ICO.moon); b.classList.toggle('night', !day); b.title = day ? 'Lumière du jour' : 'Lumière et lune';
+  const b = $('#ph-light'); if (!b) return; const p = phPhase(c, now), d = PH_PH[p];
+  b.innerHTML = d.svg; b.style.color = d.c; b.dataset.ph = p; b.title = d.t;
+}
+function phCycleBar(c, now) {   /* barre façon cycle jour/nuit : nuit · aube · jour · crépuscule · nuit */
+  let R = 7.5, S = 18; try { const t = c && sunTimes(now, c.lat, c.lon); if (t && t.rise && t.set) { R = t.rise.getHours() + t.rise.getMinutes() / 60; S = t.set.getHours() + t.set.getMinutes() / 60; } } catch (_) { /* défaut */ }
+  const pc = h => Math.max(0, Math.min(100, h / 24 * 100)), a = pc(R - 1), b = pc(R + 1), d = pc(S - 1), e = pc(S + 1), cur = pc(now.getHours() + now.getMinutes() / 60);
+  const seg = (x, y, col) => '<i style="left:' + x + '%;width:' + (y - x) + '%;background:' + col + '"></i>';
+  const ic = (x, k) => '<span class="cy-ic" style="left:' + x + '%;color:' + PH_PH[k].c + '">' + PH_PH[k].svg.replace(/width="22" height="22"/, 'width="18" height="18"') + '</span>';
+  return '<div class="cy"><div class="cy-bar">' + seg(0, a, '#8b8fd0') + seg(a, b, '#f0a58a') + seg(b, d, '#f2dc8c') + seg(d, e, '#e48a6a') + seg(e, 100, '#8b8fd0') + '<b class="cy-now" style="left:' + cur + '%"></b></div><div class="cy-icons">' + ic((a + b) / 2 * 0 + a / 2, 'night') + ic((a + b) / 2, 'dawn') + ic((b + d) / 2, 'day') + ic((d + e) / 2, 'dusk') + ic((e + 100) / 2, 'night') + '</div><div class="cy-h"><span>0 h</span><span>6</span><span>12</span><span>18</span><span>24 h</span></div></div>';
 }
 function phOpen(key, title, nodes, o) {
   o = o || {}; if (phSheet) phClose(true);
-  const host = $('#view-bureau'); if (!host) return;
+  const host = document.body;
   const el = document.createElement('div'); el.className = 'ph-sheet' + (o.tall ? ' tall' : ''); el.dataset.sheet = key;
   el.innerHTML = '<div class="ph-back"></div><div class="ph-card" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="ph-head"><h3>' + esc(title) + '</h3><button type="button" class="ph-x" aria-label="Fermer">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + (o.pre || '') + '<div class="ph-body"></div></div>';
-  host.appendChild(el); const body = el.querySelector('.ph-body'), moved = [];
+  document.documentElement.classList.add('ph-open'); host.appendChild(el); const body = el.querySelector('.ph-body'), moved = [];
   nodes.forEach(n => { if (!n) return; const ph = document.createComment('ph'); n.parentNode.insertBefore(ph, n); moved.push({ n, ph }); body.appendChild(n); });
   phSheet = { el, moved, key, onClose: o.onClose };
   const card = el.querySelector('.ph-card'), back = el.querySelector('.ph-back');
+  el.addEventListener('click', e => { if (e.target.closest('[data-bd]') && window.__bdClick) window.__bdClick(e); });
   el.querySelector('.ph-x').addEventListener('click', () => phClose()); back.addEventListener('click', () => phClose());
   if (card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: 'both' }); card.animate([{ opacity: 0, transform: 'translate3d(0,26px,0) scale(.95)' }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
   if (o.after) o.after(el);
@@ -5660,7 +5694,7 @@ function phOpen(key, title, nodes, o) {
 }
 function phClose(now) {
   const s = phSheet; if (!s) return; phSheet = null;
-  const done = () => { s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (s.onClose) s.onClose(); };
+  const done = () => { s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (!phSheet) document.documentElement.classList.remove('ph-open'); if (s.onClose) s.onClose(); };
   const card = s.el.querySelector('.ph-card'), back = s.el.querySelector('.ph-back');
   if (!now && card && card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); card.animate([{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 0, transform: 'translate3d(0,22px,0) scale(.96)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = done; }
   else done();
@@ -5674,7 +5708,7 @@ function phWeather() {
 function phBind() {
   const v = $('#view-bureau'); if (!v || v._phb) return; v._phb = 1;
   v.addEventListener('click', e => {
-    if (e.target.closest('#ph-light')) phOpen('light', 'Lumière du jour', [$('#bd-light')]);
+    if (e.target.closest('#ph-light')) { const c = BD.cities[bdSel], now = new Date(); phOpen('light', PH_PH[phPhase(c, now)].t, [$('#bd-light')], { pre: phCycleBar(c, now) }); }
     else if (e.target.closest('#ph-quest')) phOpen('quest', 'Quêtes à compléter', [$('#bd-targets')]);
     else if (e.target.closest('#ph-inat')) { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { tall: true }); if (el) { renderInat(); [60, 380].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
   });
@@ -5682,15 +5716,6 @@ function phBind() {
 /* ---------- page ---------- */
 function bdGreeting() { const h = new Date().getHours(); return (h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour') + ' Triton !'; }
 /* modules du Bureau : posés où tu veux (glisser la barre du titre), taille réglable (bords et coin), clic sur le titre = plier / déplier */
-const PHONE = document.documentElement.classList.contains('phone');
-const PH_ICO = {
-  star: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 16.7 6.5 19.8l1.2-6.2L3.1 9.3l6.2-.8z"/></svg>',
-  sun: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>',
-  moon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>',
-  leaf: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>',
-  move: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>'
-};
-const PH_TILE = '<button type="button" class="ph-tile" id="ph-inat" aria-label="À découvrir autour de toi"><span class="ph-tile-i">' + PH_ICO.leaf + '</span><span class="ph-tile-t"><b>À découvrir autour de toi</b><small id="ph-inat-sub">Espèces vues par la communauté iNaturalist</small></span><span class="ph-tile-go" aria-hidden="true">›</span></button>';
 const BD_MODS = [
   { id: 'wx', t: 'Météo', h: '<div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div class="wx-tg"><button type="button" class="bd-link" id="bd-wx-toggle" data-bd="wx-toggle" aria-expanded="false" hidden>Réduire</button></div>' + (PHONE ? PH_TILE : ''), bare: 1 },
   { id: 'cal', t: 'Calendrier', h: '<div id="bd-cal"></div>' },
@@ -5811,7 +5836,7 @@ function renderBureau() {
 }
 function bdBind() {
   const v = $('#view-bureau'); if (!v) return;
-  v.addEventListener('click', async e => {
+  v.addEventListener('click', window.__bdClick = async function (e) {
     const a = e.target.closest('[data-bd]'); if (!a) return; const k = a.dataset.bd;
     if (k === 'city-del') { e.stopPropagation(); const i = +a.dataset.i; BD.cities.splice(i, 1); bdSel = 0; bdSave(); renderWeather(); }
     else if (k === 'city-sel') { bdSel = +a.dataset.i; bdWxDay = 0; v.querySelectorAll('.wx-card').forEach((c, i) => c.classList.toggle('on', i === bdSel)); renderWxDetail(); renderLight(); clearTimeout(inatT); inatT = setTimeout(renderInat, 400); }
@@ -5850,7 +5875,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-08.60';
+const ENC_VERSION = '2026-12-08.61';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function hardReload() {
