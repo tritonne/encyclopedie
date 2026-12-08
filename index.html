@@ -2333,6 +2333,43 @@ html.phone #view-carte.mapview{margin-left:5px;margin-right:5px;height:calc(100l
 html.phone .view[hidden]{display:none!important}
 html.phone .view:not(#view-carte){flex:none;height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab));max-height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab));box-sizing:border-box}
 html.phone.land #view-arbre{height:100%!important;max-height:none!important;margin:0!important;border-radius:0}
+
+/* ===== v60 · téléphone : accueil plus doux + Bureau en icônes et fenêtres flottantes ===== */
+html.phone .blob{filter:blur(110px);opacity:.26}
+html.phone .blob.b4{opacity:.2}
+html.phone #home::before{background:color-mix(in srgb,var(--mist) 68%,transparent)}
+.ph-icons{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.ph-ic{position:relative;width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .2s var(--ease-pop,ease),color .2s,border-color .2s}
+.ph-ic:active{transform:scale(.9)}
+#ph-quest{color:#c99a1c}#ph-light{color:#d9892b}#ph-light.night{color:#7a86c9}
+.ph-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--teal);color:#fff;font:600 .66rem/17px inherit;font-style:normal;text-align:center;padding:0 4px}
+.ph-tile{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:14px 14px;border-radius:18px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;transition:transform .2s}
+.ph-tile:active{transform:scale(.98)}
+.ph-tile-i{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--g-grn,#a9d9a9) 55%,var(--paper));color:var(--tealD)}
+.ph-tile-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ph-tile-t b{font-weight:600;font-size:.95rem}.ph-tile-t small{color:var(--ink2);font-size:.76rem}
+.ph-tile-go{font-size:1.5rem;color:var(--ink2)}
+html.phone .mod-grip{opacity:.65}
+.ph-sheet{position:absolute;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:10px}
+.ph-back{position:fixed;inset:0;background:rgba(10,18,22,.4);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.ph-card{position:relative;width:100%;max-height:78vh;display:flex;flex-direction:column;border-radius:24px;background:var(--paper);box-shadow:0 18px 50px rgba(10,20,28,.28);overflow:hidden;will-change:transform,opacity}
+.ph-sheet.tall .ph-card{height:88vh;max-height:88vh}
+.ph-sheet{position:fixed;inset:0;padding-bottom:calc(10px + var(--sab,0px))}
+.ph-head{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 8px 18px}
+.ph-head h3{margin:0;font-size:1.02rem;font-weight:600}
+.ph-x{width:34px;height:34px;border-radius:50%;border:none;background:var(--tint);color:var(--ink2);display:grid;place-items:center;padding:0}
+.ph-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 18px;flex:1;min-height:0}
+.ph-chips{display:flex;gap:6px;overflow-x:auto;padding:0 16px 6px;scrollbar-width:none}
+.ph-chip{flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--tint);color:var(--ink);font-size:.82rem}
+.ph-chip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.ph-sheet .in-wrap{display:flex;flex-direction:column;gap:10px}
+.ph-sheet .in-ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ph-sheet .in-gauge,.ph-sheet .in-ctl .chk{grid-column:1/-1}
+.ph-sheet .in-map{height:190px}
+.ph-sheet .in-left{max-height:none}
+.ph-sheet .in-list{max-height:none;overflow:visible}
+#bd-hold{display:none}
+html.phone #bd-hold:not([hidden]){display:none}
 </style>
 </head>
 <body>
@@ -5345,7 +5382,7 @@ function wxIcon(code, day, sz) {
   return '<svg class="wxi" viewBox="0 0 48 48" width="' + (sz || 44) + '" height="' + (sz || 44) + '" aria-hidden="true">' + g + '</svg>';
 }
 async function renderWeather() {
-  const box = $('#bd-wx'); if (!box || !BD) return; const open = !!(BD.ui && BD.ui.wxOpen), card = $('#bd-wxcard'); if (card) { card.classList.toggle('open', open); card.classList.toggle('bare', !open); }
+  const box = $('#bd-wx'); if (!box || !BD) return; const open = !PHONE && !!(BD.ui && BD.ui.wxOpen), card = $('#bd-wxcard'); if (card) { card.classList.toggle('open', open); card.classList.toggle('bare', !open); }
   const tg = $('#bd-wx-toggle'); if (tg) { tg.hidden = !BD.cities.length || !open; tg.textContent = 'Réduire'; tg.setAttribute('aria-expanded', String(open)); }
   if (!BD.cities.length) { box.innerHTML = '<div class="bd-empty">Ajoute une ville pour voir la météo.<br><button class="btn small" data-bd="city-add" type="button">+ Ajouter une ville</button></div>'; $('#bd-wx-detail').innerHTML = ''; renderLight(); renderInat(); return; }
   if (bdSel >= BD.cities.length) bdSel = 0;
@@ -5409,6 +5446,7 @@ function renderLight() {
   const hm = d => d ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '—';
   let sun = '<div class="bd-note">Ajoute une ville pour voir les heures du soleil.</div>';
   if (c) { const t = sunTimes(now, c.lat, c.lon); sun = '<div class="lt-grid"><div><small>Lever</small><b>' + hm(t.rise) + '</b></div><div><small>Coucher</small><b>' + hm(t.set) + '</b></div><div class="gold"><small>Heure dorée (matin)</small><b>' + hm(t.rise) + ' – ' + hm(t.goldA) + '</b></div><div class="gold"><small>Heure dorée (soir)</small><b>' + hm(t.goldB) + ' – ' + hm(t.set) + '</b></div><div><small>Aube civile</small><b>' + hm(t.dawn) + '</b></div><div><small>Crépuscule</small><b>' + hm(t.dusk) + '</b></div></div>'; }
+  phLightIcon(c, now);
   box.innerHTML = '<div class="lt-top"><div class="lt-moon">' + moonSvg(mo.p, 56) + '</div><div><strong>' + mo.name + '</strong><span>' + Math.round(mo.ill * 100) + ' % éclairée</span></div></div>' + (c ? '<div class="lt-city">Pour ' + esc(c.name) + '</div>' : '') + sun;
 }
 
@@ -5508,6 +5546,7 @@ function renderTargets() {
   const list = S.data.species.filter(s => s.stepsDone < 3).map(s => { const mo = new Array(13).fill(0); s.obs.forEach(o => { if (o.month) mo[o.month]++; }); return { s, mo, now: mo[cm] > 0 }; })
     .sort((a, b) => (b.now - a.now) || (a.s.stepsDone - b.s.stepsDone) || (a.s.obs.length - b.s.obs.length)).slice(0, 6);
   const mois = mo => { const k = []; for (let i = 1; i <= 12; i++) if (mo[i]) k.push('<span' + (i === cm ? ' class="cur"' : '') + '>' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][i - 1] + '</span>'); return k.length ? 'Vue en ' + k.join(', ') : 'Pas encore observée'; };
+  { const qn = $('#ph-qn'); if (qn) { qn.textContent = list.length; qn.hidden = !list.length; } }
   box.innerHTML = '<div class="out-top"><span class="bd-sub">étapes de quête à terminer</span></div>' + (list.length ? list.map(({ s, mo }) => '<button type="button" class="tg" data-action="open-species" data-id="' + esc(s.id) + '"><span class="tg-n"><strong>' + esc(s.fr) + '</strong><small>' + (s.group ? esc(s.group) + ' · ' : '') + mois(mo) + '</small></span><span class="quest tg-q" title="Quête : ' + s.stepsDone + ' étape(s) sur 3"><span class="qs">' + s.steps.map(t => starSvg(t.ok)).join('') + '</span></span></button>').join('') : '<div class="bd-empty sm">Toutes tes espèces ont leur quête terminée, bravo.</div>');
 }
 
@@ -5579,7 +5618,7 @@ function inatPick(id) {
   if (inatMap) inatMap.invalidateSize(); inatLoadPts();
 }
 async function renderInat() {
-  const box = $('#bd-inat'); if (!box || !BD || !S.data) return; inatShell(); inatSync();
+  const box = $('#bd-inat'); if (!box || !BD || !S.data) return; if (PHONE && !(phSheet && phSheet.key === 'inat')) return;   /* téléphone : on ne contacte iNaturalist que fenêtre ouverte (batterie) */ inatShell(); inatSync();
   const c = BD.cities[bdSel], o = BD.inat, list = $('#in-list'); $('#in-sub').textContent = ' · observations de la communauté iNaturalist' + (c ? ' autour de ' + c.name : '');
   if (!c) { list.innerHTML = '<div class="bd-empty sm">Ajoute d\'abord une ville dans la météo : iNaturalist cherchera autour d\'elle.</div>'; return; }
   inatMapEnsure(c); list.innerHTML = '<div class="bd-note">Chargement…</div>';
@@ -5597,20 +5636,72 @@ function inatBind() {
     if (k === 'radius') { o.radius = +e.target.value; inatFit(); } else if (k === 'per') { o.per = e.target.value; o.next = false; } else if (k === 'city') { if (e.target.value === '+') { inatSync(); cityForm(); return; } bdSel = +e.target.value; bdWxDay = 0; bdSave(); renderWeather(); return; } else if (k === 'taxon') o.taxon = e.target.value; else if (k === 'all') o.all = e.target.checked; inatMore = 12; bdSave(); renderInat(); });
   b.addEventListener('click', e => { if (e.target.closest('[data-in="more"]')) { inatMore += 12; renderInat(); return; } const t = e.target.closest('[data-in="sp"]'); if (t) inatPick(t.dataset.sp); });
 }
+
+/* ---------- téléphone : fenêtres flottantes (lumière, quêtes, météo détaillée, iNaturalist) ---------- */
+let phSheet = null;
+function phLightIcon(c, now) {
+  const b = $('#ph-light'); if (!b) return; let day = now.getHours() >= 6 && now.getHours() < 20;
+  try { if (c) { const t = sunTimes(now, c.lat, c.lon); if (t && t.rise && t.set) day = now >= t.rise && now < t.set; } } catch (_) { /* heure par défaut */ }
+  b.innerHTML = (day ? PH_ICO.sun : PH_ICO.moon); b.classList.toggle('night', !day); b.title = day ? 'Lumière du jour' : 'Lumière et lune';
+}
+function phOpen(key, title, nodes, o) {
+  o = o || {}; if (phSheet) phClose(true);
+  const host = $('#view-bureau'); if (!host) return;
+  const el = document.createElement('div'); el.className = 'ph-sheet' + (o.tall ? ' tall' : ''); el.dataset.sheet = key;
+  el.innerHTML = '<div class="ph-back"></div><div class="ph-card" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="ph-head"><h3>' + esc(title) + '</h3><button type="button" class="ph-x" aria-label="Fermer">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + (o.pre || '') + '<div class="ph-body"></div></div>';
+  host.appendChild(el); const body = el.querySelector('.ph-body'), moved = [];
+  nodes.forEach(n => { if (!n) return; const ph = document.createComment('ph'); n.parentNode.insertBefore(ph, n); moved.push({ n, ph }); body.appendChild(n); });
+  phSheet = { el, moved, key, onClose: o.onClose };
+  const card = el.querySelector('.ph-card'), back = el.querySelector('.ph-back');
+  el.querySelector('.ph-x').addEventListener('click', () => phClose()); back.addEventListener('click', () => phClose());
+  if (card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: 'both' }); card.animate([{ opacity: 0, transform: 'translate3d(0,26px,0) scale(.95)' }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' }); }
+  if (o.after) o.after(el);
+  return el;
+}
+function phClose(now) {
+  const s = phSheet; if (!s) return; phSheet = null;
+  const done = () => { s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (s.onClose) s.onClose(); };
+  const card = s.el.querySelector('.ph-card'), back = s.el.querySelector('.ph-back');
+  if (!now && card && card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); card.animate([{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 0, transform: 'translate3d(0,22px,0) scale(.96)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = done; }
+  else done();
+}
+function phWeather() {
+  const chips = () => BD.cities.map((c, i) => '<button type="button" class="ph-chip' + (i === bdSel ? ' on' : '') + '" data-bd="city-sel" data-i="' + i + '">' + esc(c.name) + '</button>').join('');
+  const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div>' });
+  if (!el) return; renderWxDetail();
+  el.querySelector('#ph-wx-chips').addEventListener('click', e => { if (!e.target.closest('.ph-chip')) return; setTimeout(() => { const cc = el.querySelector('#ph-wx-chips'); if (cc) cc.innerHTML = chips(); }, 0); });
+}
+function phBind() {
+  const v = $('#view-bureau'); if (!v || v._phb) return; v._phb = 1;
+  v.addEventListener('click', e => {
+    if (e.target.closest('#ph-light')) phOpen('light', 'Lumière du jour', [$('#bd-light')]);
+    else if (e.target.closest('#ph-quest')) phOpen('quest', 'Quêtes à compléter', [$('#bd-targets')]);
+    else if (e.target.closest('#ph-inat')) { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { tall: true }); if (el) { renderInat(); [60, 380].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
+  });
+}
 /* ---------- page ---------- */
 function bdGreeting() { const h = new Date().getHours(); return (h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour') + ' Triton !'; }
 /* modules du Bureau : posés où tu veux (glisser la barre du titre), taille réglable (bords et coin), clic sur le titre = plier / déplier */
+const PHONE = document.documentElement.classList.contains('phone');
+const PH_ICO = {
+  star: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 16.7 6.5 19.8l1.2-6.2L3.1 9.3l6.2-.8z"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>',
+  leaf: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>',
+  move: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>'
+};
+const PH_TILE = '<button type="button" class="ph-tile" id="ph-inat" aria-label="À découvrir autour de toi"><span class="ph-tile-i">' + PH_ICO.leaf + '</span><span class="ph-tile-t"><b>À découvrir autour de toi</b><small id="ph-inat-sub">Espèces vues par la communauté iNaturalist</small></span><span class="ph-tile-go" aria-hidden="true">›</span></button>';
 const BD_MODS = [
-  { id: 'wx', t: 'Météo', h: '<div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div class="wx-tg"><button type="button" class="bd-link" id="bd-wx-toggle" data-bd="wx-toggle" aria-expanded="false" hidden>Réduire</button></div>', bare: 1 },
+  { id: 'wx', t: 'Météo', h: '<div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div class="wx-tg"><button type="button" class="bd-link" id="bd-wx-toggle" data-bd="wx-toggle" aria-expanded="false" hidden>Réduire</button></div>' + (PHONE ? PH_TILE : ''), bare: 1 },
   { id: 'cal', t: 'Calendrier', h: '<div id="bd-cal"></div>' },
   { id: 'light', t: 'Lumière du jour', h: '<div id="bd-light"></div>' },
   { id: 'outs', t: 'Prochaines sorties', h: '<div id="bd-outs"></div>' },
   { id: 'targets', t: 'À compléter', h: '<div id="bd-targets"></div>' },
   { id: 'inat', t: 'À découvrir autour de toi', h: '<div id="bd-inat"></div>', wide: 1 }
-];
+].filter(m => !PHONE || !['light', 'targets', 'inat'].includes(m.id));   /* téléphone : lumière, quêtes et iNaturalist deviennent des icônes qui ouvrent une fenêtre flottante */
 const bdMods = {}; let bdZ2 = 10, bdAutoT = 0, bdAutoPos = {};
 const MOD_MINW = 250, MOD_G = 16, modCollH = el => el.classList.contains('bare') ? 40 : 56, bdLayW = () => { const l = $('#bd-lay'); return (l && l.clientWidth) || 0; };
-const IC_GRIP = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
+const IC_GRIP = PHONE ? PH_ICO.move : '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
 const IC_CHEV = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
 function bdModBuild() {
   const lay = $('#bd-lay'); lay.innerHTML = '';
@@ -5710,9 +5801,9 @@ function renderBureau() {
   if (!BD || !S.data) return; const v = $('#view-bureau'); if (!v) return;
   if (!v.dataset.built) {
     v.dataset.built = '1';
-    v.querySelector('.page').innerHTML = '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r"><button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button><div id="bd-store" class="bd-store"></div></div></div>' +
-      '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>';
-    bdModBuild(); bdModBind(); bdBoardBind(); inatBind();
+    v.querySelector('.page').innerHTML = (PHONE ? '<div class="ph-icons"><button type="button" class="ph-ic" id="ph-quest" aria-label="Quêtes à compléter" title="Quêtes">' + PH_ICO.star + '<i class="ph-badge" id="ph-qn" hidden></i></button><button type="button" class="ph-ic" id="ph-light" aria-label="Lumière du jour" title="Lumière du jour">' + PH_ICO.sun + '</button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r"><button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button><div id="bd-store" class="bd-store"></div></div></div>' +
+      '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>' + (PHONE ? '<div id="bd-hold" hidden><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div></div>' : '');
+    bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind();
   }
   if (BD.ui.pos) bdModApplyAll(); else bdAuto();
   $('#bd-hello').textContent = bdGreeting(); $('#bd-date').textContent = capFirst(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
@@ -5724,7 +5815,7 @@ function bdBind() {
     const a = e.target.closest('[data-bd]'); if (!a) return; const k = a.dataset.bd;
     if (k === 'city-del') { e.stopPropagation(); const i = +a.dataset.i; BD.cities.splice(i, 1); bdSel = 0; bdSave(); renderWeather(); }
     else if (k === 'city-sel') { bdSel = +a.dataset.i; bdWxDay = 0; v.querySelectorAll('.wx-card').forEach((c, i) => c.classList.toggle('on', i === bdSel)); renderWxDetail(); renderLight(); clearTimeout(inatT); inatT = setTimeout(renderInat, 400); }
-    else if (k === 'wx-open') { BD.ui.wxOpen = true; bdSel = +a.dataset.i; bdWxDay = 0; bdSave(); renderWeather(); setTimeout(() => bdAutoH('wx'), 700); }
+    else if (k === 'wx-open') { if (PHONE) { bdSel = +a.dataset.i; bdWxDay = 0; bdSave(); phWeather(); return; } BD.ui.wxOpen = true; bdSel = +a.dataset.i; bdWxDay = 0; bdSave(); renderWeather(); setTimeout(() => bdAutoH('wx'), 700); }
     else if (k === 'wx-toggle') { BD.ui.wxOpen = !BD.ui.wxOpen; bdSave(); renderWeather(); setTimeout(() => bdAutoH('wx'), 700); }
     else if (k === 'mod-reset') { BD.ui.pos = null; bdSave(); bdAuto(true); }
     else if (k === 'city-add') cityForm();
@@ -5759,7 +5850,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-11-29.59';
+const ENC_VERSION = '2026-12-08.60';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function hardReload() {
@@ -5779,6 +5870,7 @@ window.__encBack = function () {
   if (cad) { cadStop(false); return 'ok'; }
   if (open('bd-modal')) { bdClose(); return 'ok'; }
   if (open('modal')) { closeModal(); return 'ok'; }
+  if (phSheet) { phClose(); return 'ok'; }
   if (open('fabmenu')) { closeFab(); return 'ok'; }
   if (S.popOpen && S.map) { S.map.closePopup(); return 'ok'; }
   if (S.land) { setLand(false); return 'ok'; }
