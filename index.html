@@ -2166,7 +2166,7 @@ html.phone #splash.out{opacity:0;pointer-events:none}
 #splash .sp-sig{position:absolute;left:0;right:0;bottom:calc(34px + var(--sab));text-align:center;font-size:.82rem;letter-spacing:.14em;color:rgba(255,255,255,.55);animation:spIn .8s .15s ease both}
 @keyframes spIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 html.phone,html.phone body,html.phone body.pwa{background:var(--frame,#0c1618)}
-html.phone #app,html.phone body.pwa #app{height:100vh;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(58px + var(--sab))}
+html.phone #app,html.phone body.pwa #app{height:100vh;height:100dvh;margin:0;border-radius:0;padding-bottom:calc(10px + var(--sab))}
 html.phone header.top,html.phone body.pwa header.top{border-radius:0!important;height:36px;justify-content:center;padding:0 12px;background:var(--frame)!important}
 html.phone header.top .brand,html.phone body.pwa header.top .brand{position:static!important;transform:none!important;margin:0 auto!important;width:auto;display:block!important;pointer-events:auto}
 html.phone header.top .brand h1{font-size:1.05rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -2178,18 +2178,18 @@ html.phone nav.tabs#drawer button span{display:none!important}
 html.phone nav.tabs#drawer button svg{width:26px;height:26px;transition:transform .2s}
 html.phone nav.tabs#drawer button[aria-selected="true"]{color:#fff!important;background:color-mix(in srgb,#fff 13%,transparent)!important;border-color:transparent!important}
 html.phone nav.tabs#drawer button:active svg{transform:scale(.88)}
-html.phone .fab,html.phone body.pwa .fab{bottom:calc(72px + var(--sab));right:14px;width:48px;height:48px}
-html.phone .upd,html.phone body.pwa .upd{bottom:calc(72px + var(--sab))}
+html.phone .fab,html.phone body.pwa .fab{bottom:calc(24px + var(--sab));right:14px;width:48px;height:48px}
+html.phone .upd,html.phone body.pwa .upd{bottom:calc(24px + var(--sab))}
 html.phone body.pwa #view-especes,html.phone body.pwa #view-bureau{padding-top:12px!important}
 html.phone #view-bureau{overflow-x:hidden}
 html.phone .bd-main,html.phone .bd-main>*,html.phone .bd-two>*{min-width:0;max-width:100%}
-html.phone .toast,html.phone #toast{bottom:calc(74px + var(--sab))!important}
+html.phone .toast,html.phone #toast{bottom:calc(26px + var(--sab))!important}
 
 .tfold{display:none}
 html.phone #app{overflow:hidden}
 html.phone header.top,html.phone body.pwa header.top{padding-top:var(--sat);height:calc(36px + var(--sat))}
 html.phone .tfold{display:grid;place-items:center;flex:none;width:30px;height:30px;border:0;border-radius:50%;background:var(--tint);color:var(--ink2);padding:0;transition:transform .25s}
-html.phone .timebar{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:8px;left:12px!important;right:12px!important;bottom:calc(70px + var(--sab))!important;transform:none!important;max-width:none!important;width:auto;border-radius:24px;padding:8px 10px 10px 8px;box-sizing:border-box}
+html.phone .timebar{display:grid!important;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;row-gap:8px;left:12px!important;right:12px!important;bottom:calc(22px + var(--sab))!important;transform:none!important;max-width:none!important;width:auto;border-radius:24px;padding:8px 10px 10px 8px;box-sizing:border-box}
 html.phone .timebar[hidden]{display:none!important}
 html.phone .tplay{width:36px;height:36px;aspect-ratio:1;flex:none}
 html.phone .tseg{flex:none}
@@ -2199,8 +2199,8 @@ html.phone #t-range{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:0 
 html.phone .timebar.tbf{grid-template-columns:auto auto;grid-template-rows:auto;left:12px!important;right:auto!important;border-radius:999px;padding:6px}
 html.phone .timebar.tbf .tseg,html.phone .timebar.tbf #t-range,html.phone .timebar.tbf #t-label{display:none}
 html.phone .timebar.tbf .tfold{grid-column:2;grid-row:1;transform:rotate(180deg)}
-html.phone body[data-view="carte"] .fab{bottom:calc(160px + var(--sab))!important}
-html.phone body[data-view="carte"]:has(.timebar.tbf) .fab{bottom:calc(128px + var(--sab))!important}
+html.phone body[data-view="carte"] .fab{bottom:calc(112px + var(--sab))!important}
+html.phone body[data-view="carte"]:has(.timebar.tbf) .fab{bottom:calc(80px + var(--sab))!important}
 /* téléphone : hauteur figée (la barre d'état qui réapparaît ne doit plus pousser le contenu) */
 html.phone,html.phone body{height:100vh;height:100lvh;overflow:hidden}
 html.phone #app,html.phone body.pwa #app{height:100vh;height:100lvh}
@@ -2213,11 +2213,11 @@ html.phone button,html.phone [role=tab],html.phone a,html.phone summary,html.pho
 html.phone :focus:not(:focus-visible){outline:none}
 html.phone #fab,html.phone .statchip{display:none!important}
 .tab-me{display:none}
-html.phone #fabmenu{left:12px!important;right:12px!important;top:auto!important;bottom:calc(66px + var(--sab))!important;width:auto!important;max-height:calc(100dvh - 140px - var(--sat) - var(--sab));overflow:auto;border-radius:22px}
+html.phone #fabmenu{left:12px!important;right:12px!important;top:auto!important;bottom:calc(18px + var(--sab))!important;width:auto!important;max-height:calc(100dvh - 140px - var(--sat) - var(--sab));overflow:auto;border-radius:22px}
 html.phone .themebtn.wtheme{top:calc(14px + var(--sat))}
 
 /* carte téléphone : la carte remplit l'espace entre l'en-tête et la barre du bas ; les commandes suivent les repères du PC */
-html.phone #view-carte.mapview{height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab))}
+html.phone #view-carte.mapview{height:calc(100lvh - 36px - var(--sat) - 10px - var(--sab))}
 html.phone .maploupe{top:10px}
 html.phone .mapwrap .leaflet-top.leaflet-left .leaflet-control-zoom{margin-top:58px}
 html.phone .base-tile{top:12px!important}
@@ -2329,9 +2329,9 @@ html.phone .lb-facts>div:last-child{grid-column:1/-1}
 html.phone #app{background:var(--frame,#0c1618)}
 html.phone .view{margin-left:5px;margin-right:5px;border-radius:20px;background:var(--mist);overflow-clip-margin:0}
 html.phone #view-carte.mapview,html.phone #view-arbre{overflow:hidden}
-html.phone #view-carte.mapview{margin-left:5px;margin-right:5px;height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab))}
+html.phone #view-carte.mapview{margin-left:5px;margin-right:5px;height:calc(100lvh - 36px - var(--sat) - 10px - var(--sab))}
 html.phone .view[hidden]{display:none!important}
-html.phone .view:not(#view-carte){flex:none;height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab));max-height:calc(100lvh - 36px - var(--sat) - 58px - var(--sab));box-sizing:border-box}
+html.phone .view:not(#view-carte){flex:none;height:calc(100lvh - 36px - var(--sat) - 10px - var(--sab));max-height:calc(100lvh - 36px - var(--sat) - 10px - var(--sab));box-sizing:border-box}
 html.phone.land #view-arbre{height:100%!important;max-height:none!important;margin:0!important;border-radius:0}
 
 /* ===== v60 · téléphone : accueil plus doux + Bureau en icônes et fenêtres flottantes ===== */
@@ -2381,7 +2381,7 @@ html.phone #bd-hold:not([hidden]){display:none}
 .ph-widget .wx-add{width:100%;min-height:36px;border-radius:14px}
 .ph-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 8px;padding:6px 2px 18px}
 .ph-app{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;border:none;background:none;padding:0;color:var(--ink);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.ph-app-i{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--paper));box-shadow:0 1px 0 color-mix(in srgb,var(--ac) 25%,transparent) inset,0 4px 12px color-mix(in srgb,var(--ac) 18%,transparent);transition:transform .2s var(--ease-pop,ease)}
+.ph-app-i{width:58px;height:58px;border-radius:19px;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--paper));transition:transform .2s var(--ease-pop,ease)}
 .ph-app:active .ph-app-i{transform:scale(.88)}
 .ph-app-i svg{width:28px;height:28px}
 .ph-app-n{font-size:.72rem;font-weight:500;color:var(--ink2);text-align:center;line-height:1.1}
@@ -2399,19 +2399,59 @@ html.phone #modal{z-index:2100}html.phone #lightbox{z-index:2200}html.phone .bd-
 html.phone .sheet-nav{z-index:2101}html.phone .lb-nav{z-index:2201}
 
 /* fond d'accueil : formes abstraites vert sombre, animées très lentement */
-html.phone #home{background:#0e231b;--ink:#e6f2ea;--ink2:#a9c7b6;--mist:#0e231b}
+html.phone #home{background:#131811;--ink:#e8efe4;--ink2:#a9b8a3;--mist:#131811}
 html.phone #home .home-bg{display:none}
 html.phone #home::before{background:none}
 html.phone #home:not(.wait) .home-art{opacity:1;display:block}
 html.phone #home .home-art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-html.phone #home .blob{opacity:.9;animation:blobMorph 26s ease-in-out infinite alternate;animation-play-state:running}
-html.phone #home .blob.b1{width:78vmax;height:62vmax;left:-30vmax;top:-22vmax;--bc:#2f7a5c;border-radius:58% 42% 62% 38%/46% 58% 42% 54%}
-html.phone #home .blob.b2{width:70vmax;height:52vmax;right:-34vmax;top:12vmax;--bc:#3d9970;border-radius:40% 60% 48% 52%/58% 40% 60% 42%;animation-duration:32s;animation-delay:-8s;opacity:.55}
-html.phone #home .blob.b3{width:80vmax;height:56vmax;left:-20vmax;bottom:-30vmax;--bc:#256650;border-radius:52% 48% 40% 60%/50% 62% 38% 50%;animation-duration:29s;animation-delay:-14s}
-html.phone #home .blob.b4{width:54vmax;height:44vmax;right:-14vmax;bottom:-14vmax;--bc:#4aa57a;border-radius:62% 38% 56% 44%/40% 56% 44% 60%;animation-duration:36s;animation-delay:-4s;opacity:.38}
-@keyframes blobMorph{0%{transform:translate3d(0,0,0) rotate(0) scale(1);border-radius:58% 42% 62% 38%/46% 58% 42% 54%}50%{transform:translate3d(6vmax,4vmax,0) rotate(18deg) scale(1.1);border-radius:42% 58% 40% 60%/60% 42% 58% 40%}100%{transform:translate3d(-3vmax,8vmax,0) rotate(-12deg) scale(.96);border-radius:60% 40% 55% 45%/42% 60% 40% 58%}}
+html.phone #home .blob{opacity:.95;animation:blobA 15s ease-in-out infinite alternate;animation-play-state:running}
+html.phone #home .blob.b1{width:80vmax;height:62vmax;left:-30vmax;top:-22vmax;--bc:#2c3b26;border-radius:58% 42% 62% 38%/46% 58% 42% 54%}
+html.phone #home .blob.b2{width:72vmax;height:54vmax;right:-34vmax;top:10vmax;--bc:#3a4f31;border-radius:40% 60% 48% 52%/58% 40% 60% 42%;animation:blobB 19s ease-in-out -6s infinite alternate;opacity:.8}
+html.phone #home .blob.b3{width:84vmax;height:58vmax;left:-24vmax;bottom:-30vmax;--bc:#2a3a23;border-radius:52% 48% 40% 60%/50% 62% 38% 50%;animation:blobC 22s ease-in-out -11s infinite alternate}
+html.phone #home .blob.b4{width:56vmax;height:46vmax;right:-14vmax;bottom:-14vmax;--bc:#455f3a;border-radius:62% 38% 56% 44%/40% 56% 44% 60%;animation:blobB 17s ease-in-out -3s infinite alternate;opacity:.7}
+@keyframes blobA{0%{transform:translate3d(-6vmax,-4vmax,0) rotate(-14deg) scale(.92);border-radius:58% 42% 62% 38%/46% 58% 42% 54%}100%{transform:translate3d(22vmax,16vmax,0) rotate(26deg) scale(1.22);border-radius:40% 60% 38% 62%/62% 40% 60% 38%}}
+@keyframes blobB{0%{transform:translate3d(8vmax,6vmax,0) rotate(12deg) scale(1.15)}100%{transform:translate3d(-26vmax,-12vmax,0) rotate(-30deg) scale(.88);border-radius:58% 42% 52% 48%/42% 60% 40% 58%}}
+@keyframes blobC{0%{transform:translate3d(-10vmax,6vmax,0) rotate(-20deg) scale(.9)}100%{transform:translate3d(24vmax,-18vmax,0) rotate(22deg) scale(1.2);border-radius:44% 56% 60% 40%/54% 44% 56% 46%}}
 html.phone #home.leave .blob,html.phone #home.drag .blob{animation-play-state:paused}
 html.phone #view-bureau .page.bureau{padding-right:14px!important;padding-left:14px!important}
+
+/* ===== v64 · le téléphone devient un lanceur d'applis : plus d'onglets en bas ===== */
+html.phone nav.tabs#drawer{display:none!important}
+.ph-home{display:none}
+html.phone .ph-home{position:absolute;left:10px;top:calc(var(--sat) + 3px);width:30px;height:30px;border-radius:50%;border:0;background:color-mix(in srgb,#fff 10%,transparent);color:var(--soft);place-items:center;padding:0;z-index:3}
+html.phone body:not([data-view="bureau"]) .ph-home{display:grid}
+html.phone header.top{position:relative}
+.ph-app{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.ph-app-i{background:color-mix(in srgb,var(--ac) 20%,var(--paper))}
+.ph-grid.solid .ph-app-i{background:var(--ac);color:#fff}
+.ph-grid.solid .ph-fi i{background:color-mix(in srgb,var(--ac) 80%,#000 0%)}
+.ph-hold{opacity:.18}
+.ph-ghost{opacity:.96;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.ph-grid.editing .ph-app:not(.ph-hold){animation:phWig .26s ease-in-out infinite alternate}
+.ph-grid.editing .ph-app:nth-child(2n):not(.ph-hold){animation-delay:-.13s;animation-direction:alternate-reverse}
+@keyframes phWig{from{transform:rotate(-1.8deg)}to{transform:rotate(1.8deg)}}
+.ph-minus{display:none;position:absolute;top:-6px;left:calc(50% - 38px);width:20px;height:20px;border-radius:50%;background:var(--ink2);color:var(--paper);font-style:normal;font-weight:700;font-size:.95rem;line-height:19px;text-align:center}
+.ph-grid.editing .ph-minus{display:block}
+.ph-merge .ph-app-i{outline:3px solid var(--teal);outline-offset:3px;transform:scale(1.12)}
+.ph-fi{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:8px;background:color-mix(in srgb,var(--ink) 10%,var(--paper))!important;color:inherit}
+.ph-fi i{border-radius:7px;display:grid;place-items:center;color:var(--ac);background:color-mix(in srgb,var(--ac) 24%,var(--paper))}
+.ph-fi svg{width:13px;height:13px}
+.ph-editbar{display:flex;gap:8px;align-items:center;margin:2px 0 4px;flex-wrap:wrap}
+.ph-fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;padding:6px 0 10px}
+.ph-fcell{position:relative;display:flex;justify-content:center}
+.ph-out{position:absolute;top:-6px;right:calc(50% - 40px);width:22px;height:22px;border-radius:50%;border:0;background:var(--ink2);color:var(--paper);font-size:.8rem;padding:0}
+.ph-fname-w{padding:0 16px 6px}
+.ph-fname{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--tint);color:var(--ink);border-radius:12px;padding:9px 12px;font:600 .95rem inherit}
+.ph-sws{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:6px 0 12px}
+.ph-sw{aspect-ratio:1;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line);padding:0}
+.ph-sw.on{box-shadow:0 0 0 2.5px var(--ink)}
+.ph-row{display:flex;gap:8px;padding:2px 0 8px}.ph-row.wrap{flex-wrap:wrap}
+.ph-sec{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin:10px 0 6px}
+.ph-hint{color:var(--ink2);font-size:.86rem;margin:4px 0}
+.ph-hlist{display:flex;flex-direction:column;gap:10px}
+.ph-hrow{display:flex;align-items:center;gap:12px}.ph-hrow .ph-app-i{width:44px;height:44px;border-radius:14px}.ph-hrow b{flex:1;font-weight:500}
+.ph-editbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--sab));z-index:60;margin:0;padding:7px 8px;border-radius:999px;background:var(--paper);box-shadow:0 8px 28px rgba(10,20,28,.28);flex-wrap:nowrap;white-space:nowrap}
+.ph-editbar[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -2448,6 +2488,7 @@ html.phone #view-bureau .page.bureau{padding-right:14px!important;padding-left:1
 <!-- ============ Application ============ -->
 <div id="app" hidden>
   <header class="top">
+    <button class="ph-home" id="ph-home" type="button" aria-label="Retour à l'accueil" title="Accueil"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-6.500 8 6.500v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></button>
     <div class="brand"><h1 aria-label="Encyclopédie"><span style="--d:0ms" aria-hidden="true">E</span><span style="--d:110ms" aria-hidden="true">n</span><span style="--d:220ms" aria-hidden="true">c</span><span style="--d:330ms" aria-hidden="true">y</span><span style="--d:440ms" aria-hidden="true">c</span><span style="--d:550ms" aria-hidden="true">l</span><span style="--d:660ms" aria-hidden="true">o</span><span style="--d:770ms" aria-hidden="true">p</span><span style="--d:880ms" aria-hidden="true">é</span><span style="--d:990ms" aria-hidden="true">d</span><span style="--d:1100ms" aria-hidden="true">i</span><span style="--d:1210ms" aria-hidden="true">e</span></h1></div>
   </header>
   <nav class="tabs rail" id="drawer" role="tablist" aria-label="Sections">
@@ -4534,9 +4575,10 @@ function showView(v) {
   $$('.view').forEach(el => { el.hidden = el.id !== 'view-' + v; });
   if (changed) {   // glissement doux + léger flou qui se précise
     const el = $('#view-' + v), dir = VIEW_ORDER.indexOf(v) > VIEW_ORDER.indexOf(prev) ? 1 : -1;
-    if (el && el.animate && !reduceMotion() && document.documentElement.classList.contains('phone')) {   /* téléphone : vrai glissement, transform seul (économe) */
+    if (el && el.animate && !reduceMotion() && document.documentElement.classList.contains('phone')) {   /* téléphone : l'appli s'ouvre depuis son icône, l'accueil revient en douceur */
       if (S.viewAnim) S.viewAnim.cancel();
-      S.viewAnim = el.animate([{ transform: 'translate3d(' + 100 * dir + '%,0,0)' }, { transform: 'translate3d(0,0,0)' }], { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' });
+      if (v === 'bureau') S.viewAnim = el.animate([{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.2,.8,.3,1)' });
+      else { const r = el.getBoundingClientRect(), f = S.appFrom || { x: innerWidth / 2, y: innerHeight / 2 }, o = 'at ' + Math.round(f.x - r.left) + 'px ' + Math.round(f.y - r.top) + 'px'; S.viewAnim = el.animate([{ clipPath: 'circle(0px ' + o + ')', opacity: .5 }, { clipPath: 'circle(1400px ' + o + ')', opacity: 1 }], { duration: 440, easing: 'cubic-bezier(.3,.7,.2,1)' }); }
     } else if (el && el.animate && !reduceMotion()) {
       if (S.viewAnim) S.viewAnim.cancel();
       S.viewAnim = el.animate([{ opacity: 0, transform: 'translateX(' + 36 * dir + 'px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'blur(0px)' }], { duration: 520, easing: 'cubic-bezier(.16,.84,.24,1)' });
@@ -5588,7 +5630,7 @@ function renderTargets() {
   const list = S.data.species.filter(s => s.stepsDone < 3).map(s => { const mo = new Array(13).fill(0); s.obs.forEach(o => { if (o.month) mo[o.month]++; }); return { s, mo, now: mo[cm] > 0 }; })
     .sort((a, b) => (b.now - a.now) || (a.s.stepsDone - b.s.stepsDone) || (a.s.obs.length - b.s.obs.length)).slice(0, 6);
   const mois = mo => { const k = []; for (let i = 1; i <= 12; i++) if (mo[i]) k.push('<span' + (i === cm ? ' class="cur"' : '') + '>' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][i - 1] + '</span>'); return k.length ? 'Vue en ' + k.join(', ') : 'Pas encore observée'; };
-  { const qn = $('#ph-qn'); if (qn) { qn.textContent = list.length; qn.hidden = !list.length; } }
+  { phQn = list.length; const qn = $('#ph-qn'); if (qn) { qn.textContent = list.length; qn.hidden = !list.length; } }
   box.innerHTML = '<div class="out-top"><span class="bd-sub">étapes de quête à terminer</span></div>' + (list.length ? list.map(({ s, mo }) => '<button type="button" class="tg" data-action="open-species" data-id="' + esc(s.id) + '"><span class="tg-n"><strong>' + esc(s.fr) + '</strong><small>' + (s.group ? esc(s.group) + ' · ' : '') + mois(mo) + '</small></span><span class="quest tg-q" title="Quête : ' + s.stepsDone + ' étape(s) sur 3"><span class="qs">' + s.steps.map(t => starSvg(t.ok)).join('') + '</span></span></button>').join('') : '<div class="bd-empty sm">Toutes tes espèces ont leur quête terminée, bravo.</div>');
 }
 
@@ -5681,10 +5723,13 @@ function inatBind() {
 
 const PHONE = document.documentElement.classList.contains('phone');
 const PH_APPS = [
+  { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' }, { id: 'quest', n: 'Quêtes', ico: 'star', c: '#c99a1c' },
   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
-  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8', soon: 1 }
+  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8', soon: 1 }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }
 ];
+const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
+const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
 const PH_ICO = {
   cal: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor"/><circle cx="12" cy="14.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor"/></svg>',
   pin: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
@@ -5694,6 +5739,7 @@ const PH_ICO = {
   sun: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" stroke="none"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>',
   moon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>',
   leaf: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>',
+  user: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.8-4 4-6 7.500-6s6.700 2 7.500 6"/></svg>',
   move: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>'
 };
 
@@ -5728,11 +5774,12 @@ function phOpen(key, title, nodes, o) {
   const host = document.body;
   const el = document.createElement('div'); el.className = 'ph-sheet' + (o.tall ? ' tall' : ''); el.dataset.sheet = key;
   el.innerHTML = '<div class="ph-back"></div><div class="ph-card" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="ph-head"><h3>' + esc(title) + '</h3><button type="button" class="ph-x" aria-label="Fermer">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + (o.pre || '') + '<div class="ph-body"></div></div>';
-  document.documentElement.classList.add('ph-open'); host.appendChild(el); const body = el.querySelector('.ph-body'), moved = [];
+  document.documentElement.classList.add('ph-open'); host.appendChild(el); const body = el.querySelector('.ph-body'), moved = []; if (o.html) body.innerHTML = o.html;
   nodes.forEach(n => { if (!n) return; const ph = document.createComment('ph'); n.parentNode.insertBefore(ph, n); moved.push({ n, ph }); body.appendChild(n); });
   phSheet = { el, moved, key, onClose: o.onClose, from };
   const card = el.querySelector('.ph-card'), back = el.querySelector('.ph-back');
-  el.addEventListener('click', e => { if (e.target.closest('[data-bd]') && window.__bdClick) window.__bdClick(e); });
+  el.addEventListener('click', e => { if (e.target.closest('[data-bd]') && window.__bdClick) window.__bdClick(e); const pa = e.target.closest('[data-ph]'); if (pa) phAct(pa, e); });
+  el.addEventListener('change', e => { const r = e.target.closest('[data-ph="rename"]'); if (!r) return; const f = lauState().items.find(x => typeof x !== 'string' && x.f === r.dataset.f); if (f) { f.n = r.value.trim() || 'Dossier'; bdSave(); phGridRender(); } });
   el.querySelector('.ph-x').addEventListener('click', () => phClose()); back.addEventListener('click', () => phClose());
   if (card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both' });
@@ -5765,21 +5812,134 @@ function phNotesFit() {
   const ys = BD.notes.map(n => n.y), minY = ys.length ? Math.min.apply(null, ys) : 0, maxY = ys.length ? Math.max.apply(null, BD.notes.map(n => n.y + (n.h || 190))) : 0;
   const top = Math.max(0, minY - 10); bd.style.top = (-top) + 'px'; bd.style.height = Math.max(maxY + 200, 300) + 'px'; w.style.height = Math.max(300, maxY - top + 30) + 'px';
 }
+/* ---- écran d'applis : ordre, dossiers, masquage, couleurs (comme un lanceur Android) ---- */
+let phEdit = false, phDrag = null, phPress = null, phQn = 0, phNoClick = 0;
+const phApp = id => PH_APPS.find(a => a.id === id);
+function lauState() {
+  const u = BD.ui; let L = u.lau; if (!L || !Array.isArray(L.items)) L = u.lau = { items: [], hid: [], col: {}, solid: false };
+  L.hid = L.hid || []; L.col = L.col || {}; const known = new Set(PH_APPS.map(a => a.id)), seen = new Set();
+  L.items = L.items.filter(it => { if (typeof it === 'string') { if (!known.has(it) || seen.has(it)) return false; seen.add(it); return true; } it.a = (it.a || []).filter(x => known.has(x) && !seen.has(x) && seen.add(x)); return it.a.length > 0; });
+  L.items = L.items.map(it => typeof it !== 'string' && it.a.length === 1 ? it.a[0] : it);
+  L.hid = L.hid.filter(x => known.has(x) && !seen.has(x) && seen.add(x)); PH_APPS.forEach(a => { if (!seen.has(a.id)) L.items.push(a.id); }); return L;
+}
+function phCol(id) { const L = lauState(), a = phApp(id); return L.col[id] || (a && a.c) || '#4f8fc0'; }
+function phIcon(id) {
+  const a = phApp(id); if (!a) return ''; if (a.ico) return PH_ICO[a.ico] || '';
+  const sv = document.querySelector('nav.tabs button[data-view="' + id + '"] svg'); return sv ? sv.outerHTML.replace(/width="\d+" height="\d+"/, 'width="28" height="28"') : '';
+}
+function phAppBtn(id, i) { const a = phApp(id); return '<button type="button" class="ph-app' + (a.soon ? ' soon' : '') + '" data-app="' + id + '" data-i="' + i + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i" id="phi-' + id + '">' + phIcon(id) + '</span><span class="ph-app-n">' + a.n + '</span>' + (id === 'quest' ? '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i>' : '') + (a.soon ? '<i class="ph-soon">Bientôt</i>' : '') + '<i class="ph-minus" data-ph="hide" data-id="' + id + '" aria-label="Retirer de l\'écran">−</i></button>'; }
+function phFolderBtn(f, i) { return '<button type="button" class="ph-app ph-folder" data-folder="' + f.f + '" data-i="' + i + '"><span class="ph-app-i ph-fi">' + f.a.slice(0, 4).map(id => '<i style="--ac:' + phCol(id) + '">' + phIcon(id).replace(/width="28" height="28"/, 'width="13" height="13"') + '</i>').join('') + '</span><span class="ph-app-n">' + esc(f.n) + '</span></button>'; }
+function phGridRender() {
+  const g = $('#ph-grid'); if (!g || !BD) return; const L = lauState();
+  g.classList.toggle('solid', !!L.solid); g.classList.toggle('editing', phEdit);
+  g.innerHTML = L.items.map((it, i) => typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i)).join('');
+  const hn = $('#ph-hn'); if (hn) hn.textContent = L.hid.length ? '(' + L.hid.length + ')' : ''; const eb = $('#ph-editbar'); if (eb) eb.hidden = !phEdit;
+  try { phLightIcon(BD.cities[bdSel], new Date()); } catch (_) { /* rien */ }
+}
+function phEditOff() { if (!phEdit) return; phEdit = false; phGridRender(); }
+function phCommitOrder(g) { const L = lauState(), old = L.items.slice(); L.items = [...g.querySelectorAll('.ph-app')].map(b => old[+b.dataset.i]).filter(Boolean); bdSave(); }
+function phFlip(g, mover) {
+  const cells = [...g.querySelectorAll('.ph-app')], before = new Map(cells.map(c => [c, c.getBoundingClientRect()]));
+  mover(); cells.forEach(c => { if (c === phDrag.b) return; const a = before.get(c), r = c.getBoundingClientRect(), dx = a.left - r.left, dy = a.top - r.top; if (dx || dy) c.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
+}
+function phDragStart(g) {
+  const st = phPress; if (!st) return; const b = st.b;
+  if (!phEdit) { phEdit = true; g.classList.add('editing'); const eb = $('#ph-editbar'); if (eb) eb.hidden = false; }
+  const r = b.getBoundingClientRect(), ghost = b.cloneNode(true); ghost.classList.add('ph-ghost'); ghost.style.cssText += ';position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;margin:0;z-index:2500;pointer-events:none';
+  document.body.appendChild(ghost); b.classList.add('ph-hold'); try { navigator.vibrate && navigator.vibrate(14); } catch (_) { /* rien */ }
+  phDrag = { b, ghost, x0: st.x, y0: st.y, over: null, mt: 0, merge: null };
+}
+function phDragMove(g, x, y) {
+  const d = phDrag; if (!d) return; d.ghost.style.transform = 'translate(' + (x - d.x0) + 'px,' + (y - d.y0) + 'px) scale(1.14)';
+  const el = document.elementFromPoint(x, y), t = el && el.closest ? el.closest('#ph-grid .ph-app') : null, clr = () => { clearTimeout(d.mt); clearTimeout(d.et); d.cen = d.edge = null; if (d.merge) { d.merge.classList.remove('ph-merge'); d.merge = null; } };
+  if (!t || t === d.b) { clr(); return; }
+  const r = t.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, centre = Math.abs(x - cx) < r.width * .26 && Math.abs(y - cy) < r.height * .3;
+  if (centre && !d.b.classList.contains('ph-folder')) {
+    if (d.edge) { clearTimeout(d.et); d.edge = null; }
+    if (d.cen !== t) { clearTimeout(d.mt); if (d.merge) d.merge.classList.remove('ph-merge'); d.merge = null; d.cen = t; d.mt = setTimeout(() => { if (d.cen === t && phDrag === d) { t.classList.add('ph-merge'); d.merge = t; try { navigator.vibrate && navigator.vibrate(10); } catch (_) { /* rien */ } } }, 360); }
+    return;
+  }
+  if (d.cen) { clearTimeout(d.mt); d.cen = null; if (d.merge) { d.merge.classList.remove('ph-merge'); d.merge = null; } }
+  if (d.edge !== t) { clearTimeout(d.et); d.edge = t; d.et = setTimeout(() => { if (d.edge !== t || phDrag !== d) return; const after = d.b.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING; phFlip(g, () => { if (after) t.after(d.b); else t.before(d.b); }); d.edge = null; }, 230); }
+}
+function phDragEnd(g, cancel) {
+  const d = phDrag; if (!d) return; phDrag = null; clearTimeout(d.mt); clearTimeout(d.et); const L = lauState(), L0 = L.items.slice(); let merged = false;
+  if (!cancel && d.merge) {
+    const di = +d.b.dataset.i, ti = +d.merge.dataset.i, dv = L0[di], tv = L0[ti];
+    if (typeof dv === 'string') { if (typeof tv === 'string') { const f = { f: 'f' + Date.now(), n: 'Dossier', a: [tv, dv] }; L.items = L0.map((it, i) => i === ti ? f : it).filter((it, i) => i !== di); } else { tv.a.push(dv); L.items = L0.filter((it, i) => i !== di); } bdSave(); merged = true; }
+  }
+  if (!merged && !cancel) phCommitOrder(g);
+  d.ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 }).onfinish = () => d.ghost.remove(); phNoClick = Date.now(); phGridRender();
+  if (merged) document.querySelectorAll('#ph-grid .ph-folder').forEach(f => f.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }));
+}
+function phLaunch(id, a) {
+  const c = BD.cities[bdSel], now = new Date(), app = phApp(id); if (!app) return;
+  if (app.view) { if (a && a.getBoundingClientRect) { const r = a.getBoundingClientRect(); S.appFrom = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } else S.appFrom = null; showView(id); return; }
+  if (id === 'profil') { setTimeout(() => { const b = document.getElementById('tab-me'); if (b) b.click(); }, 30); return; }
+  if (id === 'light') phOpen('light', PH_PH[phPhase(c, now)].t, [$('#bd-light')], { from: a, pre: phCycleBar(c, now) });
+  else if (id === 'quest') phOpen('quest', 'Quêtes', [$('#bd-targets')], { from: a });
+  else if (id === 'cal') phOpen('cal', 'Calendrier', [$('#bd-cal')], { from: a });
+  else if (id === 'outs') phOpen('outs', 'Prochaines sorties', [$('#bd-outs')], { from: a });
+  else if (id === 'notes') {
+    const el = phOpen('notes', 'Post-it', [], { from: a, pre: '<div class="ph-actions"><button class="btn small" type="button" data-bd="note-add">+ Post-it</button></div>' });
+    if (el) { const w = document.createElement('div'); w.className = 'ph-notes'; const bd = $('#bd-board'), ph = document.createComment('b'); bd.parentNode.insertBefore(ph, bd); phSheet.moved.push({ n: bd, ph }); w.appendChild(bd); el.querySelector('.ph-body').appendChild(w); phNotesFit(); phSheet.mo = new MutationObserver(phNotesFit); phSheet.mo.observe(bd, { childList: true }); }
+  }
+  else if (id === 'inat') { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
+  else if (id === 'merlin') phOpen('merlin', 'Écoute', [], { from: a, pre: '<div class="ph-soonbox">' + PH_ICO.mic + '<b>Bientôt</b><p>Enregistre autour de toi, regarde le spectrogramme en direct et identifie les oiseaux au chant, comme Merlin.</p></div>' });
+}
+function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
+function phFolderOpen(fid, from) {
+  const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
+  phOpen('folder', 'Dossier', [], { from, html: phFolderHtml(f), pre: '<div class="ph-fname-w"><input class="ph-fname" data-ph="rename" data-f="' + f.f + '" value="' + esc(f.n) + '" maxlength="24" aria-label="Nom du dossier"></div>' });
+}
+function phColorsSheet(id) {
+  const L = lauState(), a = id && phApp(id), sw = (cur, att) => PH_PALETTE.map(c => '<button type="button" class="ph-sw' + (c === cur ? ' on' : '') + '" data-ph="setcol" ' + att + ' data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('');
+  if (a) phOpen('col', 'Couleur · ' + a.n, [], { html: '<div class="ph-sws">' + sw(phCol(id), 'data-id="' + id + '"') + '</div><div class="ph-row"><button type="button" class="btn small soft" data-ph="setcol" data-id="' + id + '" data-c="">Couleur d\'origine</button></div>' });
+  else phOpen('col', 'Couleurs des applis', [], { html: '<div class="ph-sec">Style</div><div class="ph-row"><button type="button" class="btn small' + (L.solid ? ' soft' : '') + '" data-ph="style" data-v="0">Doux</button><button type="button" class="btn small' + (L.solid ? '' : ' soft') + '" data-ph="style" data-v="1">Plein</button></div><div class="ph-sec">Palettes</div><div class="ph-row wrap">' + Object.keys(PH_PRESETS).map(k => '<button type="button" class="btn small soft" data-ph="preset" data-k="' + esc(k) + '">' + k + '</button>').join('') + '</div><div class="ph-sec">Une appli seule</div><p class="ph-hint">En mode édition, touche l\'appli pour choisir sa couleur.</p>' });
+}
+function phHiddenSheet() {
+  const L = lauState(); phOpen('hid', 'Applis masquées', [], { html: L.hid.length ? '<div class="ph-hlist">' + L.hid.map(id => '<div class="ph-hrow" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><b>' + phApp(id).n + '</b><button type="button" class="btn small" data-ph="unhide" data-id="' + id + '">Remettre</button></div>').join('') + '</div>' : '<p class="ph-hint">Aucune appli masquée. En mode édition, touche le « − » d\'une appli pour la retirer de l\'écran.</p>' });
+}
+function phAct(a, e) {
+  const k = a.dataset.ph, L = lauState(), id = a.dataset.id;
+  if (k === 'done') phEditOff();
+  else if (k === 'hidden') phHiddenSheet();
+  else if (k === 'colors') phColorsSheet();
+  else if (k === 'hide') { e.stopPropagation(); const cell = a.closest('.ph-app'); L.items = L.items.filter(it => it !== id); L.hid.push(id); bdSave(); if (cell && cell.animate) cell.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.4)' }], { duration: 200 }).onfinish = phGridRender; else phGridRender(); }
+  else if (k === 'unhide') { L.hid = L.hid.filter(x => x !== id); L.items.push(id); bdSave(); phGridRender(); phHiddenSheet(); }
+  else if (k === 'open') { phClose(true); phLaunch(id, null); }
+  else if (k === 'out') { const f = L.items.find(x => typeof x !== 'string' && x.f === a.dataset.f); if (!f) return; f.a = f.a.filter(x => x !== id); L.items.splice(L.items.indexOf(f) + 1, 0, id); if (!f.a.length) L.items.splice(L.items.indexOf(f), 1); bdSave(); const keep = f.a.length > 1, fa = f; phGridRender(); if (keep) { const body = phSheet && phSheet.el.querySelector('.ph-body'); if (body) body.innerHTML = phFolderHtml(fa); } else phClose(); }
+  else if (k === 'setcol') { if (a.dataset.c) L.col[id] = a.dataset.c; else delete L.col[id]; bdSave(); phGridRender(); phClose(); }
+  else if (k === 'style') { L.solid = a.dataset.v === '1'; bdSave(); phGridRender(); phColorsSheet(); }
+  else if (k === 'preset') { const pr = PH_PRESETS[a.dataset.k]; L.col = {}; if (pr) PH_APPS.forEach((ap, i) => { L.col[ap.id] = pr[i % pr.length]; }); bdSave(); phGridRender(); }
+}
+function phNotesFit() {
+  const w = document.querySelector('.ph-notes'), bd = $('#bd-board'); if (!w || !bd || !BD) return;
+  const ys = BD.notes.map(n => n.y), minY = ys.length ? Math.min.apply(null, ys) : 0, maxY = ys.length ? Math.max.apply(null, BD.notes.map(n => n.y + (n.h || 190))) : 0;
+  const top = Math.max(0, minY - 10); bd.style.top = (-top) + 'px'; bd.style.height = Math.max(maxY + 200, 300) + 'px'; w.style.height = Math.max(300, maxY - top + 30) + 'px';
+}
 function phBind() {
-  const v = $('#view-bureau'); if (!v || v._phb) return; v._phb = 1;
+  const v = $('#view-bureau'); if (!v || v._phb) return; v._phb = 1; const g = $('#ph-grid');
   v.addEventListener('click', e => {
-    const a = e.target.closest('.ph-app'); if (!a) return; const id = a.dataset.app, c = BD.cities[bdSel], now = new Date();
-    if (id === 'light') phOpen('light', PH_PH[phPhase(c, now)].t, [$('#bd-light')], { from: a, pre: phCycleBar(c, now) });
-    else if (id === 'quest') phOpen('quest', 'Quêtes', [$('#bd-targets')], { from: a });
-    else if (id === 'cal') phOpen('cal', 'Calendrier', [$('#bd-cal')], { from: a });
-    else if (id === 'outs') phOpen('outs', 'Prochaines sorties', [$('#bd-outs')], { from: a });
-    else if (id === 'notes') {
-      const el = phOpen('notes', 'Post-it', [], { from: a, pre: '<div class="ph-actions"><button class="btn small" type="button" data-bd="note-add">+ Post-it</button></div>' });
-      if (el) { const w = document.createElement('div'); w.className = 'ph-notes'; const bd = $('#bd-board'), ph = document.createComment('b'); bd.parentNode.insertBefore(ph, bd); phSheet.moved.push({ n: bd, ph }); w.appendChild(bd); el.querySelector('.ph-body').appendChild(w); phNotesFit(); phSheet.mo = new MutationObserver(phNotesFit); phSheet.mo.observe(bd, { childList: true }); }
-    }
-    else if (id === 'inat') { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
-    else if (id === 'merlin') phOpen('merlin', 'Écoute', [], { from: a, pre: '<div class="ph-soonbox">' + PH_ICO.mic + '<b>Bientôt</b><p>Enregistre autour de toi, regarde le spectrogramme en direct et identifie les oiseaux au chant, comme Merlin.</p></div>' });
+    const m = e.target.closest('#ph-editbar [data-ph],#ph-grid [data-ph]'); if (m) { phAct(m, e); return; }
+    const a = e.target.closest('.ph-app'); if (!a || !g.contains(a) || Date.now() - phNoClick < 350) return;
+    if (a.dataset.folder) { phFolderOpen(a.dataset.folder, a); return; }
+    if (phEdit) { phColorsSheet(a.dataset.app); return; }
+    phLaunch(a.dataset.app, a);
   });
+  g.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.ph-app'); if (!b || e.button > 0 || e.target.closest('[data-ph]')) return;
+    phPress = { b, x: e.clientX, y: e.clientY, t: setTimeout(() => { if (phPress && phPress.b === b) { phPress.drag = true; phDragStart(g); } }, 430) };
+  });
+  g.addEventListener('pointermove', e => {
+    if (phDrag) { phDragMove(g, e.clientX, e.clientY); return; }
+    if (phPress && Math.hypot(e.clientX - phPress.x, e.clientY - phPress.y) > 10) { clearTimeout(phPress.t); phPress = null; }
+  });
+  const end = cancel => () => { if (phPress) clearTimeout(phPress.t); if (phDrag) phDragEnd(g, cancel); phPress = null; };
+  g.addEventListener('pointerup', end(false)); g.addEventListener('pointercancel', end(true));
+  g.addEventListener('touchmove', e => { if (phDrag) e.preventDefault(); }, { passive: false });
+  g.addEventListener('contextmenu', e => e.preventDefault());
+  phGridRender();
 }
 /* ---------- page ---------- */
 function bdGreeting() { const h = new Date().getHours(); return (h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour') + ' Triton !'; }
@@ -5895,7 +6055,7 @@ function renderBureau() {
   if (!v.dataset.built) {
     v.dataset.built = '1';
     v.querySelector('.page').innerHTML = '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (PHONE ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"></div></div></div>' +
-      (PHONE ? '<div class="ph-widget"><div class="wx-row" id="bd-wx"></div></div><div class="ph-grid">' + PH_APPS.map(a => '<button type="button" class="ph-app' + (a.soon ? ' soon' : '') + '" data-app="' + a.id + '" style="--ac:' + a.c + '"><span class="ph-app-i" id="phi-' + a.id + '">' + (PH_ICO[a.ico] || '') + '</span><span class="ph-app-n">' + a.n + '</span>' + (a.id === 'quest' ? '<i class="ph-badge" id="ph-qn" hidden></i>' : '') + (a.soon ? '<i class="ph-soon">Bientôt</i>' : '') + '</button>').join('') + '</div>' +
+      (PHONE ? '<div class="ph-widget"><div class="wx-row" id="bd-wx"></div></div><div class="ph-editbar" id="ph-editbar" hidden><button type="button" class="btn small" data-ph="done">Terminé</button><button type="button" class="btn small soft" data-ph="hidden">Masquées <b id="ph-hn"></b></button><button type="button" class="btn small soft" data-ph="colors">Couleurs</button></div><div class="ph-grid" id="ph-grid"></div>' +
         '<div id="bd-lay" class="bd-lay" hidden></div><div id="bd-hold" hidden><div id="bd-wx-detail"></div><div id="bd-cal"></div><div id="bd-outs"></div><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div><div class="board" id="bd-board"></div></div>'
         : '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>');
     bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind();
@@ -5945,7 +6105,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-08.63';
+const ENC_VERSION = '2026-12-08.64';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function hardReload() {
@@ -5966,6 +6126,7 @@ window.__encBack = function () {
   if (open('bd-modal')) { bdClose(); return 'ok'; }
   if (open('modal')) { closeModal(); return 'ok'; }
   if (phSheet) { phClose(); return 'ok'; }
+  if (phEdit) { phEditOff(); return 'ok'; }
   if (open('fabmenu')) { closeFab(); return 'ok'; }
   if (S.popOpen && S.map) { S.map.closePopup(); return 'ok'; }
   if (S.land) { setLand(false); return 'ok'; }
@@ -5973,6 +6134,7 @@ window.__encBack = function () {
   if (S.view === 'arbre' && S.tbar) { setTbar(false); return 'ok'; }
   if (S.view === 'especes' && S.dexbar) { setDexbar(false); return 'ok'; }
   if (S.view === 'especes' && (S.dexPath || []).length) { const m = (S.dexMarks || []).pop(); S.dexPath.length = m == null ? S.dexPath.length - 1 : Math.min(m, S.dexPath.length - 1); S.dexAuto = false; clearTimeout(S.dexT); renderSpecies(); const v = document.getElementById('view-especes'); if (v) v.scrollTop = 0; return 'ok'; }
+  if (S.view !== 'bureau' && document.documentElement.classList.contains('phone')) { S.appFrom = null; showView('bureau'); return 'ok'; }
   const now = Date.now(); if (now - BACK.t < 2200) return 'exit';
   BACK.t = now; toast('Appuyez de nouveau pour fermer', true); return 'ok';
 };
