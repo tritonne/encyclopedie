@@ -2516,6 +2516,37 @@ html.phone .ph-grid{flex:1;min-height:0!important;padding-bottom:0}
 .ph-bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
 .ph-cellhl{position:fixed;z-index:98999}
 .ph-fi svg{width:calc(var(--ic,58px)*.27)!important;height:calc(var(--ic,58px)*.27)!important}
+
+/* ===== v70 : dossiers (2 / 3 / 4 icônes en grand), cadre plus sombre, mise à jour, écoute ===== */
+.ph-fi{display:grid!important;grid-template-columns:repeat(4,1fr)!important;grid-template-rows:repeat(2,1fr)!important;align-content:center;padding:calc(var(--ic,58px)*.1)!important;gap:calc(var(--ic,58px)*.04)!important;box-sizing:border-box}
+.ph-fi.f2{grid-template-rows:1fr!important}
+.ph-fi i{grid-column:span 2;width:100%;aspect-ratio:1;align-self:center;justify-self:center;border-radius:50%;display:grid;place-items:center;background:#f4f5f3;color:var(--ac)}
+.ph-fi.f3 i:nth-child(1){grid-column:2/span 2;grid-row:1}
+.ph-fi.f3 i:nth-child(2){grid-column:1/span 2;grid-row:2}
+.ph-fi.f3 i:nth-child(3){grid-column:3/span 2;grid-row:2}
+.ph-fi svg{width:calc(var(--ic,58px)*.2)!important;height:calc(var(--ic,58px)*.2)!important}
+html.phone{--frame:#050807}
+html.phone body,html.phone body.pwa{background:#050807}
+html.phone header.top{background:#050807!important}
+#upd-ov{position:fixed;inset:0;z-index:99900;background:#07100d;display:grid;place-items:center;color:#e8efe4}
+.upd-box{display:flex;flex-direction:column;align-items:center;gap:10px}
+.upd-box small{color:#a9b8a3}
+.upd-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#8fd0a8;animation:updSpin .8s linear infinite}
+@keyframes updSpin{to{transform:rotate(360deg)}}
+.mr-cv{width:100%;height:210px;border-radius:16px;background:#0d1a17;display:block}
+.mr-bar{display:flex;align-items:center;justify-content:space-between;margin:12px 4px 4px}
+.mr-time{font:600 1rem/1 var(--ui);min-width:54px;color:var(--ink2)}.mr-hz{font-size:.74rem;color:var(--ink2);min-width:54px;text-align:right}
+.mr-go{width:68px;height:68px;border-radius:50%;border:0;background:#6b7fb8;color:#fff;display:grid;place-items:center;padding:0;transition:transform .2s,background .2s}
+.mr-go svg{width:30px;height:30px}.mr-go:active{transform:scale(.92)}
+.mr-go.on{background:#c0584a;animation:mrPulse 1.4s ease-in-out infinite}
+@keyframes mrPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,88,74,.45)}50%{box-shadow:0 0 0 14px rgba(192,88,74,0)}}
+.mr-msg{text-align:center;margin:6px 0 4px}
+.mr-rec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
+.mr-rec>div{flex:1;display:flex;flex-direction:column}.mr-rec small{color:var(--ink2)}
+.mr-rec audio{width:100%;margin-top:4px}
+.ph-fi{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
+.ph-fi.f2{grid-template-rows:minmax(0,1fr)!important}
+.ph-fi i{min-width:0;min-height:0}
 </style>
 </head>
 <body>
@@ -3259,7 +3290,8 @@ const hsl = (h, s, l) => 'hsl(' + Math.round(h) + ', ' + s.toFixed(1) + '%, ' + 
 const mapColors = () => S.dark ? ({ land: hsl(THEME.h, 14 * THEME.sf, 17), coast: hsl(THEME.h, 14 * THEME.sf, 34) }) : ({ land: hsl(THEME.h, 18 * THEME.sf, 98.5), coast: hsl(THEME.h, 20 * THEME.sf, 76) });
 
 /* tuiles chargées un peu au-delà de l'écran : en se déplaçant, il n'y a plus de vide */
-const PadTile = L.TileLayer.extend({ _getTiledPixelBounds: function (c) { const b = L.GridLayer.prototype._getTiledPixelBounds.call(this, c), p = this.options.pad || 0; return L.bounds(b.min.subtract([p, p]), b.max.add([p, p])); } });
+const PadTile = L.TileLayer.extend({ _initTile: function (tile) { L.TileLayer.prototype._initTile.call(this, tile); const z = this.getTileSize(); tile.style.width = (z.x + 1) + 'px'; tile.style.height = (z.y + 1) + 'px'; },
+   _getTiledPixelBounds: function (c) { const b = L.GridLayer.prototype._getTiledPixelBounds.call(this, c), p = this.options.pad || 0; return L.bounds(b.min.subtract([p, p]), b.max.add([p, p])); } });
 const BASES = [
   { id: 'light', name: 'Plan léger', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', opt: { maxNativeZoom: 16, maxZoom: 18, attribution: 'Fond © Esri' } },
   { id: 'sat', name: 'Satellite', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', opt: { maxZoom: 18, attribution: 'Imagerie © Esri' } }
@@ -5796,7 +5828,7 @@ const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
-  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8', soon: 1 }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }, { id: 'settings', n: 'Réglages', ico: 'gear', c: '#7a8a92' }
+  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }, { id: 'settings', n: 'Réglages', ico: 'gear', c: '#7a8a92' }
 ];
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
@@ -5907,7 +5939,7 @@ function phIcon(id) {
   const sv = document.querySelector('nav.tabs button[data-view="' + id + '"] svg'); return sv ? sv.outerHTML.replace(/width="\d+" height="\d+"/, 'width="28" height="28"') : '';
 }
 function phAppBtn(id, i) { const a = phApp(id); return '<button type="button" data-key="' + id + '" class="ph-app' + (a.soon ? ' soon' : '') + '" data-app="' + id + '" data-i="' + i + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i" id="phi-' + id + '">' + phIcon(id) + '</span><span class="ph-app-n">' + a.n + '</span>' + (a.soon ? '<i class="ph-soon">Bientôt</i>' : '') + '</button>'; }
-function phFolderBtn(f, i) { return '<button type="button" data-key="' + f.f + '" class="ph-app ph-folder" data-folder="' + f.f + '" data-i="' + i + '"><span class="ph-app-i ph-fi">' + f.a.slice(0, 4).map(id => '<i style="--ac:' + phCol(id) + '">' + phIcon(id).replace(/width="28" height="28"/, 'width="13" height="13"') + '</i>').join('') + '</span><span class="ph-app-n">' + esc(f.n) + '</span></button>'; }
+function phFolderBtn(f, i) { const sh = f.a.slice(0, 4), n = sh.length, mini = id => '<i style="--ac:' + phCol(id) + '">' + phIcon(id).replace(/width="28" height="28"/, 'width="13" height="13"') + '</i>'; return '<button type="button" data-key="' + f.f + '" class="ph-app ph-folder" data-folder="' + f.f + '" data-i="' + i + '"><span class="ph-app-i ph-fi f' + n + '">' + sh.map(mini).join('') + '</span><span class="ph-app-n">' + esc(f.n) + '</span></button>'; }
 let phRowH = 0;
 function phGeom() { const L = lauState(), z = PH_SIZES[L.size] || PH_SIZES[1]; return { C: z.c, ic: z.i, rh: phRowH || z.r }; }
 function phGridRender() {
@@ -5915,7 +5947,7 @@ function phGridRender() {
   const z0 = PH_SIZES[L.size] || PH_SIZES[1], avail = g.clientHeight; let rows = avail > 60 ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail > 60 ? Math.max(z0.r * .8, avail / rows) : z0.r; G.rh = phRowH;
   root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C); g.style.gridTemplateRows = 'repeat(' + rows + ',' + G.rh + 'px)'; g.dataset.rows = rows; g.classList.toggle('solid', !!L.solid); if (dk) { dk.classList.toggle('solid', !!L.solid); dk.style.height = G.rh + 'px'; }
   const cap = rows * G.C; L.items.forEach(it => { const k = phKey(it); if (L.slot[k] < 1000 && L.slot[k] >= cap) { const used = new Set(Object.values(L.slot)); let n = 0; while (used.has(n) && n < cap) n++; if (n < cap) L.slot[k] = n; } });
-  const html = (it, i) => typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i), put = (h, col, row) => { const pos = 'grid-column:' + col + ';grid-row:' + row + ';'; return h.indexOf('style="') >= 0 ? h.replace('style="', 'style="' + pos) : h.replace('<button ', '<button style="' + pos + '" '); };
+  const html = (it, i) => typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i), put = (h, col, row) => { const pos = 'grid-column:' + col + ';grid-row:' + row + ';'; const e = h.indexOf('>'), t = h.slice(0, e); return (t.indexOf('style="') >= 0 ? t.replace('style="', 'style="' + pos) : t + ' style="' + pos + '"') + h.slice(e); };
   g.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)]; return sl < 1000 && sl < cap ? put(html(it, i), sl % G.C + 1, Math.floor(sl / G.C) + 1) : ''; }).join('');
   if (dk) dk.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)]; return sl >= 1000 ? put(html(it, i), sl - 999, 1) : ''; }).join('');
   try { phLightIcon(BD.cities[bdSel], new Date()); phWxLabel(); } catch (_) { /* rien */ }
@@ -5972,8 +6004,57 @@ function phLaunch(id, a) {
     if (el) { const w = document.createElement('div'); w.className = 'ph-notes'; const bd = $('#bd-board'), ph = document.createComment('b'); bd.parentNode.insertBefore(ph, bd); phSheet.moved.push({ n: bd, ph }); w.appendChild(bd); el.querySelector('.ph-body').appendChild(w); phNotesFit(); phSheet.mo = new MutationObserver(phNotesFit); phSheet.mo.observe(bd, { childList: true }); }
   }
   else if (id === 'inat') { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
-  else if (id === 'merlin') phOpen('merlin', 'Écoute', [], { from: a, pre: '<div class="ph-soonbox">' + PH_ICO.mic + '<b>Bientôt</b><p>Enregistre autour de toi, regarde le spectrogramme en direct et identifie les oiseaux au chant, comme Merlin.</p></div>' });
+  else if (id === 'merlin') phMerlin(a);
 }
+/* ---- Écoute : micro, spectrogramme en direct et enregistrements (identification des chants : étape suivante) ---- */
+const REC = { stream: null, ctx: null, an: null, raf: 0, mr: null, chunks: [], t0: 0, on: false, last: 0 };
+function recDb() { return new Promise((res, rej) => { const q = indexedDB.open('enc-rec', 1); q.onupgradeneeded = () => q.result.createObjectStore('r', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+async function recAll() { try { const db = await recDb(); return await new Promise(res => { const r = db.transaction('r').objectStore('r').getAll(); r.onsuccess = () => res((r.result || []).sort((a, b) => b.id - a.id)); r.onerror = () => res([]); }); } catch (_) { return []; } }
+async function recPut(o) { try { const db = await recDb(); db.transaction('r', 'readwrite').objectStore('r').put(o); } catch (_) { /* rien */ } }
+async function recDel(id) { try { const db = await recDb(); db.transaction('r', 'readwrite').objectStore('r').delete(id); } catch (_) { /* rien */ } }
+function recStop(save) {
+  cancelAnimationFrame(REC.raf); REC.raf = 0; const mr = REC.mr, st = REC.stream, ctx = REC.ctx, dur = (Date.now() - REC.t0) / 1000;
+  REC.on = false; REC.mr = null; REC.stream = null; REC.ctx = null; REC.an = null;
+  const fin = () => { try { st && st.getTracks().forEach(t => t.stop()); } catch (_) { /* rien */ } try { ctx && ctx.close(); } catch (_) { /* rien */ } };
+  if (mr && mr.state !== 'inactive') { mr.onstop = async () => { fin(); if (save && REC.chunks.length && dur > 1) { const blob = new Blob(REC.chunks, { type: mr.mimeType || 'audio/webm' }); await recPut({ id: Date.now(), dur, blob, type: blob.type }); } REC.chunks = []; phMerlinList(); }; try { mr.stop(); } catch (_) { fin(); } } else fin();
+}
+async function phMerlinStart(el) {
+  const msg = el.querySelector('.mr-msg'), cv = el.querySelector('canvas'), btn = el.querySelector('.mr-go'), tm = el.querySelector('.mr-time');
+  if (window.EncAndroid && !EncAndroid.hasMic) { msg.textContent = 'Il faut la version 2.4 de l\'appli Android pour utiliser le micro.'; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'Le micro n\'est pas disponible ici.'; return; }
+  try { REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) { msg.textContent = 'Micro refusé : autorise-le dans les réglages du téléphone.'; return; }
+  const AC = window.AudioContext || window.webkitAudioContext; REC.ctx = new AC(); const src = REC.ctx.createMediaStreamSource(REC.stream), an = REC.an = REC.ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.2; src.connect(an);
+  REC.chunks = []; try { REC.mr = new MediaRecorder(REC.stream); REC.mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); }; REC.mr.start(1000); } catch (_) { REC.mr = null; }
+  REC.on = true; REC.t0 = Date.now(); btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); msg.textContent = 'J\'écoute… rapproche-toi du chant.';
+  const w = cv.width = Math.round(cv.clientWidth * (devicePixelRatio > 2 ? 2 : devicePixelRatio || 1)), h = cv.height = Math.round(cv.clientHeight * (devicePixelRatio > 2 ? 2 : devicePixelRatio || 1)), g = cv.getContext('2d'), bins = new Uint8Array(an.frequencyBinCount);
+  g.fillStyle = '#0d1a17'; g.fillRect(0, 0, w, h); const sr = REC.ctx.sampleRate, lo = Math.floor(500 / (sr / an.fftSize)), hi = Math.min(bins.length - 1, Math.floor(9000 / (sr / an.fftSize))), col = g.createImageData(2, h);
+  const pal = v => { const t = v / 255; return t < .5 ? [13 + 40 * t * 2, 26 + 120 * t * 2, 23 + 70 * t * 2] : [53 + 200 * (t - .5) * 2, 146 + 90 * (t - .5) * 2, 93 - 40 * (t - .5) * 2]; };
+  const draw = ts => {
+    if (!REC.on) return; REC.raf = requestAnimationFrame(draw); if (document.hidden || ts - REC.last < 40) return; REC.last = ts;
+    an.getByteFrequencyData(bins); g.drawImage(cv, -2, 0);
+    for (let y = 0; y < h; y++) { const bi = hi - Math.round(y / h * (hi - lo)), v = Math.min(255, bins[bi] * 1.4), c = pal(v), k = y * 8; for (let x = 0; x < 2; x++) { col.data[k + x * 4] = c[0]; col.data[k + x * 4 + 1] = c[1]; col.data[k + x * 4 + 2] = c[2]; col.data[k + x * 4 + 3] = 255; } }
+    g.putImageData(col, w - 2, 0); const s = Math.round((Date.now() - REC.t0) / 1000); tm.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); if (s >= 300) phMerlinToggle(el);
+  };
+  REC.raf = requestAnimationFrame(draw);
+}
+function phMerlinToggle(el) {
+  const btn = el.querySelector('.mr-go'), msg = el.querySelector('.mr-msg');
+  if (REC.on) { recStop(true); btn.classList.remove('on'); btn.setAttribute('aria-pressed', 'false'); msg.textContent = 'Enregistrement gardé dans « Mes écoutes ».'; } else phMerlinStart(el);
+}
+async function phMerlinList() {
+  const box = document.querySelector('#mr-list'); if (!box) return; const all = await recAll();
+  box.innerHTML = all.length ? all.map(r => '<div class="mr-rec" data-id="' + r.id + '"><div><b>' + new Date(r.id).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + new Date(r.id).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</b><small>' + Math.round(r.dur) + ' s</small></div><button type="button" class="btn small soft" data-mr="play">Écouter</button><button type="button" class="btn small soft" data-mr="del" aria-label="Supprimer">✕</button></div>').join('') : '<p class="ph-hint">Aucun enregistrement pour l\'instant.</p>';
+}
+function phMerlin(from) {
+  const el = phOpen('merlin', 'Écoute', [], { from, tall: true, onClose: () => { if (REC.on) recStop(true); document.querySelectorAll('.mr-audio').forEach(a => { try { a.pause(); URL.revokeObjectURL(a.src); } catch (_) { /* rien */ } }); },
+    html: '<div class="mr"><canvas class="mr-cv" aria-label="Spectrogramme en direct"></canvas><div class="mr-bar"><span class="mr-time">0:00</span><button type="button" class="mr-go" aria-pressed="false" aria-label="Écouter / arrêter">' + PH_ICO.mic + '</button><span class="mr-hz">0,5 – 9 kHz</span></div><p class="mr-msg ph-hint">Touche le micro pour écouter les chants autour de toi.</p><div class="ph-sec">Identification</div><p class="ph-hint">La reconnaissance automatique des oiseaux arrive dans une prochaine mise à jour. Pour l\'instant tu vois le chant en direct et tu peux le garder.</p><div class="ph-sec">Mes écoutes</div><div id="mr-list"></div></div>' });
+  if (!el) return; el.querySelector('.mr-go').addEventListener('click', () => phMerlinToggle(el));
+  el.addEventListener('click', e => { const b = e.target.closest('[data-mr]'); if (!b) return; const row = b.closest('.mr-rec'), id = +row.dataset.id; if (b.dataset.mr === 'del') { recDel(id).then(phMerlinList); return; }
+    recAll().then(all => { const r = all.find(x => x.id === id); if (!r) return; let a = row.querySelector('audio'); if (a) { a.paused ? a.play() : a.pause(); return; } a = document.createElement('audio'); a.className = 'mr-audio'; a.controls = true; a.src = URL.createObjectURL(r.blob); row.appendChild(a); a.play().catch(() => { /* rien */ }); }); });
+  phMerlinList();
+}
+
 function phFolderHtml(f) { return '<p class="ph-hint ph-fh">Glisse une appli hors de la fenêtre (ou touche ↗) pour la sortir du dossier.</p><div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
@@ -6246,9 +6327,20 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-09.69';
+const ENC_VERSION = '2026-12-09.70';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
+function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
+  try { localStorage.setItem('enc_just_updated', v || '1'); } catch (_) { /* rien */ }
+  if (document.getElementById('upd-ov')) return;
+  const o = document.createElement('div'); o.id = 'upd-ov'; o.innerHTML = '<div class="upd-box"><span class="upd-spin"></span><b>Mise à jour…</b><small>L\'application redémarre</small></div>'; document.body.appendChild(o);
+  if (o.animate) o.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: 'both' });
+}
+function updRestart() {
+  phUpdating(typeof ENC_VERSION === 'string' ? ENC_VERSION : '');
+  setTimeout(() => { try { if (window.EncAndroid && EncAndroid.restart) { EncAndroid.restart(); return; } } catch (_) { /* repli */ } hardReload(); }, 650);
+}
+function updDoneToast() { try { if (localStorage.getItem('enc_just_updated')) { localStorage.removeItem('enc_just_updated'); setTimeout(() => toast('Mise à jour installée ✓ · version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION), true), 900); } } catch (_) { /* rien */ } }
 function hardReload() {
   try { const q = location.search.replace(/[?&]u=\d+/g, '').replace(/^&/, ''); location.replace(location.pathname + (q && q !== '?' ? (q[0] === '?' ? q : '?' + q) + '&' : '?') + 'u=' + Date.now()); } catch (_) { location.reload(); }
   setTimeout(() => { try { location.reload(); } catch (_) { /* rien */ } }, 1500);
@@ -6281,10 +6373,11 @@ window.__encBack = function () {
 };
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#tree-rot'); if (b) setLand(!S.land); });
 function encPwa() {
+  updDoneToast();
   const v = $('#fm-ver'); if (v) v.textContent = 'Version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION);
   if (window.EncAndroid) {
     const cmp = (a, b) => { const x = String(a).split(/[-.]/).map(Number), y = String(b).split(/[-.]/).map(Number); for (let i = 0; i < 4; i++) { const d = (x[i] || 0) - (y[i] || 0); if (d) return d; } return 0; };
-    const show = () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { const g = $('#upd-go'); g.textContent = '…'; const q = location.search.replace(/[?&]u=\d+/g, '').replace(/^&/, '?'); location.replace(location.pathname + (q || '?') + (q && q !== '?' ? '&' : '') + 'u=' + Date.now()); setTimeout(() => { try { location.reload(); } catch (_) { } }, 1500); }; };
+    const show = () => { const bar = $('#upd'); bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; $('#upd').hidden = true; updRestart(); }; };
     const look = () => { try { if (EncAndroid.cachedVersion) { const cv = EncAndroid.cachedVersion(); if (cv && !/^__/.test(ENC_VERSION) && cmp(cv, ENC_VERSION) > 0) show(); } if (EncAndroid.checkUpdate) EncAndroid.checkUpdate(); } catch (_) { } };
     window.addEventListener('enc-update-ready', show);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) look(); });
@@ -6294,7 +6387,7 @@ function encPwa() {
   const bar = $('#upd'); let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (reloading) return; reloading = true; location.reload(); });
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const ask = w => { bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; w.postMessage('skip'); }; };
+    const ask = w => { bar.hidden = false; $('#upd-go').onclick = () => { $('#upd-go').textContent = '…'; $('#upd').hidden = true; phUpdating(''); w.postMessage('skip'); }; };
     if (reg.waiting && navigator.serviceWorker.controller) ask(reg.waiting);
     reg.addEventListener('updatefound', () => { const w = reg.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) ask(w); }); });
     const chk = () => { try { reg.update(); } catch (_) { /* hors ligne */ } };
