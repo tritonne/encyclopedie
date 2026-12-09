@@ -2493,14 +2493,11 @@ html.phone body:not([data-view]) .ph-home,html.phone body[data-view=""] .ph-home
 #ph-grid{animation:phGridIn .35s ease-out both}
 @keyframes phGridIn{from{opacity:0}to{opacity:1}}
 .ph-bub{z-index:99000}
-/* carte : évite les fines lignes entre les tuiles pendant le déplacement */
-.leaflet-tile{outline:1px solid transparent}
-.leaflet-container{background:#cfd8dc}
 
 /* ===== v68 : icônes rondes façon Pixel, dossiers sombres, barre du haut ===== */
 .ph-app-i{border-radius:50%!important}
 .ph-fgrid .ph-app-i{border-radius:50%!important}
-.ph-fi{background:#2a2e2b!important;padding:12px!important;gap:5px!important;color:#fff}
+.ph-fi{background:#2a2e2b!important;padding:7px!important;gap:3px!important;color:#fff}
 html[data-theme=dark] .ph-fi{background:#3b413c!important}
 .ph-fi i{border-radius:50%;background:#f4f5f3;color:var(--ac)}
 .ph-grid.solid .ph-fi i{background:var(--ac);color:#fff}
@@ -2509,6 +2506,16 @@ html.phone #home .blob{will-change:transform;backface-visibility:hidden}
 .ph-star{position:relative;color:#d9a21f}
 .ph-star .ph-badge{position:absolute;top:-4px;right:-4px}
 .ph-gear svg{display:block}
+
+/* ===== v69 : écran fixe, dock en bas, barre du haut ===== */
+html.phone #view-bureau{overflow:hidden!important}
+html.phone #view-bureau .page.bureau{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:10px!important;overflow:hidden}
+html.phone .ph-grid{flex:1;min-height:0!important;padding-bottom:0}
+.ph-dock{flex:none;display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 2px;border-radius:30px;background:color-mix(in srgb,var(--ink) 7%,transparent);position:relative}
+.ph-dock .ph-app{grid-row:1}
+.ph-bar{display:flex;justify-content:space-between;align-items:center;margin:0 0 6px}
+.ph-cellhl{position:fixed;z-index:98999}
+.ph-fi svg{width:calc(var(--ic,58px)*.27)!important;height:calc(var(--ic,58px)*.27)!important}
 </style>
 </head>
 <body>
@@ -5890,6 +5897,7 @@ function lauState() {
   const keys = new Set(L.items.map(phKey)), used = new Set(); Object.keys(L.slot).forEach(k => { if (!keys.has(k)) delete L.slot[k]; });
   L.items.forEach(it => { const k = phKey(it), v = L.slot[k]; if (typeof v !== 'number' || v < 0 || used.has(v)) delete L.slot[k]; else used.add(v); });
   L.items.forEach(it => { const k = phKey(it); if (L.slot[k] == null) { let n = 0; while (used.has(n)) n++; L.slot[k] = n; used.add(n); } });
+  if (!L.dk) { L.dk = 1; ['carte', 'especes', 'arbre'].forEach((id, i) => { if (L.items.indexOf(id) >= 0 && L.slot[id] < 1000) L.slot[id] = 1000 + i; }); }
   return L;
 }
 function phFreeSlot(from) { const L = lauState(), used = new Set(Object.values(L.slot)); let n = Math.max(0, from || 0); while (used.has(n)) n++; return n; }
@@ -5903,36 +5911,39 @@ function phFolderBtn(f, i) { return '<button type="button" data-key="' + f.f + '
 let phRowH = 0;
 function phGeom() { const L = lauState(), z = PH_SIZES[L.size] || PH_SIZES[1]; return { C: z.c, ic: z.i, rh: phRowH || z.r }; }
 function phGridRender() {
-  const g = $('#ph-grid'); if (!g || !BD) return; const L = lauState(), G = phGeom(), root = document.documentElement.style;
-  root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C);
-  g.classList.toggle('solid', !!L.solid);
-  const v = $('#view-bureau'), vr = v && v.getBoundingClientRect(), gr = g.getBoundingClientRect(); const z0 = PH_SIZES[L.size] || PH_SIZES[1], avail = vr && vr.height > 100 ? vr.bottom - gr.top - 12 : 0; let rows = avail ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail ? Math.max(z0.r * .85, avail / rows) : z0.r; G.rh = phRowH; root.setProperty('--rowh', G.rh + 'px');
-  const maxSlot = Math.max.apply(null, Object.values(L.slot).concat([0])); rows = Math.max(rows, Math.floor(maxSlot / G.C) + 1); g.style.minHeight = rows * G.rh + 'px'; g.dataset.rows = rows;
-  g.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)], h = typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i); const pos = 'grid-column:' + (sl % G.C + 1) + ';grid-row:' + (Math.floor(sl / G.C) + 1) + ';'; return h.indexOf('style="') >= 0 ? h.replace('style="', 'style="' + pos) : h.replace('<button ', '<button style="' + pos + '" '); }).join('');
+  const g = $('#ph-grid'), dk = $('#ph-dock'); if (!g || !BD) return; const L = lauState(), G = phGeom(), root = document.documentElement.style;
+  const z0 = PH_SIZES[L.size] || PH_SIZES[1], avail = g.clientHeight; let rows = avail > 60 ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail > 60 ? Math.max(z0.r * .8, avail / rows) : z0.r; G.rh = phRowH;
+  root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C); g.style.gridTemplateRows = 'repeat(' + rows + ',' + G.rh + 'px)'; g.dataset.rows = rows; g.classList.toggle('solid', !!L.solid); if (dk) { dk.classList.toggle('solid', !!L.solid); dk.style.height = G.rh + 'px'; }
+  const cap = rows * G.C; L.items.forEach(it => { const k = phKey(it); if (L.slot[k] < 1000 && L.slot[k] >= cap) { const used = new Set(Object.values(L.slot)); let n = 0; while (used.has(n) && n < cap) n++; if (n < cap) L.slot[k] = n; } });
+  const html = (it, i) => typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i), put = (h, col, row) => { const pos = 'grid-column:' + col + ';grid-row:' + row + ';'; return h.indexOf('style="') >= 0 ? h.replace('style="', 'style="' + pos) : h.replace('<button ', '<button style="' + pos + '" '); };
+  g.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)]; return sl < 1000 && sl < cap ? put(html(it, i), sl % G.C + 1, Math.floor(sl / G.C) + 1) : ''; }).join('');
+  if (dk) dk.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)]; return sl >= 1000 ? put(html(it, i), sl - 999, 1) : ''; }).join('');
   try { phLightIcon(BD.cities[bdSel], new Date()); phWxLabel(); } catch (_) { /* rien */ }
 }
 function phWxLabel() { const n = document.querySelector('#phi-wx'); if (!n || !BD) return; const c = BD.cities[bdSel], t = c && c._d && c._d.current; n.parentNode.querySelector('.ph-app-n').textContent = t ? Math.round(t.temperature_2m) + '° ' + c.name : 'Météo'; }
-function phCellAt(g, x, y) {
-  const G = phGeom(), r = g.getBoundingClientRect(), cw = r.width / G.C, rows = +g.dataset.rows || 6; let c = Math.floor((x - r.left) / cw), rw = Math.floor((y - r.top) / G.rh);
-  c = Math.max(0, Math.min(G.C - 1, c)); rw = Math.max(0, Math.min(rows - 1, rw)); return { c, r: rw, idx: rw * G.C + c, x: r.left + (c + .5) * cw, y: r.top + (rw + .5) * G.rh, cw, rh: G.rh };
+function phCellAt(x, y) {
+  const G = phGeom(), g = $('#ph-grid'), dk = $('#ph-dock'), dr = dk.getBoundingClientRect();
+  if (y > dr.top - 6) { const cw = dr.width / 4; let c = Math.max(0, Math.min(3, Math.floor((x - dr.left) / cw))); return { dock: true, idx: 1000 + c, x: dr.left + (c + .5) * cw, y: dr.top + dr.height / 2, cw, rh: dr.height, left: dr.left + c * cw, top: dr.top }; }
+  const r = g.getBoundingClientRect(), cw = r.width / G.C, rows = +g.dataset.rows || 6; let c = Math.floor((x - r.left) / cw), rw = Math.floor((y - r.top) / G.rh);
+  c = Math.max(0, Math.min(G.C - 1, c)); rw = Math.max(0, Math.min(rows - 1, rw)); return { dock: false, idx: rw * G.C + c, x: r.left + (c + .5) * cw, y: r.top + (rw + .5) * G.rh, cw, rh: G.rh, left: r.left + c * cw, top: r.top + rw * G.rh };
 }
-function phDragStart(g) {
+function phDragStart() {
   const st = phPress; if (!st) return; const b = st.b, r = b.getBoundingClientRect(), ghost = b.cloneNode(true); ghost.classList.add('ph-ghost'); ghost.style.cssText += ';position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;margin:0;z-index:99000;pointer-events:none';
-  ghost.style.removeProperty('grid-column'); ghost.style.removeProperty('grid-row'); document.body.appendChild(ghost); b.classList.add('ph-hold');
-  const hl = document.createElement('i'); hl.className = 'ph-cellhl'; g.appendChild(hl);
-  phDrag = { b, ghost, hl, key: b.dataset.key, x0: st.x, y0: st.y, cen: null, mt: 0, merge: null, cell: null };
+  document.body.appendChild(ghost); b.classList.add('ph-hold');
+  const hl = document.createElement('i'); hl.className = 'ph-cellhl'; document.body.appendChild(hl);
+  phDrag = { b, ghost, hl, key: b.dataset.key, x0: st.x, y0: st.y, cx0: r.left + r.width / 2, cy0: r.top + r.height / 2, cen: null, mt: 0, merge: null, cell: null };
 }
-function phDragMove(g, x, y) {
+function phDragMove(x, y) {
   const d = phDrag; if (!d) return; d.ghost.style.transform = 'translate(' + (x - d.x0) + 'px,' + (y - d.y0) + 'px) scale(1.14)';
-  const c = phCellAt(g, x, y); d.cell = c; d.hl.style.cssText = 'left:' + (c.c * c.cw + 3) + 'px;top:' + (c.r * c.rh + 3) + 'px;width:' + (c.cw - 6) + 'px;height:' + (c.rh - 6) + 'px';
-  const L = lauState(), occ = L.items.find(it => L.slot[phKey(it)] === c.idx && phKey(it) !== d.key), t = occ ? g.querySelector('[data-key="' + phKey(occ) + '"]') : null;
+  const gx = d.cx0 + x - d.x0, gy = d.cy0 + y - d.y0, c = phCellAt(gx, gy); d.cell = c; d.hl.style.cssText = 'left:' + (c.left + 3) + 'px;top:' + (c.top + 3) + 'px;width:' + (c.cw - 6) + 'px;height:' + (c.rh - 6) + 'px';
+  const L = lauState(), occ = L.items.find(it => L.slot[phKey(it)] === c.idx && phKey(it) !== d.key), t = occ ? document.querySelector('[data-key="' + phKey(occ) + '"]') : null;
   const clr = () => { clearTimeout(d.mt); d.cen = null; if (d.merge) { d.merge.classList.remove('ph-merge'); d.merge = null; } };
-  if (!t) { clr(); return; }
-  const centre = Math.abs(x - c.x) < c.cw * .34 && Math.abs(y - c.y) < c.rh * .38;
+  if (!t || t === d.b) { clr(); return; }
+  const centre = Math.abs(gx - c.x) < c.cw * .34 && Math.abs(gy - c.y) < c.rh * .38;
   if (centre && !d.b.classList.contains('ph-folder')) { if (d.cen !== t) { clr(); d.cen = t; d.mt = setTimeout(() => { if (d.cen === t && phDrag === d) { t.classList.add('ph-merge'); d.merge = t; try { navigator.vibrate && navigator.vibrate(10); } catch (_) { /* rien */ } } }, 140); } }
   else clr();
 }
-function phDragEnd(g, cancel) {
+function phDragEnd(cancel) {
   const d = phDrag; if (!d) return; phDrag = null; clearTimeout(d.mt); const L = lauState(), L0 = L.items.slice(); let merged = false;
   if (!cancel && d.cell) {
     const c = d.cell, occ = L0.find(it => L.slot[phKey(it)] === c.idx && phKey(it) !== d.key), di = L0.findIndex(it => phKey(it) === d.key), dv = L0[di];
@@ -5945,7 +5956,7 @@ function phDragEnd(g, cancel) {
     bdSave();
   }
   if (d.hl) d.hl.remove(); d.ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120 }).onfinish = () => d.ghost.remove(); phNoClick = Date.now(); phGridRender();
-  if (merged) document.querySelectorAll('#ph-grid .ph-folder').forEach(f => f.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }));
+  if (merged) document.querySelectorAll('.ph-folder').forEach(f => f.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 320, easing: 'ease-out' }));
 }
 function phLaunch(id, a) {
   const c = BD.cities[bdSel], now = new Date(), app = phApp(id); if (!app) return;
@@ -6038,10 +6049,10 @@ function phThemeIcon() { const b = document.getElementById('ph-theme'); if (!b) 
 function phBind() {
   const v = $('#view-bureau'); if (!v || v._phb) return; v._phb = 1; const g = $('#ph-grid');
   v.addEventListener('click', e => {
-    const m = e.target.closest('#ph-grid [data-ph]'); if (m) { phAct(m, e); return; }
+    const m = e.target.closest('#ph-grid [data-ph],#ph-dock [data-ph]'); if (m) { phAct(m, e); return; }
     const th = e.target.closest('#ph-theme'); if (th) { const b = document.getElementById('m-theme'); if (b) b.click(); setTimeout(phThemeIcon, 30); return; }
     const sr = e.target.closest('#ph-star'); if (sr) { phOpen('quest', 'Quêtes', [$('#bd-targets')], { from: sr }); return; }
-    const a = e.target.closest('.ph-app'); if (!a || !g.contains(a) || Date.now() - phNoClick < 400) return;
+    const a = e.target.closest('.ph-app'); if (!a || !(g.contains(a) || $('#ph-dock').contains(a)) || Date.now() - phNoClick < 400) return;
     if (phSel) phSelClear();
     if (a.dataset.folder) { phFolderOpen(a.dataset.folder, a); return; }
     phLaunch(a.dataset.app, a);
@@ -6050,20 +6061,24 @@ function phBind() {
   const hb = document.getElementById('ph-home'); if (hb && !hb._h) { hb._h = 1; hb.addEventListener('click', () => { phSelClear(); S.appFrom = null; showView('bureau'); }); }
   let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S.view === 'bureau' && !phDrag) phGridRender(); }, 250); });
   document.addEventListener('pointerdown', e => { if (!phSel) return; if (e.target.closest && (e.target.closest('.ph-bub') || phSel.contains(e.target))) return; phSelClear(); phNoClick = Date.now(); }, true);
-  g.addEventListener('pointerdown', e => {
-    const b = e.target.closest('.ph-app'); if (!b || b.classList.contains('ph-set') || e.button > 0) return;
-    phPress = { b, x: e.clientX, y: e.clientY, long: false, t: setTimeout(() => { if (phPress && phPress.b === b) { phPress.long = true; phNoClick = Date.now(); try { navigator.vibrate && navigator.vibrate(14); } catch (_) { /* rien */ } phSelect(b); } }, 380) };
+  const zones = [g, $('#ph-dock')];
+  zones.forEach(z => {
+    z.addEventListener('pointerdown', e => {
+      const b = e.target.closest('.ph-app'); if (!b || e.button > 0) return;
+      phPress = { b, x: e.clientX, y: e.clientY, long: false, t: setTimeout(() => { if (phPress && phPress.b === b) { phPress.long = true; phNoClick = Date.now(); try { navigator.vibrate && navigator.vibrate(14); } catch (_) { /* rien */ } phSelect(b); } }, 380) };
+    });
+    z.addEventListener('pointermove', e => {
+      if (phDrag) { phDragMove(e.clientX, e.clientY); return; }
+      if (!phPress) return; const dd = Math.hypot(e.clientX - phPress.x, e.clientY - phPress.y);
+      if (phPress.long) { if (dd > 8) { phSelClear(); phDragStart(); } }
+      else if (dd > 10) { clearTimeout(phPress.t); phPress = null; }
+    });
+    const end = cancel => () => { if (phPress) { clearTimeout(phPress.t); if (phPress.long) phNoClick = Date.now(); } if (phDrag) phDragEnd(cancel); phPress = null; };
+    z.addEventListener('pointerup', end(false)); z.addEventListener('pointercancel', end(true));
+    z.addEventListener('touchmove', e => { if (phDrag || (phPress && phPress.long)) e.preventDefault(); }, { passive: false });
+    z.addEventListener('contextmenu', e => e.preventDefault());
   });
-  g.addEventListener('pointermove', e => {
-    if (phDrag) { phDragMove(g, e.clientX, e.clientY); return; }
-    if (!phPress) return; const dd = Math.hypot(e.clientX - phPress.x, e.clientY - phPress.y);
-    if (phPress.long) { if (dd > 8) { phSelClear(); phDragStart(g); } }
-    else if (dd > 10) { clearTimeout(phPress.t); phPress = null; }
-  });
-  const end = cancel => () => { if (phPress) { clearTimeout(phPress.t); if (phPress.long) phNoClick = Date.now(); } if (phDrag) phDragEnd(g, cancel); phPress = null; };
-  g.addEventListener('pointerup', end(false)); g.addEventListener('pointercancel', end(true));
-  g.addEventListener('touchmove', e => { if (phDrag || (phPress && phPress.long)) e.preventDefault(); }, { passive: false });
-  g.addEventListener('contextmenu', e => e.preventDefault());
+  { const bm = document.getElementById('bd-modal'); if (bm && bm.parentNode !== document.body) document.body.appendChild(bm); }
   phGridRender(); phThemeIcon(); if (!document._pho) { document._pho = new MutationObserver(phThemeIcon); document._pho.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }
 }
 /* ---------- page ---------- */
@@ -6179,8 +6194,8 @@ function renderBureau() {
   if (!BD || !S.data) return; const v = $('#view-bureau'); if (!v) return;
   if (!v.dataset.built) {
     v.dataset.built = '1';
-    v.querySelector('.page').innerHTML = '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (PHONE ? '<button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button>' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"></div></div></div>' +
-      (PHONE ? '<div class="ph-grid" id="ph-grid"></div>' +
+    v.querySelector('.page').innerHTML = (PHONE ? '<div class="ph-bar"><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button><button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (PHONE ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"' + (PHONE ? ' hidden' : '') + '></div></div></div>' +
+      (PHONE ? '<div class="ph-grid" id="ph-grid"></div><div class="ph-dock" id="ph-dock"></div>' +
         '<div id="bd-lay" class="bd-lay" hidden></div><div id="bd-hold" hidden><div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div id="bd-cal"></div><div id="bd-outs"></div><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div><div class="board" id="bd-board"></div></div>'
         : '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>');
     bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind();
@@ -6188,6 +6203,7 @@ function renderBureau() {
   if (BD.ui.pos) bdModApplyAll(); else bdAuto();
   $('#bd-hello').textContent = bdGreeting(); $('#bd-date').textContent = capFirst(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   bdStoreChip(); renderCalendar(); renderOutings(); renderBoard(); renderTargets(); renderWeather();
+  if (PHONE && !phDrag && !phSel) phGridRender();
 }
 function bdBind() {
   const v = $('#view-bureau'); if (!v) return;
@@ -6230,7 +6246,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-09.68';
+const ENC_VERSION = '2026-12-09.69';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function hardReload() {
