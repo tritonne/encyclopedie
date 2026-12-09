@@ -2409,9 +2409,9 @@ html.phone #home .blob.b1{width:80vmax;height:62vmax;left:-30vmax;top:-22vmax;--
 html.phone #home .blob.b2{width:72vmax;height:54vmax;right:-34vmax;top:10vmax;--bc:#3a4f31;border-radius:40% 60% 48% 52%/58% 40% 60% 42%;animation:blobB 19s ease-in-out -6s infinite alternate;opacity:.8}
 html.phone #home .blob.b3{width:84vmax;height:58vmax;left:-24vmax;bottom:-30vmax;--bc:#2a3a23;border-radius:52% 48% 40% 60%/50% 62% 38% 50%;animation:blobC 22s ease-in-out -11s infinite alternate}
 html.phone #home .blob.b4{width:56vmax;height:46vmax;right:-14vmax;bottom:-14vmax;--bc:#455f3a;border-radius:62% 38% 56% 44%/40% 56% 44% 60%;animation:blobB 17s ease-in-out -3s infinite alternate;opacity:.7}
-@keyframes blobA{0%{transform:translate3d(-6vmax,-4vmax,0) rotate(-14deg) scale(.92);border-radius:58% 42% 62% 38%/46% 58% 42% 54%}100%{transform:translate3d(22vmax,16vmax,0) rotate(26deg) scale(1.22);border-radius:40% 60% 38% 62%/62% 40% 60% 38%}}
-@keyframes blobB{0%{transform:translate3d(8vmax,6vmax,0) rotate(12deg) scale(1.15)}100%{transform:translate3d(-26vmax,-12vmax,0) rotate(-30deg) scale(.88);border-radius:58% 42% 52% 48%/42% 60% 40% 58%}}
-@keyframes blobC{0%{transform:translate3d(-10vmax,6vmax,0) rotate(-20deg) scale(.9)}100%{transform:translate3d(24vmax,-18vmax,0) rotate(22deg) scale(1.2);border-radius:44% 56% 60% 40%/54% 44% 56% 46%}}
+@keyframes blobA{0%{transform:translate3d(-6vmax,-4vmax,0) rotate(-14deg) scale(.92)}100%{transform:translate3d(22vmax,16vmax,0) rotate(26deg) scale(1.22)}}
+@keyframes blobB{0%{transform:translate3d(8vmax,6vmax,0) rotate(12deg) scale(1.15)}100%{transform:translate3d(-26vmax,-12vmax,0) rotate(-30deg) scale(.88)}}
+@keyframes blobC{0%{transform:translate3d(-10vmax,6vmax,0) rotate(-20deg) scale(.9)}100%{transform:translate3d(24vmax,-18vmax,0) rotate(22deg) scale(1.2)}}
 html.phone #home.leave .blob,html.phone #home.drag .blob{animation-play-state:paused}
 html.phone #view-bureau .page.bureau{padding-right:14px!important;padding-left:14px!important}
 
@@ -2496,6 +2496,19 @@ html.phone body:not([data-view]) .ph-home,html.phone body[data-view=""] .ph-home
 /* carte : évite les fines lignes entre les tuiles pendant le déplacement */
 .leaflet-tile{outline:1px solid transparent}
 .leaflet-container{background:#cfd8dc}
+
+/* ===== v68 : icônes rondes façon Pixel, dossiers sombres, barre du haut ===== */
+.ph-app-i{border-radius:50%!important}
+.ph-fgrid .ph-app-i{border-radius:50%!important}
+.ph-fi{background:#2a2e2b!important;padding:12px!important;gap:5px!important;color:#fff}
+html[data-theme=dark] .ph-fi{background:#3b413c!important}
+.ph-fi i{border-radius:50%;background:#f4f5f3;color:var(--ac)}
+.ph-grid.solid .ph-fi i{background:var(--ac);color:#fff}
+.ph-merge .ph-app-i{outline-offset:4px}
+html.phone #home .blob{will-change:transform;backface-visibility:hidden}
+.ph-star{position:relative;color:#d9a21f}
+.ph-star .ph-badge{position:absolute;top:-4px;right:-4px}
+.ph-gear svg{display:block}
 </style>
 </head>
 <body>
@@ -4614,7 +4627,7 @@ function applyMode() {
 }
 const VIEW_ORDER = ['bureau', 'carte', 'especes', 'arbre'];
 function showView(v) {
-  const prev = S.view, changed = prev && prev !== v && S.ready !== undefined;
+  const prev = S.view, changed = prev && prev !== v && S.ready !== undefined && !S.warm;
   S.view = v; document.body.dataset.view = v; stopPlay(); savePrefs();
   $$('.view').forEach(el => { el.hidden = el.id !== 'view-' + v; });
   if (changed) {   // glissement doux + léger flou qui se précise
@@ -4705,7 +4718,13 @@ function loadSoundDurations(sp) {
   (sp.sounds || []).forEach((x, i) => { const row = sndRow(sp.id, i); if (!row) return; const a = new Audio(); a.preload = 'metadata'; a.addEventListener('loadedmetadata', () => { const t = row.querySelector('.snd-t'); if (t && !t.textContent) t.textContent = fmtDur(a.duration); }); a.src = soundUrl(x.snd); });
 }
 
+async function phoneWarm() {   /* téléphone : on construit tout avant le compteur, pour que l'appli ne rame plus ensuite */
+  const nx = () => new Promise(r => setTimeout(r, 40)); S.warm = true;
+  try { S.pendingInit = true; runInit(); await nx(); for (const v of ['especes', 'arbre', 'carte']) { showView(v); await nx(); await nx(); } showView('bureau'); await nx(); } catch (e) { console.error('warm', e); window.__warmErr = String(e && e.stack || e); }
+  S.warm = false; S.warmed = true;
+}
 function start() {
+  if (document.documentElement.classList.contains('phone') && !S.warmed) { if (!S.warming) { S.warming = true; phoneWarm().then(() => { S.warming = false; start(); }); } return; }
   const h = $('#home');
   if (h && h.classList.contains('busy') && !h.classList.contains('fin') && !reduceMotion()) {
     const pn = $('#home-busy'), shown = pn && parseFloat(getComputedStyle(pn).opacity) > 0.05;   // l'attente n'apparaît que si le chargement traîne
@@ -4716,7 +4735,7 @@ function start() {
 function startNow() {
   $('#home').classList.remove('wait'); document.body.classList.remove('loading'); if (S.busyOff) S.busyOff();
   document.body.classList.toggle('has-banner', S.demo); $('#demo-banner').hidden = !S.demo;
-  S.pendingInit = true; S.appBuilt = false; $('#app').hidden = true;
+  if (!S.warmed) { S.pendingInit = true; S.appBuilt = false; $('#app').hidden = true; }
   showHome();   // le compteur tourne sur un écran « libre » : le gros du travail (Bureau, filtres, météo…) se fait ensuite, sans gêner l'animation
 }
 function runInit() {
@@ -5769,9 +5788,8 @@ const PHONE = document.documentElement.classList.contains('phone');
 const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
-  { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' }, { id: 'quest', n: 'Quêtes', ico: 'star', c: '#c99a1c' },
-  { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
-  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8', soon: 1 }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }
+  { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
+  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8', soon: 1 }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }, { id: 'settings', n: 'Réglages', ico: 'gear', c: '#7a8a92' }
 ];
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
@@ -5880,14 +5898,15 @@ function phIcon(id) {
   const a = phApp(id); if (!a) return ''; if (a.ico) return PH_ICO[a.ico] || '';
   const sv = document.querySelector('nav.tabs button[data-view="' + id + '"] svg'); return sv ? sv.outerHTML.replace(/width="\d+" height="\d+"/, 'width="28" height="28"') : '';
 }
-function phAppBtn(id, i) { const a = phApp(id); return '<button type="button" data-key="' + id + '" class="ph-app' + (a.soon ? ' soon' : '') + '" data-app="' + id + '" data-i="' + i + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i" id="phi-' + id + '">' + phIcon(id) + '</span><span class="ph-app-n">' + a.n + '</span>' + (id === 'quest' ? '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i>' : '') + (a.soon ? '<i class="ph-soon">Bientôt</i>' : '') + '</button>'; }
+function phAppBtn(id, i) { const a = phApp(id); return '<button type="button" data-key="' + id + '" class="ph-app' + (a.soon ? ' soon' : '') + '" data-app="' + id + '" data-i="' + i + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i" id="phi-' + id + '">' + phIcon(id) + '</span><span class="ph-app-n">' + a.n + '</span>' + (a.soon ? '<i class="ph-soon">Bientôt</i>' : '') + '</button>'; }
 function phFolderBtn(f, i) { return '<button type="button" data-key="' + f.f + '" class="ph-app ph-folder" data-folder="' + f.f + '" data-i="' + i + '"><span class="ph-app-i ph-fi">' + f.a.slice(0, 4).map(id => '<i style="--ac:' + phCol(id) + '">' + phIcon(id).replace(/width="28" height="28"/, 'width="13" height="13"') + '</i>').join('') + '</span><span class="ph-app-n">' + esc(f.n) + '</span></button>'; }
-function phGeom() { const L = lauState(), z = PH_SIZES[L.size] || PH_SIZES[1]; return { C: z.c, ic: z.i, rh: z.r }; }
+let phRowH = 0;
+function phGeom() { const L = lauState(), z = PH_SIZES[L.size] || PH_SIZES[1]; return { C: z.c, ic: z.i, rh: phRowH || z.r }; }
 function phGridRender() {
   const g = $('#ph-grid'); if (!g || !BD) return; const L = lauState(), G = phGeom(), root = document.documentElement.style;
   root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C);
   g.classList.toggle('solid', !!L.solid);
-  const v = $('#view-bureau'), vr = v && v.getBoundingClientRect(), gr = g.getBoundingClientRect(); let rows = vr && vr.height > 100 ? Math.floor((vr.bottom - gr.top - 14) / G.rh) : 6; rows = Math.max(3, rows);
+  const v = $('#view-bureau'), vr = v && v.getBoundingClientRect(), gr = g.getBoundingClientRect(); const z0 = PH_SIZES[L.size] || PH_SIZES[1], avail = vr && vr.height > 100 ? vr.bottom - gr.top - 12 : 0; let rows = avail ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail ? Math.max(z0.r * .85, avail / rows) : z0.r; G.rh = phRowH; root.setProperty('--rowh', G.rh + 'px');
   const maxSlot = Math.max.apply(null, Object.values(L.slot).concat([0])); rows = Math.max(rows, Math.floor(maxSlot / G.C) + 1); g.style.minHeight = rows * G.rh + 'px'; g.dataset.rows = rows;
   g.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)], h = typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i); const pos = 'grid-column:' + (sl % G.C + 1) + ';grid-row:' + (Math.floor(sl / G.C) + 1) + ';'; return h.indexOf('style="') >= 0 ? h.replace('style="', 'style="' + pos) : h.replace('<button ', '<button style="' + pos + '" '); }).join('');
   try { phLightIcon(BD.cities[bdSel], new Date()); phWxLabel(); } catch (_) { /* rien */ }
@@ -5932,9 +5951,9 @@ function phLaunch(id, a) {
   const c = BD.cities[bdSel], now = new Date(), app = phApp(id); if (!app) return;
   if (app.view) { if (a && a.animate) a.animate([{ transform: 'scale(1)' }, { transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 260 }); if (a && a.getBoundingClientRect) { const r = a.getBoundingClientRect(); S.appFrom = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } else S.appFrom = null; showView(id); return; }
   if (id === 'wx') { phWeather(a); return; }
+  if (id === 'settings') { phSettings(); return; }
   if (id === 'profil') { setTimeout(() => { const b = document.getElementById('tab-me'); if (b) b.click(); }, 30); return; }
   if (id === 'light') phOpen('light', PH_PH[phPhase(c, now)].t, [$('#bd-light')], { from: a, pre: phCycleBar(c, now) });
-  else if (id === 'quest') phOpen('quest', 'Quêtes', [$('#bd-targets')], { from: a });
   else if (id === 'cal') phOpen('cal', 'Calendrier', [$('#bd-cal')], { from: a });
   else if (id === 'outs') phOpen('outs', 'Prochaines sorties', [$('#bd-outs')], { from: a });
   else if (id === 'notes') {
@@ -6015,10 +6034,13 @@ function phNotesFit() {
   const ys = BD.notes.map(n => n.y), minY = ys.length ? Math.min.apply(null, ys) : 0, maxY = ys.length ? Math.max.apply(null, BD.notes.map(n => n.y + (n.h || 190))) : 0;
   const top = Math.max(0, minY - 10); bd.style.top = (-top) + 'px'; bd.style.height = Math.max(maxY + 200, 300) + 'px'; w.style.height = Math.max(300, maxY - top + 30) + 'px';
 }
+function phThemeIcon() { const b = document.getElementById('ph-theme'); if (!b) return; const dark = document.documentElement.dataset.theme === 'dark'; b.innerHTML = (dark ? PH_ICO.moon : PH_ICO.sun).replace(/width="22" height="22"/, 'width="20" height="20"'); b.style.color = dark ? '#8b96d6' : '#d9a21f'; b.title = dark ? 'Mode sombre (toucher pour passer en clair)' : 'Mode clair (toucher pour passer en sombre)'; }
 function phBind() {
   const v = $('#view-bureau'); if (!v || v._phb) return; v._phb = 1; const g = $('#ph-grid');
   v.addEventListener('click', e => {
-    const m = e.target.closest('#ph-grid [data-ph],.ph-gear'); if (m) { phAct(m, e); return; }
+    const m = e.target.closest('#ph-grid [data-ph]'); if (m) { phAct(m, e); return; }
+    const th = e.target.closest('#ph-theme'); if (th) { const b = document.getElementById('m-theme'); if (b) b.click(); setTimeout(phThemeIcon, 30); return; }
+    const sr = e.target.closest('#ph-star'); if (sr) { phOpen('quest', 'Quêtes', [$('#bd-targets')], { from: sr }); return; }
     const a = e.target.closest('.ph-app'); if (!a || !g.contains(a) || Date.now() - phNoClick < 400) return;
     if (phSel) phSelClear();
     if (a.dataset.folder) { phFolderOpen(a.dataset.folder, a); return; }
@@ -6042,7 +6064,7 @@ function phBind() {
   g.addEventListener('pointerup', end(false)); g.addEventListener('pointercancel', end(true));
   g.addEventListener('touchmove', e => { if (phDrag || (phPress && phPress.long)) e.preventDefault(); }, { passive: false });
   g.addEventListener('contextmenu', e => e.preventDefault());
-  phGridRender();
+  phGridRender(); phThemeIcon(); if (!document._pho) { document._pho = new MutationObserver(phThemeIcon); document._pho.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }
 }
 /* ---------- page ---------- */
 function bdGreeting() { const h = new Date().getHours(); return (h >= 18 || h < 5 ? 'Bonsoir' : 'Bonjour') + ' Triton !'; }
@@ -6157,7 +6179,7 @@ function renderBureau() {
   if (!BD || !S.data) return; const v = $('#view-bureau'); if (!v) return;
   if (!v.dataset.built) {
     v.dataset.built = '1';
-    v.querySelector('.page').innerHTML = '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (PHONE ? '<button class="ph-gear" type="button" data-ph="settings" aria-label="Réglages de l\'écran" title="Réglages de l\'écran">' + PH_ICO.gear.replace(/width="28" height="28"/, 'width="20" height="20"') + '</button>' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"></div></div></div>' +
+    v.querySelector('.page').innerHTML = '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (PHONE ? '<button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button>' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"></div></div></div>' +
       (PHONE ? '<div class="ph-grid" id="ph-grid"></div>' +
         '<div id="bd-lay" class="bd-lay" hidden></div><div id="bd-hold" hidden><div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div id="bd-cal"></div><div id="bd-outs"></div><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div><div class="board" id="bd-board"></div></div>'
         : '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>');
@@ -6208,7 +6230,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-09.67';
+const ENC_VERSION = '2026-12-09.68';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function hardReload() {
