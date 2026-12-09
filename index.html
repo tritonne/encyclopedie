@@ -2471,6 +2471,11 @@ html.phone header.top{position:relative}
 .ph-info .ph-app-i{flex:none}
 .ph-set .ph-app-i{background:color-mix(in srgb,var(--ink) 8%,var(--paper));color:var(--ink2)}
 .ph-grid.solid .ph-set .ph-app-i{background:color-mix(in srgb,var(--ink) 14%,var(--paper));color:var(--ink2)}
+
+.ph-fh{margin:0 0 6px;font-size:.78rem}
+.ph-out{width:28px;height:28px;font-size:1rem;right:calc(50% - 44px);top:-8px}
+.ph-dropout{outline:2px dashed var(--teal);outline-offset:-4px}
+.ph-card .ph-app{touch-action:none}
 </style>
 </head>
 <body>
@@ -5907,11 +5912,11 @@ function phLaunch(id, a) {
   else if (id === 'inat') { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
   else if (id === 'merlin') phOpen('merlin', 'Écoute', [], { from: a, pre: '<div class="ph-soonbox">' + PH_ICO.mic + '<b>Bientôt</b><p>Enregistre autour de toi, regarde le spectrogramme en direct et identifie les oiseaux au chant, comme Merlin.</p></div>' });
 }
-function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
+function phFolderHtml(f) { return '<p class="ph-hint ph-fh">Glisse une appli hors de la fenêtre (ou touche ↗) pour la sortir du dossier.</p><div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
   const el = phOpen('folder', f.n, [], { from, html: phFolderHtml(f) }); if (!el) return;
-  const h = el.querySelector('.ph-head h3'); h.dataset.ph = 'rename-start'; h.dataset.f = f.f; h.classList.add('ph-ren'); h.title = 'Toucher pour renommer';
+  phFolderDrag(el, f.f); const h = el.querySelector('.ph-head h3'); h.dataset.ph = 'rename-start'; h.dataset.f = f.f; h.classList.add('ph-ren'); h.title = 'Toucher pour renommer';
   if (ren) setTimeout(() => phRenameStart(h), 380);
 }
 function phRenameStart(h) {
@@ -5942,6 +5947,20 @@ function phSelect(b) {
   if (bub.animate) bub.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 200, easing: 'cubic-bezier(.2,1.2,.3,1)' });
 }
 function phHideApp(id) { const L = lauState(), cell = document.querySelector('#ph-grid [data-app="' + id + '"]'); L.items = L.items.filter(it => it !== id); L.hid.push(id); bdSave(); if (cell && cell.animate) cell.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.4)' }], { duration: 200 }).onfinish = phGridRender; else phGridRender(); }
+function phExtract(fid, id) {   /* sort une appli du dossier ; le dossier disparaît tout seul s'il ne reste qu'une appli */
+  const L = lauState(), f = L.items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
+  f.a = f.a.filter(x => x !== id); L.items.splice(L.items.indexOf(f) + 1, 0, id); if (!f.a.length) L.items.splice(L.items.indexOf(f), 1);
+  bdSave(); phGridRender(); const left = f.a.length; if (left > 1) { const body = phSheet && phSheet.el.querySelector('.ph-body'); if (body) body.innerHTML = phFolderHtml(f); } else phClose();
+  const nb = document.querySelector('#ph-grid [data-app="' + id + '"]'); if (nb && nb.animate) nb.animate([{ transform: 'scale(.5)', opacity: 0 }, { transform: 'scale(1.08)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' });
+}
+function phFolderDrag(el, fid) {
+  let st = null; const card = el.querySelector('.ph-card');
+  el.addEventListener('pointerdown', e => { const b = e.target.closest('.ph-fcell .ph-app'); if (!b || e.target.closest('.ph-out')) return; st = { b, x: e.clientX, y: e.clientY, long: false, t: setTimeout(() => { if (!st) return; st.long = true; const r = b.getBoundingClientRect(), g = b.cloneNode(true); g.style.cssText += ';position:fixed;left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;margin:0;z-index:2600;pointer-events:none;opacity:.95'; document.body.appendChild(g); st.g = g; b.style.opacity = '.2'; try { navigator.vibrate && navigator.vibrate(12); } catch (_) { /* rien */ } }, 280) }; });
+  el.addEventListener('pointermove', e => { if (!st) return; if (!st.long) { if (Math.hypot(e.clientX - st.x, e.clientY - st.y) > 10) { clearTimeout(st.t); st = null; } return; } st.g.style.transform = 'translate(' + (e.clientX - st.x) + 'px,' + (e.clientY - st.y) + 'px) scale(1.1)'; const r = card.getBoundingClientRect(); st.out = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; card.classList.toggle('ph-dropout', st.out); });
+  const end = e => { if (!st) return; clearTimeout(st.t); const s0 = st; st = null; if (!s0.long) return; phNoClick = Date.now(); s0.g.remove(); s0.b.style.opacity = ''; card.classList.remove('ph-dropout'); if (s0.out && e.type === 'pointerup') phExtract(fid, s0.b.dataset.id); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  el.addEventListener('touchmove', e => { if (st && st.long) e.preventDefault(); }, { passive: false });
+}
 function phAct(a, e) {
   const k = a.dataset.ph, L = lauState(), id = a.dataset.id;
   if (k === 'settings') phSettings();
@@ -5952,8 +5971,8 @@ function phAct(a, e) {
   else if (k === 'b-dissolve') { const f = L.items.find(x => typeof x !== 'string' && x.f === a.dataset.f); phSelClear(); if (f) { const at = L.items.indexOf(f); L.items.splice(at, 1, ...f.a); bdSave(); phGridRender(); } }
   else if (k === 'rename-start') phRenameStart(a);
   else if (k === 'unhide') { L.hid = L.hid.filter(x => x !== id); L.items.push(id); bdSave(); phGridRender(); phClose(true); phSettings(); }
-  else if (k === 'open') { phClose(true); phLaunch(id, null); }
-  else if (k === 'out') { const f = L.items.find(x => typeof x !== 'string' && x.f === a.dataset.f); if (!f) return; f.a = f.a.filter(x => x !== id); L.items.splice(L.items.indexOf(f) + 1, 0, id); if (!f.a.length) L.items.splice(L.items.indexOf(f), 1); bdSave(); const keep = f.a.length > 1, fa = f; phGridRender(); if (keep) { const body = phSheet && phSheet.el.querySelector('.ph-body'); if (body) body.innerHTML = phFolderHtml(fa); } else phClose(); }
+  else if (k === 'open') { if (Date.now() - phNoClick < 400) return; phClose(true); phLaunch(id, null); }
+  else if (k === 'out') phExtract(a.dataset.f, id);
   else if (k === 'setcol') { if (a.dataset.c) L.col[id] = a.dataset.c; else delete L.col[id]; bdSave(); phGridRender(); phClose(); }
   else if (k === 'style') { L.solid = a.dataset.v === '1'; bdSave(); phGridRender(); phClose(true); phSettings(); }
   else if (k === 'preset') { const pr = PH_PRESETS[a.dataset.k]; L.col = {}; if (pr) PH_APPS.forEach((ap, i) => { L.col[ap.id] = pr[i % pr.length]; }); bdSave(); phGridRender(); }
@@ -6153,7 +6172,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-08.65';
+const ENC_VERSION = '2026-12-09.66';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function hardReload() {
