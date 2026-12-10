@@ -5832,11 +5832,11 @@ function bdBoardBind() {
 /* ---------- cibles : espèces à revoir / à compléter, avec les mois où tu les as déjà vues ---------- */
 function renderTargets() {
   const box = $('#bd-targets'); if (!box || !S.data) return; const cm = new Date().getMonth() + 1;
-  const list = S.data.species.filter(s => s.stepsDone < 3).map(s => { const mo = new Array(13).fill(0); s.obs.forEach(o => { if (o.month) mo[o.month]++; }); return { s, mo, now: mo[cm] > 0 }; })
-    .sort((a, b) => (b.now - a.now) || (a.s.stepsDone - b.s.stepsDone) || (a.s.obs.length - b.s.obs.length)).slice(0, 6);
+  const list = S.data.species.filter(s => s.stepsDone < 3 || (PHONE && !s.photos.length)).map(s => { const mo = new Array(13).fill(0); s.obs.forEach(o => { if (o.month) mo[o.month]++; }); return { s, mo, now: mo[cm] > 0 }; })
+    .sort((a, b) => (b.now - a.now) || (a.s.stepsDone - b.s.stepsDone) || (a.s.obs.length - b.s.obs.length)).slice(0, PHONE ? 400 : 6);
   const mois = mo => { const k = []; for (let i = 1; i <= 12; i++) if (mo[i]) k.push('<span' + (i === cm ? ' class="cur"' : '') + '>' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][i - 1] + '</span>'); return k.length ? 'Vue en ' + k.join(', ') : 'Pas encore observée'; };
-  { phQn = list.length; const qn = $('#ph-qn'); if (qn) { qn.textContent = list.length; qn.hidden = !list.length; } }
-  box.innerHTML = '<div class="out-top"><span class="bd-sub">étapes de quête à terminer</span></div>' + (list.length ? list.map(({ s, mo }) => '<button type="button" class="tg" data-action="open-species" data-id="' + esc(s.id) + '"><span class="tg-n"><strong>' + esc(s.fr) + '</strong><small>' + (s.group ? esc(s.group) + ' · ' : '') + mois(mo) + '</small></span><span class="quest tg-q" title="Quête : ' + s.stepsDone + ' étape(s) sur 3"><span class="qs">' + s.steps.map(t => starSvg(t.ok)).join('') + '</span></span></button>').join('') : '<div class="bd-empty sm">Toutes tes espèces ont leur quête terminée, bravo.</div>');
+  { phQn = list.length; const qn = $('#ph-qn'); if (qn) { qn.textContent = list.length > 99 ? '99+' : list.length; qn.hidden = !list.length; } }
+  box.innerHTML = '<div class="out-top"><span class="bd-sub">étapes de quête à terminer</span></div>' + (list.length ? list.map(({ s, mo }) => '<button type="button" class="tg" data-action="open-species" data-id="' + esc(s.id) + '"><span class="tg-n"><strong>' + esc(s.fr) + '</strong><small>' + (s.group ? esc(s.group) + ' · ' : '') + mois(mo) + (PHONE && !s.photos.length ? ' · sans photo' : '') + '</small></span><span class="quest tg-q" title="Quête : ' + s.stepsDone + ' étape(s) sur 3"><span class="qs">' + s.steps.map(t => starSvg(t.ok)).join('') + '</span></span></button>').join('') : '<div class="bd-empty sm">Toutes tes espèces ont leur quête terminée, bravo.</div>');
 }
 
 
@@ -6552,7 +6552,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.83';
+const ENC_VERSION = '2026-12-10.84';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
