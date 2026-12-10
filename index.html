@@ -2592,6 +2592,22 @@ html[data-theme=dark].phone #map.base-light{background:#2a2b2f!important}
 html.phone #view-carte.mapview{border-radius:0!important;overflow:hidden;position:relative;isolation:auto}
 html.phone #view-carte.mapview::after{content:"";position:absolute;inset:0;border-radius:34px;box-shadow:0 0 0 48px var(--frame);pointer-events:none;z-index:1500}
 html.phone #view-carte .leaflet-container{border-radius:0!important}
+
+/* ===== v81 : dossier ouvert comme sur le Pixel (panneau arrondi, applis rondes, noms dessous) ===== */
+.ph-sheet[data-sheet=folder] .ph-back{background:rgba(10,14,12,.38)}
+.ph-sheet[data-sheet=folder] .ph-card{width:min(86vw,340px);max-height:78%;border-radius:46px!important;background:color-mix(in srgb,var(--paper) 80%,transparent)!important;-webkit-backdrop-filter:blur(26px) saturate(1.2);backdrop-filter:blur(26px) saturate(1.2);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.ph-sheet[data-sheet=folder] .ph-head{display:none}
+.ph-sheet[data-sheet=folder] .ph-body{padding:26px 14px 10px}
+.ph-sheet[data-sheet=folder] .ph-fgrid{grid-template-columns:repeat(2,1fr);gap:22px 6px;padding:0 0 4px}
+.ph-sheet[data-sheet=folder] .ph-fcell{justify-content:center}
+.ph-sheet[data-sheet=folder] .ph-app{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0;width:100%}
+.ph-sheet[data-sheet=folder] .ph-app-i{width:66px!important;height:66px!important;border-radius:50%!important}
+.ph-sheet[data-sheet=folder] .ph-app-i svg{width:30px;height:30px}
+html.phone .ph-sheet[data-sheet=folder] .ph-app-n{display:block!important;font-size:.84rem;font-weight:500;color:var(--ink);max-width:100%;text-align:center}
+.ph-sheet[data-sheet=folder] .ph-out{display:none}
+.ph-fren{display:block;margin:6px auto 12px;border:0;background:none;color:var(--ink);font:500 .98rem var(--ui);padding:12px 22px;border-radius:999px}
+.ph-fren:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.ph-sheet[data-sheet=folder] .ph-fname{width:78%;display:block;margin:8px auto 14px;text-align:center;border-radius:999px}
 </style>
 </head>
 <body>
@@ -6137,17 +6153,17 @@ function phMerlin(from) {
   phMerlinList();
 }
 
-function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
+function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div><button type="button" class="ph-fren" data-ph="rename-start" data-f="' + f.f + '" data-keep="Modifier le nom">Modifier le nom</button>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
   const el = phOpen('folder', f.n, [], { from, html: phFolderHtml(f) }); if (!el) return;
-  phFolderDrag(el, f.f); const h = el.querySelector('.ph-head h3'); h.dataset.ph = 'rename-start'; h.dataset.f = f.f; h.classList.add('ph-ren'); h.title = 'Toucher pour renommer';
-  if (ren) setTimeout(() => phRenameStart(h), 380);
+  phFolderDrag(el, f.f); const h = el.querySelector('.ph-fren');
+  if (ren && h) setTimeout(() => phRenameStart(h), 380);
 }
 function phRenameStart(h) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === h.dataset.f); if (!f || !h.parentNode) return;
   const inp = document.createElement('input'); inp.className = 'ph-fname'; inp.value = f.n; inp.maxLength = 24; inp.setAttribute('aria-label', 'Nom du dossier'); h.replaceWith(inp); inp.focus(); inp.select();
-  let done = false; const fin = () => { if (done) return; done = true; f.n = inp.value.trim() || 'Dossier'; bdSave(); h.textContent = f.n; if (inp.parentNode) inp.replaceWith(h); phGridRender(); };
+  let done = false; const fin = () => { if (done) return; done = true; f.n = inp.value.trim() || 'Dossier'; bdSave(); h.textContent = h.dataset.keep || f.n; if (inp.parentNode) inp.replaceWith(h); phGridRender(); };
   inp.addEventListener('blur', fin); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
 }
 const PH_INFO = { wx: 'La météo des villes que tu as ajoutées, heure par heure.', carte: 'Toutes tes observations sur une carte, à filtrer par année, groupe et lieu.', especes: 'Ton encyclopédie : les espèces rangées par groupe, avec leurs fiches et leurs photos.', arbre: 'L\'arbre du vivant : tes espèces classées par famille, à explorer en zoomant.', cal: 'Tes sorties et tes post-it datés, jour par jour.', light: 'Lever et coucher du soleil, heures dorées et phase de la lune.', quest: 'Les espèces dont il te manque encore des étapes de quête.', outs: 'Tes prochaines sorties sur le terrain.', notes: 'Tes post-it, à placer et à colorer.', inat: 'Les espèces vues autour de toi par la communauté iNaturalist.', merlin: 'Bientôt : reconnaître les chants d\'oiseaux au micro.', profil: 'Ta photo de profil, les couleurs du thème et les réglages.' };
@@ -6428,7 +6444,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.80';
+const ENC_VERSION = '2026-12-10.81';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
