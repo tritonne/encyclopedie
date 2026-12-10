@@ -3335,7 +3335,13 @@ const hsl = (h, s, l) => 'hsl(' + Math.round(h) + ', ' + s.toFixed(1) + '%, ' + 
 const mapColors = () => S.dark ? ({ land: hsl(THEME.h, 14 * THEME.sf, 17), coast: hsl(THEME.h, 14 * THEME.sf, 34) }) : ({ land: hsl(THEME.h, 18 * THEME.sf, 98.5), coast: hsl(THEME.h, 20 * THEME.sf, 76) });
 
 /* tuiles chargées un peu au-delà de l'écran : en se déplaçant, il n'y a plus de vide */
+/* téléphone (écran à haute densité) : la carte et ses tuiles sont posées sur des pixels ENTIERS de l'écran ; sinon deux tuiles voisines se partagent un pixel et laissent un fil visible pendant le déplacement */
+const PH_MAP = document.documentElement.classList.contains('phone');
+const devPt = p => { const d = window.devicePixelRatio || 1; return L.point(Math.round(p.x * d) / d, Math.round(p.y * d) / d); };
+if (PH_MAP && L.PosAnimation && !L.PosAnimation.prototype._encDev) { L.PosAnimation.prototype._encDev = 1; L.PosAnimation.prototype._runFrame = function (t) { L.DomUtil.setPosition(this._el, devPt(this._startPos.add(this._offset.multiplyBy(t)))); this.fire('step'); }; }
+function mapDevDrag(m) { try { if (PH_MAP && m.dragging && m.dragging._draggable) m.dragging._draggable.on('predrag', function () { this._newPos = devPt(this._newPos); }); } catch (_) { /* rien */ } }
 const PadTile = L.TileLayer.extend({
+  _setZoomTransform: function (level, center, zoom) { if (!PH_MAP) return L.TileLayer.prototype._setZoomTransform.call(this, level, center, zoom); const m = this._map, sc = m.getZoomScale(zoom, level.zoom); L.DomUtil.setTransform(level.el, devPt(level.origin.multiplyBy(sc).subtract(m._getNewPixelOrigin(center, zoom))), sc); },
    _getTiledPixelBounds: function (c) { const b = L.GridLayer.prototype._getTiledPixelBounds.call(this, c), p = this.options.pad || 0; return L.bounds(b.min.subtract([p, p]), b.max.add([p, p])); } });
 const BASES = [
   { id: 'light', name: 'Plan léger', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', opt: { maxNativeZoom: 16, maxZoom: 18, attribution: 'Fond © Esri' } },
@@ -3599,7 +3605,7 @@ function openCell(c) {
 }
 function ensureMap() {
   if (S.map) return;
-  const m = S.map = L.map('map', { minZoom: 2, maxZoom: 18, maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: 1, zoomSnap: document.documentElement.classList.contains('phone') ? 1 : 0.5, zoomDelta: document.documentElement.classList.contains('phone') ? 1 : 0.5, wheelPxPerZoomLevel: 90 });
+  const m = S.map = L.map('map', { minZoom: 2, maxZoom: 18, maxBounds: [[-85, -200], [85, 200]], maxBoundsViscosity: 1, zoomSnap: document.documentElement.classList.contains('phone') ? 1 : 0.5, zoomDelta: document.documentElement.classList.contains('phone') ? 1 : 0.5, wheelPxPerZoomLevel: 90 }); mapDevDrag(m);
   m.setView([46.6, 2.4], 5);
   m.createPane('land').style.zIndex = 210;
   m.createPane('dots').style.zIndex = 450;
@@ -5817,8 +5823,8 @@ function inatSync() {   /* remet les réglages dans les contrôles */
 function inatMapEnsure(c) {
   if (typeof L === 'undefined' || !$('#in-map')) return;
   if (!inatMap) {
-    inatMap = L.map('in-map', { minZoom: 3, maxZoom: 16, zoomSnap: document.documentElement.classList.contains('phone') ? 1 : 0.5 });
-    const tl = L.tileLayer(BASES[0].url, BASES[0].opt).addTo(inatMap); L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 16, opacity: 0.95 }).addTo(inatMap); let ok = 0, er = 0; tl.on('tileload', () => { ok++; }); tl.on('tileerror', () => { er++; if (!ok && er === 4) $('#in-mapnote').textContent = 'Le fond de carte ne charge pas (pas de connexion ?).'; });
+    inatMap = L.map('in-map', { minZoom: 3, maxZoom: 16, zoomSnap: document.documentElement.classList.contains('phone') ? 1 : 0.5 }); mapDevDrag(inatMap);
+    const tl = new PadTile(BASES[0].url, BASES[0].opt).addTo(inatMap); new PadTile('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 16, opacity: 0.95 }).addTo(inatMap); let ok = 0, er = 0; tl.on('tileload', () => { ok++; }); tl.on('tileerror', () => { er++; if (!ok && er === 4) $('#in-mapnote').textContent = 'Le fond de carte ne charge pas (pas de connexion ?).'; });
     inatMap.setView([c.lat, c.lon], 9); inatPts = L.layerGroup().addTo(inatMap); inatMap.on('moveend', () => { clearTimeout(inatMapT); inatMapT = setTimeout(inatLoadPts, 550); });
   }
   const km = +BD.inat.radius || 25, key = c.lat + ',' + c.lon;
@@ -6412,7 +6418,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.76';
+const ENC_VERSION = '2026-12-10.77';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
