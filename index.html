@@ -2584,6 +2584,10 @@ html.phone:not([data-theme=dark]){--paper:hsl(42 42% 96.5%);--mist:hsl(40 30% 92
 html.phone header.top,html.phone body.pwa header.top{height:calc(46px + var(--sat))!important;padding-top:var(--sat)!important;padding-bottom:8px!important}
 .ph-sheet[data-sheet=inmap] .in-map{height:calc(100dvh - 210px);min-height:300px}
 .ph-sheet[data-sheet=inmap] .in-mapbox{position:static}
+/* téléphone : le fond de la carte a la couleur des tuiles → un éventuel fil entre deux tuiles devient invisible */
+html.phone #map{background:#2d4a50!important}
+html.phone #map.base-light{background:#e7e8e8!important}
+html[data-theme=dark].phone #map.base-light{background:#2a2b2f!important}
 </style>
 </head>
 <body>
@@ -6404,7 +6408,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.74';
+const ENC_VERSION = '2026-12-10.75';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
