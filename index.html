@@ -3336,7 +3336,7 @@ const mapColors = () => S.dark ? ({ land: hsl(THEME.h, 14 * THEME.sf, 17), coast
 
 /* tuiles chargées un peu au-delà de l'écran : en se déplaçant, il n'y a plus de vide */
 /* téléphone (écran à haute densité) : la carte et ses tuiles sont posées sur des pixels ENTIERS de l'écran ; sinon deux tuiles voisines se partagent un pixel et laissent un fil visible pendant le déplacement */
-const PH_MAP = document.documentElement.classList.contains('phone');
+const PH_MAP = document.documentElement.classList.contains('phone') && (() => { try { return localStorage.getItem('enc_mapalign') === '1'; } catch (_) { return false; } })();
 const devPt = p => { const d = window.devicePixelRatio || 1; return L.point(Math.round(p.x * d) / d, Math.round(p.y * d) / d); };
 if (PH_MAP && L.PosAnimation && !L.PosAnimation.prototype._encDev) { L.PosAnimation.prototype._encDev = 1; L.PosAnimation.prototype._runFrame = function (t) { L.DomUtil.setPosition(this._el, devPt(this._startPos.add(this._offset.multiplyBy(t)))); this.fire('step'); }; }
 function mapDevDrag(m) { try { if (PH_MAP && m.dragging && m.dragging._draggable) m.dragging._draggable.on('predrag', function () { this._newPos = devPt(this._newPos); }); } catch (_) { /* rien */ } }
@@ -6153,12 +6153,12 @@ function phSetHtml() {
 }
 function phProfDyn() {
   const has = !!document.getElementById('m-avremove') && !document.getElementById('m-avremove').hidden;
-  const row = id => { const b = document.getElementById(id); if (!b || b.hidden || b.style.display === 'none') return ''; return '<button type="button" class="pp-row" data-ph="fm" data-t="' + id + '"><span>' + esc((b.textContent || '').replace(/\s+/g, ' ').trim()) + '</span><i>›</i></button>'; };
+  const row = id => { const b = document.getElementById(id); if (!b || b.hidden || b.style.display === 'none') return ''; return '<button type="button" class="pp-row" data-ph="fm" data-t="' + id + '"><span>' + esc(((b.querySelector('span') || b).textContent || '').replace(/\s+/g, ' ').trim()) + '</span><i>›</i></button>'; };
   const ver = document.getElementById('fm-ver');
   return '<div class="pp-av"><span class="pp-ph"></span><div class="pp-btns"><button type="button" class="btn small" data-ph="fm" data-t="m-avatar">' + (has ? 'Changer la photo' : 'Ajouter une photo') + '</button>' + (has ? '<button type="button" class="btn small soft" data-ph="fm" data-t="m-avremove">Retirer</button>' : '') + '</div></div>' +
     '<div class="ph-sec">Couleur du thème</div><div class="pp-col"></div>' + phSetHtml() +
     '<div class="ph-sec">Options</div><div class="pp-rows">' + ['m-full', 'm-anim', 'm-checks', 'm-export', 'm-import', 'm-reset'].map(row).join('') + '</div>' +
-    (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '');
+    (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '') + '<p class="ph-hint pp-ver">Écran : ×' + (window.devicePixelRatio || 1) + ' · ' + innerWidth + '×' + innerHeight + '</p>';
 }
 function phProfRefresh() { const sh = phStack.find(x => x.key === 'prof'); if (!sh) return; const d = sh.el.querySelector('.pp-dyn'); if (!d) return; const col = d.querySelector('.pp-col'), keep = col ? Array.from(col.childNodes) : []; d.innerHTML = phProfDyn(); const nc = d.querySelector('.pp-col'); if (nc) keep.forEach(n => nc.appendChild(n)); }
 function phProfile(from) {
@@ -6418,7 +6418,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.77';
+const ENC_VERSION = '2026-12-10.79';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
