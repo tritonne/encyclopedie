@@ -3336,11 +3336,20 @@ const mapColors = () => S.dark ? ({ land: hsl(THEME.h, 14 * THEME.sf, 17), coast
 
 /* tuiles chargées un peu au-delà de l'écran : en se déplaçant, il n'y a plus de vide */
 /* téléphone (écran à haute densité) : la carte et ses tuiles sont posées sur des pixels ENTIERS de l'écran ; sinon deux tuiles voisines se partagent un pixel et laissent un fil visible pendant le déplacement */
-const PH_MAP = document.documentElement.classList.contains('phone') && (() => { try { return localStorage.getItem('enc_mapalign') === '1'; } catch (_) { return false; } })();
+const PH_MAP = document.documentElement.classList.contains('phone') && (() => { try { return localStorage.getItem('enc_mapalign') !== '0'; } catch (_) { return true; } })();
 const devPt = p => { const d = window.devicePixelRatio || 1; return L.point(Math.round(p.x * d) / d, Math.round(p.y * d) / d); };
-if (PH_MAP && L.PosAnimation && !L.PosAnimation.prototype._encDev) { L.PosAnimation.prototype._encDev = 1; L.PosAnimation.prototype._runFrame = function (t) { L.DomUtil.setPosition(this._el, devPt(this._startPos.add(this._offset.multiplyBy(t)))); this.fire('step'); }; }
-function mapDevDrag(m) { try { if (PH_MAP && m.dragging && m.dragging._draggable) m.dragging._draggable.on('predrag', function () { this._newPos = devPt(this._newPos); }); } catch (_) { /* rien */ } }
+/* la carte elle-même est posée à une position fractionnaire de l'écran : on en tient compte pour le glissement */
+const devPane = (p, el) => { let ox = 0, oy = 0; try { const r = el.parentNode.getBoundingClientRect(); ox = r.left; oy = r.top; } catch (_) { /* rien */ } const d = window.devicePixelRatio || 1; return L.point(Math.round((p.x + ox) * d) / d - ox, Math.round((p.y + oy) * d) / d - oy); };
+if (PH_MAP && L.PosAnimation && !L.PosAnimation.prototype._encDev) { L.PosAnimation.prototype._encDev = 1; L.PosAnimation.prototype._runFrame = function (t) { L.DomUtil.setPosition(this._el, devPane(this._startPos.add(this._offset.multiplyBy(t)), this._el)); this.fire('step'); }; }
+function mapDevDrag(m) { try { if (PH_MAP && m.dragging && m.dragging._draggable) m.dragging._draggable.on('predrag', function () { this._newPos = devPane(this._newPos, this._element); }); } catch (_) { /* rien */ } }
 const PadTile = L.TileLayer.extend({
+  _addTile: function (coords, container) {
+    L.TileLayer.prototype._addTile.call(this, coords, container); if (!PH_MAP) return;
+    const e = this._tiles[this._tileCoordsToKey(coords)], lv = this._levels[coords.z]; if (!e || !e.el || !lv) return;
+    const T = this.getTileSize().x, d = window.devicePixelRatio || 1, ox = lv.origin.x, oy = lv.origin.y, l = Math.round((coords.x * T - ox) * d), r = Math.round(((coords.x + 1) * T - ox) * d), tp = Math.round((coords.y * T - oy) * d), b = Math.round(((coords.y + 1) * T - oy) * d), t = e.el;
+    t.style.width = T + 'px'; t.style.height = T + 'px'; t.style.transformOrigin = '0 0';
+    t.style.transform = 'translate3d(' + (l / d) + 'px,' + (tp / d) + 'px,0) scale(' + ((r - l) / (d * T)) + ',' + ((b - tp) / (d * T)) + ')';
+  },
   _setZoomTransform: function (level, center, zoom) { if (!PH_MAP) return L.TileLayer.prototype._setZoomTransform.call(this, level, center, zoom); const m = this._map, sc = m.getZoomScale(zoom, level.zoom); L.DomUtil.setTransform(level.el, devPt(level.origin.multiplyBy(sc).subtract(m._getNewPixelOrigin(center, zoom))), sc); },
    _getTiledPixelBounds: function (c) { const b = L.GridLayer.prototype._getTiledPixelBounds.call(this, c), p = this.options.pad || 0; return L.bounds(b.min.subtract([p, p]), b.max.add([p, p])); } });
 const BASES = [
@@ -6157,7 +6166,7 @@ function phProfDyn() {
   const ver = document.getElementById('fm-ver');
   return '<div class="pp-av"><span class="pp-ph"></span><div class="pp-btns"><button type="button" class="btn small" data-ph="fm" data-t="m-avatar">' + (has ? 'Changer la photo' : 'Ajouter une photo') + '</button>' + (has ? '<button type="button" class="btn small soft" data-ph="fm" data-t="m-avremove">Retirer</button>' : '') + '</div></div>' +
     '<div class="ph-sec">Couleur du thème</div><div class="pp-col"></div>' + phSetHtml() +
-    '<div class="ph-sec">Options</div><div class="pp-rows">' + ['m-full', 'm-anim', 'm-checks', 'm-export', 'm-import', 'm-reset'].map(row).join('') + '</div>' +
+    '<div class="ph-sec">Options</div><div class="pp-rows">' + ['m-full', 'm-anim', 'm-checks', 'm-export', 'm-import', 'm-reset'].map(row).join('') + '<button type="button" class="pp-row" data-ph="mapalign"><span>Carte : alignement des tuiles (' + (PH_MAP ? 'activé' : 'désactivé') + ')</span><i>›</i></button></div>' +
     (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '') + '<p class="ph-hint pp-ver">Écran : ×' + (window.devicePixelRatio || 1) + ' · ' + innerWidth + '×' + innerHeight + '</p>';
 }
 function phProfRefresh() { const sh = phStack.find(x => x.key === 'prof'); if (!sh) return; const d = sh.el.querySelector('.pp-dyn'); if (!d) return; const col = d.querySelector('.pp-col'), keep = col ? Array.from(col.childNodes) : []; d.innerHTML = phProfDyn(); const nc = d.querySelector('.pp-col'); if (nc) keep.forEach(n => nc.appendChild(n)); }
@@ -6205,6 +6214,7 @@ function phAct(a, e) {
   else if (k === 'unhide') { L.hid = L.hid.filter(x => x !== id); L.items.push(id); L.slot[id] = phFreeSlot(0); bdSave(); phGridRender(); phProfRefresh(); }
   else if (k === 'open') { if (Date.now() - phNoClick < 400) return; const ap = phApp(id); if (ap && (ap.view || id === 'profil')) phClose(true); phLaunch(id, null); }
   else if (k === 'out') phExtract(a.dataset.f, id);
+  else if (k === 'mapalign') { try { localStorage.setItem('enc_mapalign', PH_MAP ? '0' : '1'); } catch (_) { /* rien */ } toast('Redémarrage de la carte…'); setTimeout(() => { try { location.reload(); } catch (_) { /* rien */ } }, 500); }
   else if (k === 'fm') { const b = document.getElementById(a.dataset.t); if (b) { b.click(); setTimeout(phProfRefresh, 90); } }
   else if (k === 'mapbig') { if (phStack.find(x => x.key === 'inmap')) { phClose(); return; } const bx = a.closest('.in-mapbox'); if (!bx) return; const el = phOpen('inmap', 'Carte', [bx], { from: a, tall: true, onClose: () => [80, 400].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)) }); if (el) [80, 300, 560].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); }
   else if (k === 'setcol') { if (a.dataset.c) L.col[id] = a.dataset.c; else delete L.col[id]; bdSave(); phGridRender(); phClose(); }
@@ -6418,7 +6428,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.79';
+const ENC_VERSION = '2026-12-10.80';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
