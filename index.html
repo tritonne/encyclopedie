@@ -2582,6 +2582,9 @@ html.phone:not([data-theme=dark]){--paper:hsl(42 42% 96.5%);--mist:hsl(40 30% 92
 .in-big{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink2);display:grid;place-items:center;padding:0}
 .in-big.on{background:var(--ink);color:var(--paper)}
 html.phone .leaflet-tile{backface-visibility:hidden}
+html.phone header.top,html.phone body.pwa header.top{height:calc(46px + var(--sat))!important;padding-top:var(--sat)!important;padding-bottom:8px!important}
+.ph-sheet[data-sheet=inmap] .in-map{height:calc(100dvh - 210px);min-height:300px}
+.ph-sheet[data-sheet=inmap] .in-mapbox{position:static}
 </style>
 </head>
 <body>
@@ -6190,7 +6193,7 @@ function phAct(a, e) {
   else if (k === 'open') { if (Date.now() - phNoClick < 400) return; const ap = phApp(id); if (ap && (ap.view || id === 'profil')) phClose(true); phLaunch(id, null); }
   else if (k === 'out') phExtract(a.dataset.f, id);
   else if (k === 'fm') { const b = document.getElementById(a.dataset.t); if (b) { b.click(); setTimeout(phProfRefresh, 90); } }
-  else if (k === 'mapbig') { const bx = a.closest('.in-mapbox'); if (bx) { bx.classList.toggle('big'); a.classList.toggle('on'); [80, 300, 520].forEach(t => setTimeout(() => { try { if (inatMap) { inatMap.invalidateSize(); } } catch (_) { /* rien */ } }, t)); } }
+  else if (k === 'mapbig') { if (phStack.find(x => x.key === 'inmap')) { phClose(); return; } const bx = a.closest('.in-mapbox'); if (!bx) return; const el = phOpen('inmap', 'Carte', [bx], { from: a, tall: true, onClose: () => [80, 400].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)) }); if (el) [80, 300, 560].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); }
   else if (k === 'setcol') { if (a.dataset.c) L.col[id] = a.dataset.c; else delete L.col[id]; bdSave(); phGridRender(); phClose(); }
   else if (k === 'size') { L.size = +a.dataset.v; bdSave(); phGridRender(); phProfRefresh(); }
   else if (k === 'style') { L.solid = a.dataset.v === '1'; bdSave(); phGridRender(); phProfRefresh(); }
@@ -6402,7 +6405,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.71';
+const ENC_VERSION = '2026-12-10.72';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
