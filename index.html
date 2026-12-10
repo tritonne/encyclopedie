@@ -2547,6 +2547,41 @@ html.phone header.top{background:#050807!important}
 .ph-fi{grid-template-columns:repeat(4,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
 .ph-fi.f2{grid-template-rows:minmax(0,1fr)!important}
 .ph-fi i{min-width:0;min-height:0}
+
+/* ===== v71 ===== */
+html.phone .ph-app-n,html.phone .ph-app .ph-soon{display:none!important}
+html.phone .ph-app{gap:0}
+html.phone .view{border-radius:34px!important}
+html.phone header.top,html.phone body.pwa header.top{height:46px!important;padding-bottom:8px!important;align-items:center}
+.ph-card{border-radius:36px!important}
+.ph-dock{border-radius:40px!important;display:flex!important;justify-content:center;align-items:center;gap:0}
+.ph-dock .ph-app{flex:0 0 25%;grid-row:auto}
+.ph-gear,.ph-x{border-radius:50%}
+.ph-bar{flex-direction:row-reverse}
+.ph-star .ph-badge{right:auto;left:-4px}
+.ph-fi{padding:calc(var(--ic,58px)*.05)!important;gap:calc(var(--ic,58px)*.02)!important}
+.ph-fi svg{width:calc(var(--ic,58px)*.25)!important;height:calc(var(--ic,58px)*.25)!important}
+.ph-fgrid .ph-app-i{width:calc(var(--ic,58px)*1.1)}
+.ph-body{overscroll-behavior:contain}
+.ph-card .btn,.ph-sheet .btn{border-radius:999px}
+html.has-av .ph-app[data-app=profil] .ph-app-i{background:var(--avatar) center/cover no-repeat!important;color:transparent!important;border:2px solid rgba(255,255,255,.7)}
+html.has-av .ph-app[data-app=profil] .ph-app-i svg{display:none}
+html.theming,html.theming *{transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease!important}
+html.phone:not([data-theme=dark]){--paper:hsl(42 42% 96.5%);--mist:hsl(40 30% 92%);--tint:hsl(40 28% 93.5%);--line:hsl(38 20% 83%);--ocean:hsl(40 22% 89%);--soft:hsl(38 26% 80%)}
+.pp-av{display:flex;align-items:center;gap:16px;margin:2px 0 10px}
+.pp-ph{width:84px;height:84px;border-radius:50%;flex:none;background-color:var(--tint);background-image:var(--avatar,none);background-size:cover;background-position:center;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}
+.pp-btns{display:flex;flex-direction:column;gap:8px}
+.pp-col{display:flex;flex-direction:column;gap:10px;margin-bottom:4px}
+.pp-rows{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--tint)}
+.pp-row{display:flex;justify-content:space-between;align-items:center;border:0;background:none;padding:14px 16px;text-align:left;font:inherit;border-bottom:1px solid var(--line)}
+.pp-row:last-child{border-bottom:0}.pp-row:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.pp-row i{font-style:normal;color:var(--ink2)}
+.pp-ver{text-align:center;margin-top:12px}
+.ph-sheet .in-map{height:clamp(240px,40dvh,420px);transition:height .35s var(--ease-pop,ease)}
+.ph-sheet .in-mapbox.big .in-map{height:min(66dvh,560px)}
+.in-big{margin-left:auto;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink2);display:grid;place-items:center;padding:0}
+.in-big.on{background:var(--ink);color:var(--paper)}
+html.phone .leaflet-tile{backface-visibility:hidden}
 </style>
 </head>
 <body>
@@ -3290,7 +3325,7 @@ const hsl = (h, s, l) => 'hsl(' + Math.round(h) + ', ' + s.toFixed(1) + '%, ' + 
 const mapColors = () => S.dark ? ({ land: hsl(THEME.h, 14 * THEME.sf, 17), coast: hsl(THEME.h, 14 * THEME.sf, 34) }) : ({ land: hsl(THEME.h, 18 * THEME.sf, 98.5), coast: hsl(THEME.h, 20 * THEME.sf, 76) });
 
 /* tuiles chargées un peu au-delà de l'écran : en se déplaçant, il n'y a plus de vide */
-const PadTile = L.TileLayer.extend({ _initTile: function (tile) { L.TileLayer.prototype._initTile.call(this, tile); const z = this.getTileSize(); tile.style.width = (z.x + 1) + 'px'; tile.style.height = (z.y + 1) + 'px'; },
+const PadTile = L.TileLayer.extend({ _initTile: function (tile) { L.TileLayer.prototype._initTile.call(this, tile); const z = this.getTileSize(); tile.style.width = (z.x + 2) + 'px'; tile.style.height = (z.y + 2) + 'px'; },
    _getTiledPixelBounds: function (c) { const b = L.GridLayer.prototype._getTiledPixelBounds.call(this, c), p = this.options.pad || 0; return L.bounds(b.min.subtract([p, p]), b.max.add([p, p])); } });
 const BASES = [
   { id: 'light', name: 'Plan léger', url: 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', opt: { maxNativeZoom: 16, maxZoom: 18, attribution: 'Fond © Esri' } },
@@ -4974,6 +5009,7 @@ function analyzeCanvas(src) {
   return { h: Math.round(h), sf: +sf.toFixed(2), sw: 'hsl(' + Math.round(h) + ', ' + Math.round(Math.max(45, s * 100)) + '%, 50%)' };
 }
 function updateAvatarUI(has) {
+  document.documentElement.classList.toggle('has-av', !!has); try { phProfRefresh(); } catch (_) { /* rien */ }
   $('#m-avatar').textContent = has ? 'Changer ma photo de profil' : 'Ajouter ma photo de profil'; $('#m-avremove').hidden = !has;
 }
 function applyAvatar(dataURL, theme) {
@@ -5828,7 +5864,7 @@ const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
-  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }, { id: 'settings', n: 'Réglages', ico: 'gear', c: '#7a8a92' }
+  { id: 'merlin', n: 'Écoute', ico: 'mic', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }
 ];
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
@@ -5893,9 +5929,30 @@ function phOpen(key, title, nodes, o) {
     const f = phFrom(card, from); if (from && from.animate) from.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
     card.animate([{ opacity: 0, transform: f }, { opacity: 1, offset: .35 }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: 480, easing: 'cubic-bezier(.2,1.1,.3,1)' });
   }
+  phElastic(el);
   if (o.after) o.after(el);
   return el;
 }
+/* effet élastique : si la fenêtre ne peut pas défiler (ou arrive au bout), c'est la fenêtre entière qui glisse un peu, avec de la résistance, puis revient */
+function phElastic(el) {
+  const card = el.querySelector('.ph-card'); if (!card) return; let t = null;
+  const scr = n => { while (n && n !== card) { if (n.scrollHeight > n.clientHeight + 2) { const o = getComputedStyle(n).overflowY; if (o === 'auto' || o === 'scroll') return n; } n = n.parentElement; } return null; };
+  el.addEventListener('touchstart', e => { if (e.touches.length !== 1) { t = null; return; } const p = e.touches[0]; t = { x: p.clientX, y: p.clientY, sc: scr(e.target), skip: !!(e.target.closest && e.target.closest('.leaflet-container,input,textarea,select,.mr-cv,[data-nobounce]')), act: 0, y0: 0, dir: 0 }; }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (!t || t.skip) return; const p = e.touches[0], dy = p.clientY - t.y, dx = p.clientX - t.x;
+    if (!t.act) {
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6) { t.skip = 1; return; }
+      const sc = t.sc, top = !sc || sc.scrollTop <= 0, bot = !sc || sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+      if (dy > 3 && top) t.dir = 1; else if (dy < -3 && bot) t.dir = -1; else return;
+      t.act = 1; t.y0 = p.clientY;
+    }
+    const off = (p.clientY - t.y0) * t.dir; if (off < 0) { card.style.transform = ''; t.act = 0; return; }
+    if (e.cancelable) e.preventDefault(); card.style.transform = 'translate3d(0,' + (t.dir * 64 * Math.tanh(off / 150)).toFixed(1) + 'px,0)';
+  }, { passive: false });
+  const end = () => { if (!t) return; const k = t; t = null; if (!k.act) return; const cur = card.style.transform || 'translate3d(0,0,0)'; card.style.transform = ''; if (card.animate) card.animate([{ transform: cur }, { transform: 'translate3d(0,0,0)' }], { duration: 520, easing: 'cubic-bezier(.2,1.5,.4,1)' }); };
+  el.addEventListener('touchend', end, { passive: true }); el.addEventListener('touchcancel', end, { passive: true });
+}
+
 function phFrom(card, from) {   /* point de départ : le centre de l'icône d'où la fenêtre est « éjectée » */
   if (!from || !from.getBoundingClientRect) return 'translate3d(0,26px,0) scale(.92)';
   const a = from.getBoundingClientRect(), r = card.getBoundingClientRect(); const dx = a.left + a.width / 2 - (r.left + r.width / 2), dy = a.top + a.height / 2 - (r.top + r.height / 2);
@@ -5949,7 +6006,7 @@ function phGridRender() {
   const cap = rows * G.C; L.items.forEach(it => { const k = phKey(it); if (L.slot[k] < 1000 && L.slot[k] >= cap) { const used = new Set(Object.values(L.slot)); let n = 0; while (used.has(n) && n < cap) n++; if (n < cap) L.slot[k] = n; } });
   const html = (it, i) => typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i), put = (h, col, row) => { const pos = 'grid-column:' + col + ';grid-row:' + row + ';'; const e = h.indexOf('>'), t = h.slice(0, e); return (t.indexOf('style="') >= 0 ? t.replace('style="', 'style="' + pos) : t + ' style="' + pos + '"') + h.slice(e); };
   g.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)]; return sl < 1000 && sl < cap ? put(html(it, i), sl % G.C + 1, Math.floor(sl / G.C) + 1) : ''; }).join('');
-  if (dk) dk.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)]; return sl >= 1000 ? put(html(it, i), sl - 999, 1) : ''; }).join('');
+  if (dk) dk.innerHTML = L.items.map((it, i) => ({ it, i, sl: L.slot[phKey(it)] })).filter(o => o.sl >= 1000).sort((a, b) => a.sl - b.sl).map(o => html(o.it, o.i)).join('');
   try { phLightIcon(BD.cities[bdSel], new Date()); phWxLabel(); } catch (_) { /* rien */ }
 }
 function phWxLabel() { const n = document.querySelector('#phi-wx'); if (!n || !BD) return; const c = BD.cities[bdSel], t = c && c._d && c._d.current; n.parentNode.querySelector('.ph-app-n').textContent = t ? Math.round(t.temperature_2m) + '° ' + c.name : 'Météo'; }
@@ -5995,7 +6052,7 @@ function phLaunch(id, a) {
   if (app.view) { if (a && a.animate) a.animate([{ transform: 'scale(1)' }, { transform: 'scale(.86)' }, { transform: 'scale(1)' }], { duration: 260 }); if (a && a.getBoundingClientRect) { const r = a.getBoundingClientRect(); S.appFrom = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } else S.appFrom = null; showView(id); return; }
   if (id === 'wx') { phWeather(a); return; }
   if (id === 'settings') { phSettings(); return; }
-  if (id === 'profil') { setTimeout(() => { const b = document.getElementById('tab-me'); if (b) b.click(); }, 30); return; }
+  if (id === 'profil') { phProfile(a); return; }
   if (id === 'light') phOpen('light', PH_PH[phPhase(c, now)].t, [$('#bd-light')], { from: a, pre: phCycleBar(c, now) });
   else if (id === 'cal') phOpen('cal', 'Calendrier', [$('#bd-cal')], { from: a });
   else if (id === 'outs') phOpen('outs', 'Prochaines sorties', [$('#bd-outs')], { from: a });
@@ -6003,7 +6060,7 @@ function phLaunch(id, a) {
     const el = phOpen('notes', 'Post-it', [], { from: a, pre: '<div class="ph-actions"><button class="btn small" type="button" data-bd="note-add">+ Post-it</button></div>' });
     if (el) { const w = document.createElement('div'); w.className = 'ph-notes'; const bd = $('#bd-board'), ph = document.createComment('b'); bd.parentNode.insertBefore(ph, bd); phSheet.moved.push({ n: bd, ph }); w.appendChild(bd); el.querySelector('.ph-body').appendChild(w); phNotesFit(); phSheet.mo = new MutationObserver(phNotesFit); phSheet.mo.observe(bd, { childList: true }); }
   }
-  else if (id === 'inat') { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
+  else if (id === 'inat') { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); const mh = el.querySelector('.in-maphead'); if (mh && !mh.querySelector('.in-big')) { const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'in-big'; bb.dataset.ph = 'mapbig'; bb.setAttribute('aria-label', 'Agrandir la carte'); bb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'; mh.appendChild(bb); } [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
   else if (id === 'merlin') phMerlin(a);
 }
 /* ---- Écoute : micro, spectrogramme en direct et enregistrements (identification des chants : étape suivante) ---- */
@@ -6055,7 +6112,7 @@ function phMerlin(from) {
   phMerlinList();
 }
 
-function phFolderHtml(f) { return '<p class="ph-hint ph-fh">Glisse une appli hors de la fenêtre (ou touche ↗) pour la sortir du dossier.</p><div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
+function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
   const el = phOpen('folder', f.n, [], { from, html: phFolderHtml(f) }); if (!el) return;
@@ -6074,10 +6131,26 @@ function phInfo(id) {
   const a = phApp(id); if (!a) return;
   phOpen('info', a.n, [], { html: '<div class="ph-info" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><p>' + (PH_INFO[id] || '') + '</p></div><div class="ph-sec">Couleur</div><div class="ph-sws">' + phSwatches(phCol(id), id) + '</div><div class="ph-row"><button type="button" class="btn small soft" data-ph="setcol" data-id="' + id + '" data-c="">Couleur d\'origine</button><button type="button" class="btn small" data-ph="hide2" data-id="' + id + '">Retirer de l\'écran</button></div>' });
 }
-function phSettings() {
+function phSetHtml() {
   const L = lauState();
-  phOpen('set', 'Réglages de l\'écran', [], { html: '<div class="ph-sec">Taille des icônes</div><div class="ph-row">' + ['Petites', 'Moyennes', 'Grandes'].map((t, i) => '<button type="button" class="btn small' + (L.size === i ? '' : ' soft') + '" data-ph="size" data-v="' + i + '">' + t + '</button>').join('') + '</div><div class="ph-sec">Style des icônes</div><div class="ph-row"><button type="button" class="btn small' + (L.solid ? ' soft' : '') + '" data-ph="style" data-v="0">Doux</button><button type="button" class="btn small' + (L.solid ? '' : ' soft') + '" data-ph="style" data-v="1">Plein</button></div><div class="ph-sec">Palettes</div><div class="ph-row wrap">' + Object.keys(PH_PRESETS).map(k => '<button type="button" class="btn small soft" data-ph="preset" data-k="' + esc(k) + '">' + k + '</button>').join('') + '</div><div class="ph-sec">Applis retirées de l\'écran</div>' + (L.hid.length ? '<div class="ph-hlist">' + L.hid.map(id => '<div class="ph-hrow" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><b>' + phApp(id).n + '</b><button type="button" class="btn small" data-ph="unhide" data-id="' + id + '">Remettre</button></div>').join('') + '</div>' : '<p class="ph-hint">Aucune. Reste appuyé sur une appli puis touche la corbeille pour la retirer.</p>') + '<p class="ph-hint">Astuce : reste appuyé sur une appli pour l\'infos, la retirer ou la déplacer ; glisse-la sur une autre pour faire un dossier.</p>' });
+  return '<div class="ph-sec">Taille des icônes</div><div class="ph-row">' + ['Petites', 'Moyennes', 'Grandes'].map((t, i) => '<button type="button" class="btn small' + (L.size === i ? '' : ' soft') + '" data-ph="size" data-v="' + i + '">' + t + '</button>').join('') + '</div><div class="ph-sec">Style des icônes</div><div class="ph-row"><button type="button" class="btn small' + (L.solid ? ' soft' : '') + '" data-ph="style" data-v="0">Doux</button><button type="button" class="btn small' + (L.solid ? '' : ' soft') + '" data-ph="style" data-v="1">Plein</button></div><div class="ph-sec">Palettes</div><div class="ph-row wrap">' + Object.keys(PH_PRESETS).map(k => '<button type="button" class="btn small soft" data-ph="preset" data-k="' + esc(k) + '">' + k + '</button>').join('') + '</div><div class="ph-sec">Applis retirées de l\'écran</div>' + (L.hid.length ? '<div class="ph-hlist">' + L.hid.map(id => '<div class="ph-hrow" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><b>' + phApp(id).n + '</b><button type="button" class="btn small" data-ph="unhide" data-id="' + id + '">Remettre</button></div>').join('') + '</div>' : '<p class="ph-hint">Aucune. Reste appuyé sur une appli puis touche la corbeille pour la retirer.</p>') + '<p class="ph-hint">Astuce : reste appuyé sur une appli pour l\'infos, la retirer ou la déplacer ; glisse-la sur une autre pour faire un dossier.</p>';
 }
+function phProfDyn() {
+  const has = !!document.getElementById('m-avremove') && !document.getElementById('m-avremove').hidden;
+  const row = id => { const b = document.getElementById(id); if (!b || b.hidden || b.style.display === 'none') return ''; return '<button type="button" class="pp-row" data-ph="fm" data-t="' + id + '"><span>' + esc((b.textContent || '').replace(/\s+/g, ' ').trim()) + '</span><i>›</i></button>'; };
+  const ver = document.getElementById('fm-ver');
+  return '<div class="pp-av"><span class="pp-ph"></span><div class="pp-btns"><button type="button" class="btn small" data-ph="fm" data-t="m-avatar">' + (has ? 'Changer la photo' : 'Ajouter une photo') + '</button>' + (has ? '<button type="button" class="btn small soft" data-ph="fm" data-t="m-avremove">Retirer</button>' : '') + '</div></div>' +
+    '<div class="ph-sec">Couleur du thème</div><div class="pp-col"></div>' + phSetHtml() +
+    '<div class="ph-sec">Options</div><div class="pp-rows">' + ['m-full', 'm-anim', 'm-checks', 'm-export', 'm-import', 'm-reset'].map(row).join('') + '</div>' +
+    (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '');
+}
+function phProfRefresh() { const sh = phStack.find(x => x.key === 'prof'); if (!sh) return; const d = sh.el.querySelector('.pp-dyn'); if (!d) return; const col = d.querySelector('.pp-col'), keep = col ? Array.from(col.childNodes) : []; d.innerHTML = phProfDyn(); const nc = d.querySelector('.pp-col'); if (nc) keep.forEach(n => nc.appendChild(n)); }
+function phProfile(from) {
+  const el = phOpen('prof', 'Profil', [], { from, tall: true, html: '<div class="pp-dyn"></div>' }); if (!el) return;
+  const d = el.querySelector('.pp-dyn'); d.innerHTML = phProfDyn(); const col = d.querySelector('.pp-col');
+  ['cp-sw', 'cp-hue', 'cp-auto'].forEach(id => { const n = document.getElementById(id); if (!n) return; const ph = document.createComment('ph'); n.parentNode.insertBefore(ph, n); phStack[phStack.length - 1].moved.push({ n, ph }); col.appendChild(n); });
+}
+
 let phSel = null, phBub = null;
 function phSelClear() { if (phSel) { phSel.classList.remove('ph-sel'); phSel = null; } if (phBub) { const b = phBub; phBub = null; if (b.animate) b.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.7)' }], { duration: 130 }).onfinish = () => b.remove(); else b.remove(); } }
 function phSelect(b) {
@@ -6113,12 +6186,14 @@ function phAct(a, e) {
   else if (k === 'b-rename') { const fid = a.dataset.f, btn = document.querySelector('#ph-grid [data-folder="' + fid + '"]'); phSelClear(); phFolderOpen(fid, btn, true); }
   else if (k === 'b-dissolve') { const f = L.items.find(x => typeof x !== 'string' && x.f === a.dataset.f); phSelClear(); if (f) { const at = L.items.indexOf(f), fs = L.slot[f.f]; L.items.splice(at, 1, ...f.a); delete L.slot[f.f]; f.a.forEach((x, i) => { L.slot[x] = i === 0 ? fs : phFreeSlot(fs + 1); }); bdSave(); phGridRender(); } }
   else if (k === 'rename-start') phRenameStart(a);
-  else if (k === 'unhide') { L.hid = L.hid.filter(x => x !== id); L.items.push(id); L.slot[id] = phFreeSlot(0); bdSave(); phGridRender(); phClose(true); phSettings(); }
+  else if (k === 'unhide') { L.hid = L.hid.filter(x => x !== id); L.items.push(id); L.slot[id] = phFreeSlot(0); bdSave(); phGridRender(); phProfRefresh(); }
   else if (k === 'open') { if (Date.now() - phNoClick < 400) return; const ap = phApp(id); if (ap && (ap.view || id === 'profil')) phClose(true); phLaunch(id, null); }
   else if (k === 'out') phExtract(a.dataset.f, id);
+  else if (k === 'fm') { const b = document.getElementById(a.dataset.t); if (b) { b.click(); setTimeout(phProfRefresh, 90); } }
+  else if (k === 'mapbig') { const bx = a.closest('.in-mapbox'); if (bx) { bx.classList.toggle('big'); a.classList.toggle('on'); [80, 300, 520].forEach(t => setTimeout(() => { try { if (inatMap) { inatMap.invalidateSize(); } } catch (_) { /* rien */ } }, t)); } }
   else if (k === 'setcol') { if (a.dataset.c) L.col[id] = a.dataset.c; else delete L.col[id]; bdSave(); phGridRender(); phClose(); }
-  else if (k === 'size') { L.size = +a.dataset.v; bdSave(); phGridRender(); phClose(true); phSettings(); }
-  else if (k === 'style') { L.solid = a.dataset.v === '1'; bdSave(); phGridRender(); phClose(true); phSettings(); }
+  else if (k === 'size') { L.size = +a.dataset.v; bdSave(); phGridRender(); phProfRefresh(); }
+  else if (k === 'style') { L.solid = a.dataset.v === '1'; bdSave(); phGridRender(); phProfRefresh(); }
   else if (k === 'preset') { const pr = PH_PRESETS[a.dataset.k]; L.col = {}; if (pr) PH_APPS.forEach((ap, i) => { L.col[ap.id] = pr[i % pr.length]; }); bdSave(); phGridRender(); }
 }
 function phNotesFit() {
@@ -6131,7 +6206,7 @@ function phBind() {
   const v = $('#view-bureau'); if (!v || v._phb) return; v._phb = 1; const g = $('#ph-grid');
   v.addEventListener('click', e => {
     const m = e.target.closest('#ph-grid [data-ph],#ph-dock [data-ph]'); if (m) { phAct(m, e); return; }
-    const th = e.target.closest('#ph-theme'); if (th) { const b = document.getElementById('m-theme'); if (b) b.click(); setTimeout(phThemeIcon, 30); return; }
+    const th = e.target.closest('#ph-theme'); if (th) { const rt = document.documentElement; rt.classList.add('theming'); setTimeout(() => rt.classList.remove('theming'), 700); if (th.animate) th.animate([{ transform: 'scale(1)' }, { transform: 'scale(.72)', offset: .38 }, { transform: 'scale(1.08)', offset: .72 }, { transform: 'scale(1)' }], { duration: 380, easing: 'ease-out' }); const b = document.getElementById('m-theme'); if (b) b.click(); setTimeout(phThemeIcon, 30); return; }
     const sr = e.target.closest('#ph-star'); if (sr) { phOpen('quest', 'Quêtes', [$('#bd-targets')], { from: sr }); return; }
     const a = e.target.closest('.ph-app'); if (!a || !(g.contains(a) || $('#ph-dock').contains(a)) || Date.now() - phNoClick < 400) return;
     if (phSel) phSelClear();
@@ -6327,7 +6402,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-09.70';
+const ENC_VERSION = '2026-12-10.71';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
@@ -6339,9 +6414,11 @@ function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travai
 function updRestart() {
   phUpdating(typeof ENC_VERSION === 'string' ? ENC_VERSION : '');
   setTimeout(() => { try { if (window.EncAndroid && EncAndroid.restart) { EncAndroid.restart(); return; } } catch (_) { /* repli */ } hardReload(); }, 650);
+  setTimeout(() => { const o = document.getElementById('upd-ov'); if (o) { o.querySelector('b').textContent = 'Presque…'; o.querySelector('small').textContent = 'Si rien ne bouge, ferme et rouvre l\'appli'; } }, 4500);
 }
 function updDoneToast() { try { if (localStorage.getItem('enc_just_updated')) { localStorage.removeItem('enc_just_updated'); setTimeout(() => toast('Mise à jour installée ✓ · version ' + (/^__/.test(ENC_VERSION) ? 'de test' : ENC_VERSION), true), 900); } } catch (_) { /* rien */ } }
 function hardReload() {
+  if (window.EncAndroid) { try { location.reload(); } catch (_) { /* rien */ } return; }
   try { const q = location.search.replace(/[?&]u=\d+/g, '').replace(/^&/, ''); location.replace(location.pathname + (q && q !== '?' ? (q[0] === '?' ? q : '?' + q) + '&' : '?') + 'u=' + Date.now()); } catch (_) { location.reload(); }
   setTimeout(() => { try { location.reload(); } catch (_) { /* rien */ } }, 1500);
 }
