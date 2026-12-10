@@ -2588,6 +2588,10 @@ html.phone header.top,html.phone body.pwa header.top{height:calc(46px + var(--sa
 html.phone #map{background:#2d4a50!important}
 html.phone #map.base-light{background:#e7e8e8!important}
 html[data-theme=dark].phone #map.base-light{background:#2a2b2f!important}
+/* carte (téléphone) : plus de découpe arrondie sur la carte (elle crée des fils aux jonctions de tuiles du navigateur) ; les coins arrondis sont dessinés PAR-DESSUS, sans découper */
+html.phone #view-carte.mapview{border-radius:0!important;overflow:hidden;position:relative;isolation:auto}
+html.phone #view-carte.mapview::after{content:"";position:absolute;inset:0;border-radius:34px;box-shadow:0 0 0 48px var(--frame);pointer-events:none;z-index:1500}
+html.phone #view-carte .leaflet-container{border-radius:0!important}
 </style>
 </head>
 <body>
@@ -6408,7 +6412,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.75';
+const ENC_VERSION = '2026-12-10.76';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
