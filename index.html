@@ -2626,6 +2626,14 @@ html.phone .ph-sheet[data-sheet=folder] .ph-app-n{display:block!important;font-s
 .ob-tx{font-style:italic;color:var(--ink2);font-size:.88rem}.ob-loc{font-size:.78rem;color:var(--ink2);margin-top:3px}
 .ob-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .ob-chip{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:.84rem}
+
+/* v83 : le micro remplit l'écran */
+.ob-stage{display:block;min-height:0;padding:2px 0 6px}
+.ob-mic{width:100%!important;height:calc(100dvh - 215px)!important;min-height:340px;border-radius:44px!important;padding:24px!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:14px;-webkit-tap-highlight-color:transparent}
+.ob-ico{display:block;width:min(46vw,200px);height:min(46vw,200px)}
+.ob-mic .ob-live{display:block;min-height:1.5em;font-size:1.25rem;font-weight:650;color:#fff;text-align:center;margin:0}
+.ob-mic .ob-msg{display:block;font-size:.98rem;color:rgba(255,255,255,.88);max-width:28ch;text-align:center;margin:0}
+.ob-mic.on{border-radius:44px}
 </style>
 </head>
 <body>
@@ -6193,8 +6201,10 @@ function obsMatch(text) {
 }
 const obsFmtDate = id => new Date(id).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + new Date(id).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 function obsPlace() {
-  return new Promise(res => { if (!navigator.geolocation) { res(null); return; } let done = false; const ok = p => { if (!done) { done = true; res({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy || 0) }); } }, ko = () => { if (!done) { done = true; res(null); } };
-    try { navigator.geolocation.getCurrentPosition(ok, ko, { enableHighAccuracy: true, timeout: 12000, maximumAge: 20000 }); } catch (_) { ko(); } setTimeout(ko, 13000); });
+  const web = () => new Promise(res => { if (!navigator.geolocation) { res(null); return; } let done = false; const ok = p => { if (!done) { done = true; res({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy || 0) }); } }, ko = () => { if (!done) { done = true; res(null); } };
+    try { navigator.geolocation.getCurrentPosition(ok, ko, { enableHighAccuracy: true, timeout: 20000, maximumAge: 30000 }); } catch (_) { ko(); } setTimeout(ko, 21000); });
+  if (window.EncAndroid && EncAndroid.locStart) return new Promise(res => { let done = false; const fin = r => { if (!done) { done = true; res(r); } }; window.__encLoc = (lat, lon, acc) => { if (lat == null) web().then(fin); else fin({ lat: +(+lat).toFixed(5), lon: +(+lon).toFixed(5), acc: Math.round(acc || 0) }); }; try { EncAndroid.locStart(); } catch (_) { web().then(fin); } setTimeout(() => web().then(fin), 30000); });
+  return web();
 }
 const OBS = { on: false, text: '', place: null, t0: 0, rec: null, native: false };
 function obsListenStart(onText, onEnd) {
@@ -6222,12 +6232,12 @@ function obsFinish(el, err) {
   const text = (OBS.text || '').trim();
   if (!text) { msg.textContent = err && err !== 'no-speech' && err !== 'aborted' ? 'Je n\'ai rien entendu (' + err + '). Touche le micro pour réessayer.' : 'Je n\'ai rien entendu. Touche le micro pour réessayer.'; return; }
   msg.textContent = 'Position…';
-  Promise.resolve(OBS.place).then(pl => { const r = obsAdd(text, pl), sp = r.sp && S.data.spById.get(r.sp); msg.textContent = (sp ? sp.fr + ' ✓ ' : 'Observation notée ') + (pl ? '· position gardée' : '· sans position'); obsRefresh(el); if (btn.animate) btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 320 }); });
+  Promise.resolve(OBS.place).then(pl => Promise.resolve(pl || OBS.warm)).then(pl => { const r = obsAdd(text, pl), sp = r.sp && S.data.spById.get(r.sp); msg.textContent = (sp ? sp.fr + ' ✓ ' : 'Observation notée ') + (pl ? '· position gardée' : '· sans position'); obsRefresh(el); if (btn.animate) btn.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1)' }], { duration: 320 }); });
 }
 function obsToggle(el) {
   const btn = el.querySelector('.ob-mic'), msg = el.querySelector('.ob-msg'), live = el.querySelector('.ob-live');
   if (OBS.on) { obsListenStop(); setTimeout(() => obsFinish(el), 1200); return; }
-  OBS.text = ''; live.textContent = ''; OBS.place = obsPlace(); OBS.t0 = Date.now();
+  OBS.text = ''; live.textContent = ''; OBS.place = Promise.race([obsPlace(), new Promise(r => setTimeout(() => r(OBS.warm), 9000))]).then(x => x || OBS.warm); OBS.t0 = Date.now();
   const ok = obsListenStart((tx, fin) => { OBS.text = tx; live.textContent = tx; }, err => obsFinish(el, err));
   if (!ok) { msg.textContent = 'La reconnaissance vocale n\'est pas disponible ici : écris la phrase ci-dessous.'; el.querySelector('.ob-type').hidden = false; return; }
   OBS.on = true; btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); msg.textContent = 'Je t\'écoute… dis par exemple « faucon pèlerin ».';
@@ -6239,10 +6249,10 @@ function obsCsv() {
 }
 function phObs(from) {
   const el = phOpen('obs', 'Observation', [], { from, tall: true, onClose: () => { if (OBS.on) { OBS.on = false; obsListenStop(); } },
-    html: '<div class="ob"><div class="ob-stage"><button type="button" class="ob-mic" aria-pressed="false" aria-label="Nouvelle observation : toucher pour parler">' + PH_ICO.mic.replace(/width="28" height="28"/, 'width="100%" height="100%"') + '</button><p class="ob-live" aria-live="polite"></p><p class="ob-msg">Touche le micro et dis ce que tu viens de voir.</p></div>' +
+    html: '<div class="ob"><div class="ob-stage"><button type="button" class="ob-mic" aria-pressed="false" aria-label="Nouvelle observation : toucher pour parler"><span class="ob-ico">' + PH_ICO.mic.replace(/width="28" height="28"/, 'width="100%" height="100%"') + '</span><span class="ob-live" aria-live="polite"></span><span class="ob-msg">Touche pour dire ce que tu viens de voir</span></button></div>' +
       '<div class="ob-type" hidden><input type="text" id="ob-in" placeholder="ex. j\'ai vu un faucon pèlerin" autocomplete="off"><button type="button" class="btn small" data-ob="typed">Ajouter</button></div>' +
       '<div class="ph-sec">À valider</div><div id="ob-list"></div><div class="ph-row"><button type="button" class="btn small soft" data-ob="copy">Copier le tableau</button></div></div>' });
-  if (!el) return; obsRefresh(el);
+  if (!el) return; obsRefresh(el); OBS.warm = obsPlace();
   el.querySelector('.ob-mic').addEventListener('click', () => obsToggle(el));
   el.addEventListener('click', e => { const b = e.target.closest('[data-ob]'); if (!b) return; const k = b.dataset.ob, id = +b.dataset.id;
     if (k === 'del') { obsSave(obsLoad().filter(r => r.id !== id)); obsRefresh(el); }
@@ -6542,7 +6552,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-10.82';
+const ENC_VERSION = '2026-12-10.83';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
