@@ -2643,6 +2643,11 @@ html.phone .ph-sheet[data-sheet=folder] .ph-app-n{display:block!important;font-s
 .ob-row.done{opacity:.62}.ob-row.done .ob-ok{background:var(--paper);color:var(--ink2)}
 .ob-del.arm{color:#fff;background:#c0584a;border-radius:999px;font-size:.78rem;padding:4px 10px}
 .ob-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+
+/* ===== v86 : dossiers sobres, icônes colorées ===== */
+.ph-fren{display:none!important}
+html.phone .ph-fi{background:color-mix(in srgb,var(--ink) 11%,var(--paper))!important}
+.ph-fi i{background:color-mix(in srgb,var(--ac) 22%,var(--paper))!important}
 </style>
 </head>
 <body>
@@ -5938,7 +5943,7 @@ function inatBind() {
 const PHONE = document.documentElement.classList.contains('phone');
 const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
-  { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
+  { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
   { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }
 ];
@@ -5948,6 +5953,7 @@ const PH_ICO = {
   cal: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor"/><circle cx="12" cy="14.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor"/></svg>',
   pin: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
   note: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11l3 3V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6A1.5 1.5 0 0 1 5.500 4.500z"/><path d="M8 10h8M8 14h5"/></svg>',
+  help: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 1.9"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>',
   radar: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><path d="M12 12l6.2-6.2"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="16.2" cy="14.8" r=".9" fill="currentColor" stroke="none"/></svg>',
   book: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11A1.5 1.5 0 0 1 19 5v14.5a1 1 0 0 1-1 1H7.500A2.500 2.500 0 0 1 5 18V5a1.500 1.500 0 0 1 1.500-1.500z"/><path d="M5 18a2.500 2.500 0 0 1 2.500-2.500H19M9 8h6M9 11.500h4"/></svg>',
   mic: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.500V21"/></svg>',
@@ -6300,12 +6306,11 @@ function phClasseur(from) {
       '<div class="ph-row ob-acts"><button type="button" class="btn small" data-ob="copy" data-f="todo">Copier celles à noter</button><button type="button" class="btn small soft" data-ob="copy" data-f="all">Tout copier</button><button type="button" class="btn small soft" data-ob="allok">Tout marquer comme noté</button></div></div>' });
   if (!el) return; obsRefresh(el); obsRestore().then(() => obsRefresh(el)); el.addEventListener('click', e => obsClick(e, el));
 }
-function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div><button type="button" class="ph-fren" data-ph="rename-start" data-f="' + f.f + '" data-keep="Modifier le nom">Modifier le nom</button>'; }
+function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
   const el = phOpen('folder', f.n, [], { from, html: phFolderHtml(f) }); if (!el) return;
-  phFolderDrag(el, f.f); const h = el.querySelector('.ph-fren');
-  if (ren && h) setTimeout(() => phRenameStart(h), 380);
+  phFolderDrag(el, f.f);
 }
 function phRenameStart(h) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === h.dataset.f); if (!f || !h.parentNode) return;
@@ -6344,7 +6349,7 @@ function phSelClear() { if (phSel) { phSel.classList.remove('ph-sel'); phSel = n
 function phSelect(b) {
   phSelClear(); phSel = b; b.classList.add('ph-sel'); const r = b.getBoundingClientRect(), fo = !!b.dataset.folder, bub = document.createElement('div'); bub.className = 'ph-bub';
   const btn = (k, ic, t) => '<button type="button" data-ph="' + k + '" data-id="' + (b.dataset.app || '') + '" data-f="' + (b.dataset.folder || '') + '" aria-label="' + t + '" title="' + t + '">' + PH_ICO[ic] + '</button>';
-  bub.innerHTML = fo ? btn('b-rename', 'pen', 'Renommer') + btn('b-dissolve', 'trash', 'Défaire le dossier') : btn('b-info', 'info', 'Informations') + btn('b-hide', 'trash', 'Retirer de l\'écran');
+  bub.innerHTML = fo ? btn('b-dissolve', 'trash', 'Défaire le dossier') : btn('b-info', 'info', 'Informations') + btn('b-hide', 'trash', 'Retirer de l\'écran');
   document.body.appendChild(bub); const w = bub.offsetWidth, h = bub.offsetHeight; let left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)), top = r.top - h - 6, below = false; if (top < 44) { top = r.bottom + 2; below = true; }
   bub.style.left = left + 'px'; bub.style.top = top + 'px'; bub.style.setProperty('--ax', Math.round(r.left + r.width / 2 - left) + 'px'); bub.classList.toggle('below', below); bub.style.transformOrigin = (r.left + r.width / 2 - left) + 'px ' + (below ? '0' : '100%');
   bub.addEventListener('click', e => { const a = e.target.closest('[data-ph]'); if (a) phAct(a, e); }); phBub = bub;
@@ -6591,7 +6596,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-11.85';
+const ENC_VERSION = '2026-12-11.86';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
