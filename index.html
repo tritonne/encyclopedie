@@ -2704,6 +2704,10 @@ html.desk nav.tabs#drawer,html.desk #fab,html.desk .statchip,html.desk .burger,h
 #dk-tray svg{display:block}
 .dk-snap{position:fixed;border-radius:20px;background:color-mix(in srgb,var(--teal,#2f7f8f) 22%,transparent);border:2px solid color-mix(in srgb,var(--teal,#2f7f8f) 60%,transparent);backdrop-filter:blur(4px);pointer-events:none;transition:left .42s cubic-bezier(.2,1.3,.35,1),top .42s cubic-bezier(.2,1.3,.35,1),width .42s cubic-bezier(.2,1.3,.35,1),height .42s cubic-bezier(.2,1.3,.35,1),opacity .25s ease}
 .dk-win .ph-card.snapping{transition:left .45s cubic-bezier(.2,1.25,.3,1),top .45s cubic-bezier(.2,1.25,.3,1),width .45s cubic-bezier(.2,1.25,.3,1),height .45s cubic-bezier(.2,1.25,.3,1)}
+.dk-win .ph-card.melt{transition:none!important}
+.dk-zones{position:fixed;inset:0;pointer-events:none}
+.dk-zones i{position:absolute;border-radius:20px;border:2px dashed color-mix(in srgb,var(--ink) 28%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent);animation:dkZ .3s ease-out both}
+@keyframes dkZ{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -6093,7 +6097,9 @@ function dkView(id) {   /* Carte, Espèces, Arbre : la vue entière vit dans une
 function dkFocusKey(k) { const sh = phStack.find(x => x.key === k); if (sh) dkRestore(sh); }
 function dkRestore(sh) { if (sh.min) { sh.min = false; sh.el.style.display = ''; const c = sh.el.querySelector('.ph-card'); if (c && c.animate) c.animate([{ opacity: 0, transform: 'translateY(30px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1,.3,1)' }); } phSheet = sh; phStack.push(phStack.splice(phStack.indexOf(sh), 1)[0]); sh.el.style.zIndex = zTop(); dkTray(); dkFit(sh); }
 function dkFit(sh) { setTimeout(() => { try { if (sh.key === 'carte' && S.map) S.map.invalidateSize(); if (sh.key === 'inat' && window.inatMap) inatMap.invalidateSize(); if (sh.key === 'arbre' && S.tree) { treeClamp(); treeApply(); } } catch (_) { /* rien */ } }, 60); }
+function dkBubble() { document.documentElement.classList.toggle('dk-bubble', phStack.some(x => x.snap)); }
 function dkTray() {
+  dkBubble();
   if (!DESK) return; let t = document.getElementById('dk-tray'); if (!t) { t = document.createElement('div'); t.id = 'dk-tray'; document.body.appendChild(t); t.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const sh = phStack.find(x => x.key === b.dataset.k); if (!sh) return; if (sh.min) dkRestore(sh); else if (phSheet === sh) { dkMin(sh); } else dkRestore(sh); }); }
   const wins = phStack.filter(x => x.el.classList.contains('dk-win')); t.hidden = !wins.length;
   t.innerHTML = wins.map(x => { const a = phApp(x.key); return '<button type="button" data-k="' + x.key + '" class="' + (x.min ? 'min' : phSheet === x ? 'on' : '') + '" title="' + esc(x.title || x.key) + '"><span style="color:' + (a ? phCol(x.key) : 'inherit') + '">' + (a ? phIcon(x.key).replace(/width="28" height="28"/, 'width="16" height="16"') : '') + '</span>' + esc(x.title || x.key) + '</button>'; }).join('');
@@ -6109,36 +6115,41 @@ function dkWin(me, card, el, title, o) {
   card.addEventListener('pointerdown', focus, true);
   const hd = card.querySelector('.ph-head'); let drag = null;
   const rectOf = z => { const W = innerWidth, H = innerHeight, m = 8, hw = Math.round(W / 2 - m * 1.5), hh = Math.round(H / 2 - m * 1.5); return { full: [m, m, W - 2 * m, H - 2 * m], l: [m, m, hw, H - 2 * m], r: [W - m - hw, m, hw, H - 2 * m], tl: [m, m, hw, hh], tr: [W - m - hw, m, hw, hh], bl: [m, H - m - hh, hw, hh], br: [W - m - hw, H - m - hh, hw, hh] }[z]; };
-  const zoneAt = (px, py) => { const W = innerWidth, H = innerHeight, t = 22, c = 120, L = px < t, R = px > W - t, T = py < t, B = py > H - t;
-    if (!(L || R || T || B)) return null; const left = px < c, right = px > W - c, top = py < c, bot = py > H - c;
-    if ((L || T) && left && top) return 'tl'; if ((R || T) && right && top) return 'tr'; if ((L || B) && left && bot) return 'bl'; if ((R || B) && right && bot) return 'br';
-    if (L) return 'l'; if (R) return 'r'; if (T) return 'full'; return null; };
-  let ghost = null, zone = null; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const ghostTo = z => {   /* le « bloc d'eau » : un fantôme qui s'étire vers la zone */
-    if (z === zone) return; zone = z;
-    if (!z) { if (ghost) { const g = ghost; ghost = null; g.style.opacity = '0'; setTimeout(() => g.remove(), 320); } return; }
-    const r = rectOf(z); if (!ghost) { ghost = document.createElement('div'); ghost.className = 'dk-snap'; const cr = card.getBoundingClientRect(); Object.assign(ghost.style, { left: cr.left + 'px', top: cr.top + 'px', width: cr.width + 'px', height: cr.height + 'px', opacity: '0', zIndex: zTop() - 1 }); document.body.appendChild(ghost); ghost.getBoundingClientRect(); }
-    requestAnimationFrame(() => { if (!ghost) return; Object.assign(ghost.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px', opacity: '1' }); });
-  };
+  const BAND = 110, COMMIT = 0.5;
+  const zoneAt = (px, py) => {   /* zone visée + « force » (0 = loin du bord, 1 = collé au bord) */
+    const W = innerWidth, H = innerHeight, dl = px, dr = W - px, dt = py, db = H - py, nl = dl < BAND, nr = dr < BAND, nt = dt < BAND, nb = db < BAND, k = d => 1 - Math.max(0, d) / BAND;
+    if (nt && nl) return { z: 'tl', t: Math.min(k(dt), k(dl)) }; if (nt && nr) return { z: 'tr', t: Math.min(k(dt), k(dr)) };
+    if (nb && nl) return { z: 'bl', t: Math.min(k(db), k(dl)) }; if (nb && nr) return { z: 'br', t: Math.min(k(db), k(dr)) };
+    if (nl) return { z: 'l', t: k(dl) }; if (nr) return { z: 'r', t: k(dr) }; if (nt) return { z: 'full', t: k(dt) }; return { z: null, t: 0 }; };
+  const ease = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
+  let zone = null, zt = 0, zones = null; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const showZones = on => {   /* mode bulle : les zones libres apparaissent en filigrane pendant le déplacement */
+    if (!on) { if (zones) { zones.remove(); zones = null; } return; } if (zones || !document.documentElement.classList.contains('dk-bubble')) return;
+    zones = document.createElement('div'); zones.className = 'dk-zones'; zones.style.zIndex = zTop() - 1; ['l', 'r'].forEach(z => { const r = rectOf(z), i = document.createElement('i'); Object.assign(i.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' }); zones.appendChild(i); }); document.body.appendChild(zones); };
+  const morph = () => {   /* la fenêtre elle-même se déforme en temps réel vers la zone, comme un bloc d'eau qu'on pousse */
+    if (!zone || zt <= 0) { place(); return; } const r = rectOf(zone), e = ease(Math.min(1, zt)); place();
+    Object.assign(card.style, { left: lerp(x, r[0], e) + 'px', top: lerp(y, r[1], e) + 'px', width: lerp(w, r[2], e) + 'px', height: lerp(h, r[3], e) + 'px' }); card.classList.toggle('melt', e > .05); };
   let pre = null;   /* taille avant d'être collée à un bord */
   hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max,.dk-min') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y, on: false }; hd.setPointerCapture(e.pointerId); });
   hd.addEventListener('pointermove', e => {
-    if (!drag) return; if (!drag.on) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return; drag.on = true; card.classList.add('moving');
-      if (me.snap || full) { const q = me.snap ? pre : full, rx = (e.clientX - x) / w; if (q) { w = q.w; h = q.h; } me.snap = null; full = null; card.classList.remove('full'); drag.x = Math.round(e.clientX - w * Math.max(.1, Math.min(.9, rx))); drag.y = y; drag.sx = e.clientX; drag.sy = e.clientY; } else pre = { w, h }; }
-    x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; place(); ghostTo(zoneAt(e.clientX, e.clientY));
+    if (!drag) return; if (!drag.on) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return; drag.on = true; card.classList.add('moving'); showZones(true);
+      if (me.snap || full) { const q = me.snap ? pre : full, rx = (e.clientX - x) / w; if (q) { w = q.w; h = q.h; } me.snap = null; full = null; card.classList.remove('full'); dkBubble(); drag.x = Math.round(e.clientX - w * Math.max(.1, Math.min(.9, rx))); drag.y = Math.max(0, e.clientY - 20); drag.sx = e.clientX; drag.sy = e.clientY; } else pre = { w, h }; }
+    x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; const q = zoneAt(e.clientX, e.clientY); zone = q.z; zt = q.t; morph();
   });
-  const up = () => { if (!drag) return; const was = drag.on; drag = null; card.classList.remove('moving'); const z = zone; ghostTo(null);
-    if (was && z) { const r = rectOf(z); if (z === 'full') { full = { x, y, w: pre.w, h: pre.h }; card.classList.add('full'); } else me.snap = z; if (!calm) card.classList.add('snapping'); [x, y, w, h] = r; place(); setTimeout(() => { card.classList.remove('snapping'); dkFit(me); }, 460); }
+  const up = () => { if (!drag) return; const was = drag.on; drag = null; card.classList.remove('moving'); showZones(false); const z = zone, t = zt; zone = null; zt = 0;
+    if (was && z && t >= COMMIT) { const r = rectOf(z); if (z === 'full') { full = { x, y, w: pre ? pre.w : w, h: pre ? pre.h : h }; card.classList.add('full'); } else { me.snap = z; me.snapT = Date.now(); }
+      if (!calm) card.classList.add('snapping'); [x, y, w, h] = r; place(); card.classList.remove('melt'); dkBubble(); setTimeout(() => { card.classList.remove('snapping'); dkFit(me); }, 480); }
+    else { if (!calm && card.classList.contains('melt')) card.classList.add('snapping'); card.classList.remove('melt'); place(); setTimeout(() => card.classList.remove('snapping'), 480); }
     save(); };
   hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
   let full = null; const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { if (me.snap) { me.snap = null; ({ w, h } = pre || { w, h }); } full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); dkFit(me); };
   hd.addEventListener('dblclick', e => { if (!e.target.closest('.ph-x')) toggle(); });
   const mx = document.createElement('button'); mx.type = 'button'; mx.className = 'dk-max'; mx.setAttribute('aria-label', 'Agrandir'); mx.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>'; mx.addEventListener('click', toggle); const mn = document.createElement('button'); mn.type = 'button'; mn.className = 'dk-max dk-min'; mn.setAttribute('aria-label', 'Réduire'); mn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 17h12"/></svg>'; mn.addEventListener('click', () => dkMin(me)); hd.insertBefore(mn, hd.querySelector('.ph-x')); hd.insertBefore(mx, hd.querySelector('.ph-x')); dkTray();
   const rz = document.createElement('i'); rz.className = 'dk-rz'; card.appendChild(rz); let rs = null;
-  rz.addEventListener('pointerdown', e => { rs = { sx: e.clientX, sy: e.clientY, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
+  rz.addEventListener('pointerdown', e => { me.snap = null; dkBubble(); rs = { sx: e.clientX, sy: e.clientY, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
   rz.addEventListener('pointermove', e => { if (!rs) return; w = Math.max(300, rs.w + e.clientX - rs.sx); h = Math.max(220, rs.h + e.clientY - rs.sy); place(); });
   const ru = () => { if (!rs) return; rs = null; card.classList.remove('moving'); save(); dkFit(me); }; rz.addEventListener('pointerup', ru); rz.addEventListener('pointercancel', ru);
-  addEventListener('resize', () => { if (!card.isConnected) return; place(); });
+  addEventListener('resize', () => { if (!card.isConnected) return; if (me.snap) [x, y, w, h] = rectOf(me.snap); place(); });
 }
 /* effet élastique : si la fenêtre ne peut pas défiler (ou arrive au bout), c'est la fenêtre entière qui glisse un peu, avec de la résistance, puis revient */
 function phElastic(el) {
@@ -6631,6 +6642,7 @@ function phBind() {
       if (phDrag) { phDragMove(e.clientX, e.clientY); return; }
       if (!phPress) return; const dd = Math.hypot(e.clientX - phPress.x, e.clientY - phPress.y);
       if (phPress.long) { if (dd > 8) { phSelClear(); phDragStart(); } }
+      else if (DESK && dd > 4) { clearTimeout(phPress.t); phPress.long = true; phNoClick = Date.now(); phDragStart(); phDragMove(e.clientX, e.clientY); }
       else if (dd > 10) { clearTimeout(phPress.t); phPress = null; }
     });
     const end = cancel => () => { if (phPress) { clearTimeout(phPress.t); if (phPress.long) phNoClick = Date.now(); } if (phDrag) phDragEnd(cancel); phPress = null; };
@@ -6806,7 +6818,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-15.90';
+const ENC_VERSION = '2026-12-15.91';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
