@@ -2685,6 +2685,23 @@ html.desk .ph-home{display:none}
 .sy-b{display:flex;flex-wrap:wrap;gap:8px}
 .sy-state{font-size:.8rem;color:var(--ink2);min-height:1.2em}
 .sy-state.ok::before{content:"● ";color:#2f9a62}.sy-state.err{color:#c0584a}
+
+/* ===== v89 : tout en fenêtres sur PC ===== */
+html.desk nav.tabs#drawer,html.desk #fab,html.desk .statchip,html.desk .burger,html.desk .rail-grip,html.desk #fabmenu{display:none!important}
+.dk-win .ph-card.dk-card-v .ph-body{padding:0}
+.dk-win[data-sheet=carte] .ph-body,.dk-win[data-sheet=especes] .ph-body,.dk-win[data-sheet=arbre] .ph-body{padding:0;overflow:hidden;display:flex;flex-direction:column;border-radius:0 0 18px 18px}
+.dk-win .view.dk-embed{display:flex;flex:1;min-height:0;height:100%;max-height:none;margin:0;border-radius:0;box-shadow:none;position:relative}
+.dk-win .view.dk-embed[hidden]{display:none}
+.dk-win .view.mapview.dk-embed{display:grid}
+.dk-win .view.dk-embed .page{width:100%;max-width:none}
+.dk-win #view-especes.dk-embed,.dk-win #view-arbre.dk-embed{overflow:auto}
+#dk-tray{position:fixed;left:50%;bottom:126px;transform:translateX(-50%);z-index:99000;display:flex;gap:6px;padding:5px;border-radius:999px;background:color-mix(in srgb,var(--paper) 86%,transparent);border:1px solid var(--line);box-shadow:0 6px 24px rgba(10,20,28,.18);backdrop-filter:blur(10px);max-width:90vw;overflow:hidden}
+#dk-tray[hidden]{display:none}
+#dk-tray button{display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 12px;background:transparent;color:var(--ink);font:500 .8rem var(--ui);cursor:pointer;white-space:nowrap}
+#dk-tray button.on{background:color-mix(in srgb,var(--ink) 11%,transparent)}
+#dk-tray button.min{opacity:.6}
+#dk-tray button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#dk-tray svg{display:block}
 </style>
 </head>
 <body>
@@ -3266,7 +3283,7 @@ async function cadFileMerge() {
     if (!S.fsRoot) return; const d = await bdSavesDir(); if (!d) return;
     const f = await (await d.getFileHandle('cadrages.json')).getFile(), fo = JSON.parse(await f.text()), lo = cadLocal(); let n = 0;
     Object.keys(fo || {}).forEach(k => { if (!lo[k] && Array.isArray(fo[k])) { lo[k] = fo[k]; n++; } });   // ce que le navigateur a perdu est récupéré depuis le dossier
-    if (n) { localStorage.setItem(CAD_KEY, JSON.stringify(lo)); if (S.view === 'especes' || S.view === 'bureau') { try { showView(S.view); toast('Recadrages retrouvés depuis ton dossier.'); } catch (_) { /* rien */ } } }
+    if (n) { localStorage.setItem(CAD_KEY, JSON.stringify(lo)); if (vOn('especes') || S.view === 'bureau') { try { showView(S.view); toast('Recadrages retrouvés depuis ton dossier.'); } catch (_) { /* rien */ } } }
     if (Object.keys(lo).length > Object.keys(fo || {}).length) cadFileSoon();   // et inversement
   } catch (_) { /* pas encore de fichier : rien à fusionner */ }
 }
@@ -4083,7 +4100,7 @@ function renderSpecies() {
   { const L0 = path.length, last = S.dexLastLen == null ? L0 : S.dexLastLen; S.dexLastLen = L0;
     if (L0 !== last && grid.animate && !reduceMotion()) grid.animate([{ opacity: 0, transform: 'translate3d(' + (L0 > last ? 44 : -44) + 'px,0,0)' }, { opacity: 1, transform: 'translate3d(0,0,0)' }], { duration: 170, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
   clearTimeout(S.dexT);
-  if (autoNext) { const n = path.length, f0 = folders[0]; S.dexT = setTimeout(() => { if (S.dexAuto && (S.dexPath || []).length === n && S.view === 'especes') { S.dexPath.push({ rank: f0.rank, name: f0.name }); renderSpecies(); } }, 150); }   /* tac, tac, tac : chaque étape défile vite mais se voit */
+  if (autoNext) { const n = path.length, f0 = folders[0]; S.dexT = setTimeout(() => { if (S.dexAuto && (S.dexPath || []).length === n && vOn('especes')) { S.dexPath.push({ rank: f0.rank, name: f0.name }); renderSpecies(); } }, 150); }   /* tac, tac, tac : chaque étape défile vite mais se voit */
   S.dexFolders = folders;
   S.sheetList = cur.map(x => x.id);
   crumbs.innerHTML = '<button type="button" class="crumb' + (path.length ? '' : ' cur') + '" data-action="dex-up" data-i="0">Toutes les espèces</button>' +
@@ -4264,7 +4281,7 @@ function cadStop(save, reset) {
   else if (save) { txt = cadText(); const sv = [Math.round(cad.pos[0]), Math.round(cad.pos[1]), Math.round(cad.pos[2] * 100) / 100]; cadSave(p.key, sv); cadApply(img, sv); }
   else cadApply(img, cadOf(p));
   img.style.willChange = ''; cover.classList.remove('cad-edit', 'cad-drag', 'mode-move', 'mode-zoom'); if (cad.bar) cad.bar.remove(); if (cad.grid) cad.grid.remove(); cad = null;
-  if (S.view === 'especes') renderSpecies(); else if (S.view === 'arbre' && S.tree) treeDraw();
+  if (vOn('especes')) renderSpecies(); if (vOn('arbre') && S.tree) treeDraw();
   if (save) {
     /* la valeur est copiée toute seule : il n'y a plus qu'à la coller dans la colonne « Cadrage » (feuille Photos) */
     const msg = 'Cadrage enregistré et copié : « ' + txt + ' ». Colle-le dans la colonne Cadrage, sur la ligne de cette photo.';
@@ -4750,7 +4767,7 @@ function bindTree() {
   svg.addEventListener('pointerleave', () => { tip.hidden = true; });
   $('#tree-expand').addEventListener('click', () => { if (!S.tree) return; treeCollapseTo(0); $('#tree-detail').value = ''; renderTree(); });
   $('#tree-detail').addEventListener('change', e => { if (!S.tree) return; treeCollapseTo(+e.target.value || 0); renderTree(); });
-  window.addEventListener('resize', () => { if (S.tree && S.view === 'arbre') { treeClamp(); treeApply(); } });
+  window.addEventListener('resize', () => { if (S.tree && vOn('arbre')) { treeClamp(); treeApply(); } });
 }
 
 /* =====================================================================
@@ -4797,7 +4814,7 @@ function setAnim(on, noSave) {
   const b = $('#m-anim'); if (b) b.innerHTML = '<span>Animations : ' + (on ? 'activées' : 'désactivées') + '</span>';
   if (!noSave) savePrefs();
 }
-function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ dark: S.dark, view: S.view, f: S.f, tm: S.timeMode, dm: S.dexMode, db: S.dexBy, dl: S.dexLayout, fo: !!S.fopen, sh: !!S.sidehid, tb: !!S.tbar, eb: !!S.dexbar, an: S.anim !== false, hue: S.hueOv == null ? null : S.hueOv })); } catch (e) { /* stockage indisponible */ } }
+function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ dark: S.dark, view: DESK ? 'bureau' : S.view, f: S.f, tm: S.timeMode, dm: S.dexMode, db: S.dexBy, dl: S.dexLayout, fo: !!S.fopen, sh: !!S.sidehid, tb: !!S.tbar, eb: !!S.dexbar, an: S.anim !== false, hue: S.hueOv == null ? null : S.hueOv })); } catch (e) { /* stockage indisponible */ } }
 function applyPrefs() {
   const p = loadPrefs(); if (p.tm === 'annee' || p.tm === 'mois') S.timeMode = p.tm; if (p.dm === 'dossiers' || p.dm === 'liste' || p.dm === 'atlas') S.dexMode = p.dm; if (['Classe', 'Ordre', 'Famille', 'Genre'].includes(p.db)) S.dexBy = p.db; if (p.dl === 'liste' || p.dl === 'tuiles') S.dexLayout = p.dl; setAnim(p.an !== false, true); setSide(p.sh === false, true); setTbar(p.tb === true, true); setDexbar(p.eb === true, true);
   const f = p.f; if (!f || typeof f !== 'object') { syncFilterUI(); return; }
@@ -4818,10 +4835,12 @@ function applyMode() {
   restyleMap();
 }
 const VIEW_ORDER = ['bureau', 'carte', 'especes', 'arbre'];
+const vOn = v => DESK ? !!(document.getElementById('view-' + v) && document.getElementById('view-' + v).dataset.win === '1') : S.view === v;
 function showView(v) {
-  const prev = S.view, changed = prev && prev !== v && S.ready !== undefined && !S.warm;
-  S.view = v; document.body.dataset.view = v; stopPlay(); savePrefs();
-  $$('.view').forEach(el => { el.hidden = el.id !== 'view-' + v; });
+  if (DESK && v !== 'bureau') { const ve = document.getElementById('view-' + v); if (ve) { if (ve.dataset.win !== '1') dkView(v); else dkFocusKey(v); } }
+  const prev = S.view, changed = !DESK && prev && prev !== v && S.ready !== undefined && !S.warm;
+  S.view = v; document.body.dataset.view = DESK ? 'bureau' : v; stopPlay(); savePrefs();
+  $$('.view').forEach(el => { el.hidden = DESK ? (el.id === 'view-bureau' ? false : el.dataset.win !== '1') : el.id !== 'view-' + v; });
   if (changed) {   // glissement doux + léger flou qui se précise
     const el = $('#view-' + v), dir = VIEW_ORDER.indexOf(v) > VIEW_ORDER.indexOf(prev) ? 1 : -1;
     if (el && el.animate && !reduceMotion() && document.documentElement.classList.contains('phone')) {   /* téléphone : l'appli s'ouvre depuis son icône, l'accueil revient en douceur */
@@ -5985,7 +6004,7 @@ const PH_APPS = [
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
   { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }
-];
+].filter(a => !DESK || (a.id !== 'obs' && a.id !== 'merlin'));
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
 const PH_ICO = {
@@ -6060,27 +6079,43 @@ function phOpen(key, title, nodes, o) {
 }
 document.addEventListener('keydown', e => { if (DESK && e.key === 'Escape' && phStack.length && !e.defaultPrevented) { const bm = document.getElementById('bd-modal'), lb = document.getElementById('lightbox'), md = document.getElementById('modal'); if ((bm && !bm.hidden) || (lb && !lb.hidden) || (md && !md.hidden) || /input|textarea/i.test((e.target.tagName || ''))) return; phClose(); } });
 /* PC : fenêtre flottante déplaçable / redimensionnable (même contenu que sur le téléphone) */
-const DK_SIZE = { wx: [560, 640], cal: [470, 560], light: [440, 460], outs: [500, 560], notes: [760, 620], inat: [760, 700], quest: [480, 560], prof: [520, 680], classeur: [560, 680], inmap: [820, 640] };
+const DK_SIZE = { wx: [560, 640], cal: [470, 560], light: [440, 460], outs: [500, 560], notes: [760, 620], inat: [760, 700], quest: [480, 560], prof: [520, 680], classeur: [560, 680], inmap: [820, 640], carte: [1040, 660], especes: [940, 660], arbre: [940, 660] };
 let dkN = 0;
+const DK_TITLE = { carte: 'Carte', especes: 'Espèces', arbre: 'Arbre' };
+function dkView(id) {   /* Carte, Espèces, Arbre : la vue entière vit dans une fenêtre */
+  const el = document.getElementById('view-' + id); if (!el) return;
+  const w = phOpen(id, DK_TITLE[id] || id, [el], { tall: true, onClose: () => { el.hidden = true; el.dataset.win = ''; el.classList.remove('dk-embed'); if (S.view === id) { S.view = 'bureau'; } } });
+  if (!w) return; el.dataset.win = '1'; el.hidden = false; el.classList.add('dk-embed');
+  setTimeout(() => { if (id === 'carte') { try { ensureMap(); S.map.invalidateSize(); } catch (_) { /* rien */ } } if (id === 'arbre' && S.tree) { try { treeClamp(); treeApply(); } catch (_) { /* rien */ } } }, 80);
+}
+function dkFocusKey(k) { const sh = phStack.find(x => x.key === k); if (sh) dkRestore(sh); }
+function dkRestore(sh) { if (sh.min) { sh.min = false; sh.el.style.display = ''; const c = sh.el.querySelector('.ph-card'); if (c && c.animate) c.animate([{ opacity: 0, transform: 'translateY(30px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1,.3,1)' }); } phSheet = sh; phStack.push(phStack.splice(phStack.indexOf(sh), 1)[0]); sh.el.style.zIndex = zTop(); dkTray(); dkFit(sh); }
+function dkFit(sh) { setTimeout(() => { try { if (sh.key === 'carte' && S.map) S.map.invalidateSize(); if (sh.key === 'inat' && window.inatMap) inatMap.invalidateSize(); if (sh.key === 'arbre' && S.tree) { treeClamp(); treeApply(); } } catch (_) { /* rien */ } }, 60); }
+function dkTray() {
+  if (!DESK) return; let t = document.getElementById('dk-tray'); if (!t) { t = document.createElement('div'); t.id = 'dk-tray'; document.body.appendChild(t); t.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const sh = phStack.find(x => x.key === b.dataset.k); if (!sh) return; if (sh.min) dkRestore(sh); else if (phSheet === sh) { dkMin(sh); } else dkRestore(sh); }); }
+  const wins = phStack.filter(x => x.el.classList.contains('dk-win')); t.hidden = !wins.length;
+  t.innerHTML = wins.map(x => { const a = phApp(x.key); return '<button type="button" data-k="' + x.key + '" class="' + (x.min ? 'min' : phSheet === x ? 'on' : '') + '" title="' + esc(x.title || x.key) + '"><span style="color:' + (a ? phCol(x.key) : 'inherit') + '">' + (a ? phIcon(x.key).replace(/width="28" height="28"/, 'width="16" height="16"') : '') + '</span>' + esc(x.title || x.key) + '</button>'; }).join('');
+}
+function dkMin(sh) { if (sh.min) return; sh.min = true; const c = sh.el.querySelector('.ph-card'); const end = () => { sh.el.style.display = 'none'; const rest = phStack.filter(x => !x.min); phSheet = rest[rest.length - 1] || null; dkTray(); }; if (c && c.animate) c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px) scale(.9)' }], { duration: 200, easing: 'ease-in' }).onfinish = end; else end(); }
 function dkWin(me, card, el, title, o) {
-  const k = me.key, sz = DK_SIZE[k] || [520, 600], W = innerWidth, H = innerHeight, sv = BD && BD.ui && BD.ui.win && BD.ui.win[k];
+  me.title = title; const k = me.key, sz = DK_SIZE[k] || [520, 600], W = innerWidth, H = innerHeight, sv = BD && BD.ui && BD.ui.win && BD.ui.win[k];
   let w = sv ? sv.w : sz[0], h = sv ? sv.h : sz[1]; w = Math.min(w, W - 20); h = Math.min(h, H - 70);
   const n = dkN++ % 6; /* cascade */ let x = sv ? sv.x : Math.round((W - w) / 2 + (n - 2) * 40), y = sv ? sv.y : Math.round((H - h) / 2 - 20 + (n - 2) * 34);
   const place = () => { x = Math.max(-w + 120, Math.min(W - 120, x)); y = Math.max(0, Math.min(H - 44, y)); Object.assign(card.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); };
   place(); const save = () => { if (!BD) return; BD.ui.win = BD.ui.win || {}; BD.ui.win[k] = { x, y, w, h }; bdSave(); };
-  const focus = () => { if (phSheet !== me) { phSheet = me; phStack.push(phStack.splice(phStack.indexOf(me), 1)[0]); } el.style.zIndex = zTop(); };
+  const focus = () => { if (phSheet !== me) { phSheet = me; phStack.push(phStack.splice(phStack.indexOf(me), 1)[0]); dkTray(); } el.style.zIndex = zTop(); };
   card.addEventListener('pointerdown', focus, true);
   const hd = card.querySelector('.ph-head'); let drag = null;
-  hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y }; hd.setPointerCapture(e.pointerId); card.classList.add('moving'); });
+  hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max,.dk-min') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y }; hd.setPointerCapture(e.pointerId); card.classList.add('moving'); });
   hd.addEventListener('pointermove', e => { if (!drag) return; x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; place(); });
   const up = () => { if (!drag) return; drag = null; card.classList.remove('moving'); save(); }; hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
-  let full = null; const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); if (window.inatMap) setTimeout(() => { try { inatMap.invalidateSize(); } catch (_) { /* rien */ } }, 60); };
+  let full = null; const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); dkFit(me); };
   hd.addEventListener('dblclick', e => { if (!e.target.closest('.ph-x')) toggle(); });
-  const mx = document.createElement('button'); mx.type = 'button'; mx.className = 'dk-max'; mx.setAttribute('aria-label', 'Agrandir'); mx.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>'; mx.addEventListener('click', toggle); hd.insertBefore(mx, hd.querySelector('.ph-x'));
+  const mx = document.createElement('button'); mx.type = 'button'; mx.className = 'dk-max'; mx.setAttribute('aria-label', 'Agrandir'); mx.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>'; mx.addEventListener('click', toggle); const mn = document.createElement('button'); mn.type = 'button'; mn.className = 'dk-max dk-min'; mn.setAttribute('aria-label', 'Réduire'); mn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 17h12"/></svg>'; mn.addEventListener('click', () => dkMin(me)); hd.insertBefore(mn, hd.querySelector('.ph-x')); hd.insertBefore(mx, hd.querySelector('.ph-x')); dkTray();
   const rz = document.createElement('i'); rz.className = 'dk-rz'; card.appendChild(rz); let rs = null;
   rz.addEventListener('pointerdown', e => { rs = { sx: e.clientX, sy: e.clientY, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
   rz.addEventListener('pointermove', e => { if (!rs) return; w = Math.max(300, rs.w + e.clientX - rs.sx); h = Math.max(220, rs.h + e.clientY - rs.sy); place(); });
-  const ru = () => { if (!rs) return; rs = null; card.classList.remove('moving'); save(); try { if (window.inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }; rz.addEventListener('pointerup', ru); rz.addEventListener('pointercancel', ru);
+  const ru = () => { if (!rs) return; rs = null; card.classList.remove('moving'); save(); dkFit(me); }; rz.addEventListener('pointerup', ru); rz.addEventListener('pointercancel', ru);
   addEventListener('resize', () => { if (!card.isConnected) return; place(); });
 }
 /* effet élastique : si la fenêtre ne peut pas défiler (ou arrive au bout), c'est la fenêtre entière qui glisse un peu, avec de la résistance, puis revient */
@@ -6110,7 +6145,7 @@ function phFrom(card, from) {   /* point de départ : le centre de l'icône d'o�
 }
 function phClose(now, which) {
   const s = which || phSheet; if (!s || phStack.indexOf(s) < 0) return; phStack.splice(phStack.indexOf(s), 1); if (phSheet === s) phSheet = phStack[phStack.length - 1] || null;
-  const done = () => { if (s.mo) s.mo.disconnect(); const bdx = $('#bd-board'); if (bdx) { bdx.style.top = ''; bdx.style.height = ''; } s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (!phStack.length) document.documentElement.classList.remove('ph-open'); if (s.onClose) s.onClose(); };
+  const done = () => { if (s.mo) s.mo.disconnect(); const bdx = $('#bd-board'); if (bdx) { bdx.style.top = ''; bdx.style.height = ''; } s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (!phStack.length) document.documentElement.classList.remove('ph-open'); if (s.onClose) s.onClose(); dkTray(); };
   const card = s.el.querySelector('.ph-card'), back = s.el.querySelector('.ph-back');
   if (!now && card && card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); const f = phFrom(card, s.from && document.body.contains(s.from) ? s.from : null); card.animate([{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 1, offset: .55 }, { opacity: 0, transform: f }], { duration: 340, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = done; }
   else done();
@@ -6487,7 +6522,7 @@ function phProfDyn() {
   return '<div class="pp-av"><span class="pp-ph"></span><div class="pp-btns"><button type="button" class="btn small" data-ph="fm" data-t="m-avatar">' + (has ? 'Changer la photo' : 'Ajouter une photo') + '</button>' + (has ? '<button type="button" class="btn small soft" data-ph="fm" data-t="m-avremove">Retirer</button>' : '') + '</div></div>' +
     '<div class="ph-sec">Couleur du thème</div><div class="pp-col"></div>' + phSetHtml() +
     '<div class="ph-sec">Options</div><div class="pp-rows">' + ['m-full', 'm-anim', 'm-checks', 'm-export', 'm-import', 'm-reset'].map(row).join('') + '' + (PHONE ? '<button type="button" class="pp-row" data-ph="mapalign"><span>Carte : alignement des tuiles (' + (PH_MAP ? 'activé' : 'désactivé') + ')</span><i>›</i></button></div>' : '</div>') +
-    syHtml() + (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '') + '<p class="ph-hint pp-ver">Écran : ×' + (window.devicePixelRatio || 1) + ' · ' + innerWidth + '×' + innerHeight + '</p>';
+    (document.querySelector('.statchip') && document.querySelector('.statchip').textContent.trim() ? '<p class="ph-hint pp-ver">' + esc(document.querySelector('.statchip').textContent.trim()) + '</p>' : '') + syHtml() + (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '') + '<p class="ph-hint pp-ver">Écran : ×' + (window.devicePixelRatio || 1) + ' · ' + innerWidth + '×' + innerHeight + '</p>';
 }
 function phProfRefresh() { const sh = phStack.find(x => x.key === 'prof'); if (!sh) return; const d = sh.el.querySelector('.pp-dyn'); if (!d) return; const col = d.querySelector('.pp-col'), keep = col ? Array.from(col.childNodes) : []; d.innerHTML = phProfDyn(); const nc = d.querySelector('.pp-col'); if (nc) keep.forEach(n => nc.appendChild(n)); }
 function phProfile(from) {
@@ -6749,7 +6784,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-15.88';
+const ENC_VERSION = '2026-12-15.89';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
