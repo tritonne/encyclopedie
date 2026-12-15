@@ -2702,6 +2702,8 @@ html.desk nav.tabs#drawer,html.desk #fab,html.desk .statchip,html.desk .burger,h
 #dk-tray button.min{opacity:.6}
 #dk-tray button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #dk-tray svg{display:block}
+.dk-snap{position:fixed;border-radius:20px;background:color-mix(in srgb,var(--teal,#2f7f8f) 22%,transparent);border:2px solid color-mix(in srgb,var(--teal,#2f7f8f) 60%,transparent);backdrop-filter:blur(4px);pointer-events:none;transition:left .42s cubic-bezier(.2,1.3,.35,1),top .42s cubic-bezier(.2,1.3,.35,1),width .42s cubic-bezier(.2,1.3,.35,1),height .42s cubic-bezier(.2,1.3,.35,1),opacity .25s ease}
+.dk-win .ph-card.snapping{transition:left .45s cubic-bezier(.2,1.25,.3,1),top .45s cubic-bezier(.2,1.25,.3,1),width .45s cubic-bezier(.2,1.25,.3,1),height .45s cubic-bezier(.2,1.25,.3,1)}
 </style>
 </head>
 <body>
@@ -6101,15 +6103,35 @@ function dkWin(me, card, el, title, o) {
   me.title = title; const k = me.key, sz = DK_SIZE[k] || [520, 600], W = innerWidth, H = innerHeight, sv = BD && BD.ui && BD.ui.win && BD.ui.win[k];
   let w = sv ? sv.w : sz[0], h = sv ? sv.h : sz[1]; w = Math.min(w, W - 20); h = Math.min(h, H - 70);
   const n = dkN++ % 6; /* cascade */ let x = sv ? sv.x : Math.round((W - w) / 2 + (n - 2) * 40), y = sv ? sv.y : Math.round((H - h) / 2 - 20 + (n - 2) * 34);
-  const place = () => { x = Math.max(-w + 120, Math.min(W - 120, x)); y = Math.max(0, Math.min(H - 44, y)); Object.assign(card.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); };
+  const place = () => { x = Math.max(-w + 120, Math.min(innerWidth - 120, x)); y = Math.max(0, Math.min(innerHeight - 44, y)); Object.assign(card.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); };
   place(); const save = () => { if (!BD) return; BD.ui.win = BD.ui.win || {}; BD.ui.win[k] = { x, y, w, h }; bdSave(); };
   const focus = () => { if (phSheet !== me) { phSheet = me; phStack.push(phStack.splice(phStack.indexOf(me), 1)[0]); dkTray(); } el.style.zIndex = zTop(); };
   card.addEventListener('pointerdown', focus, true);
   const hd = card.querySelector('.ph-head'); let drag = null;
-  hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max,.dk-min') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y }; hd.setPointerCapture(e.pointerId); card.classList.add('moving'); });
-  hd.addEventListener('pointermove', e => { if (!drag) return; x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; place(); });
-  const up = () => { if (!drag) return; drag = null; card.classList.remove('moving'); save(); }; hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
-  let full = null; const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); dkFit(me); };
+  const rectOf = z => { const W = innerWidth, H = innerHeight, m = 8, hw = Math.round(W / 2 - m * 1.5), hh = Math.round(H / 2 - m * 1.5); return { full: [m, m, W - 2 * m, H - 2 * m], l: [m, m, hw, H - 2 * m], r: [W - m - hw, m, hw, H - 2 * m], tl: [m, m, hw, hh], tr: [W - m - hw, m, hw, hh], bl: [m, H - m - hh, hw, hh], br: [W - m - hw, H - m - hh, hw, hh] }[z]; };
+  const zoneAt = (px, py) => { const W = innerWidth, H = innerHeight, t = 22, c = 120, L = px < t, R = px > W - t, T = py < t, B = py > H - t;
+    if (!(L || R || T || B)) return null; const left = px < c, right = px > W - c, top = py < c, bot = py > H - c;
+    if ((L || T) && left && top) return 'tl'; if ((R || T) && right && top) return 'tr'; if ((L || B) && left && bot) return 'bl'; if ((R || B) && right && bot) return 'br';
+    if (L) return 'l'; if (R) return 'r'; if (T) return 'full'; return null; };
+  let ghost = null, zone = null; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const ghostTo = z => {   /* le « bloc d'eau » : un fantôme qui s'étire vers la zone */
+    if (z === zone) return; zone = z;
+    if (!z) { if (ghost) { const g = ghost; ghost = null; g.style.opacity = '0'; setTimeout(() => g.remove(), 320); } return; }
+    const r = rectOf(z); if (!ghost) { ghost = document.createElement('div'); ghost.className = 'dk-snap'; const cr = card.getBoundingClientRect(); Object.assign(ghost.style, { left: cr.left + 'px', top: cr.top + 'px', width: cr.width + 'px', height: cr.height + 'px', opacity: '0', zIndex: zTop() - 1 }); document.body.appendChild(ghost); ghost.getBoundingClientRect(); }
+    requestAnimationFrame(() => { if (!ghost) return; Object.assign(ghost.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px', opacity: '1' }); });
+  };
+  let pre = null;   /* taille avant d'être collée à un bord */
+  hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max,.dk-min') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y, on: false }; hd.setPointerCapture(e.pointerId); });
+  hd.addEventListener('pointermove', e => {
+    if (!drag) return; if (!drag.on) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return; drag.on = true; card.classList.add('moving');
+      if (me.snap || full) { const q = me.snap ? pre : full, rx = (e.clientX - x) / w; if (q) { w = q.w; h = q.h; } me.snap = null; full = null; card.classList.remove('full'); drag.x = Math.round(e.clientX - w * Math.max(.1, Math.min(.9, rx))); drag.y = y; drag.sx = e.clientX; drag.sy = e.clientY; } else pre = { w, h }; }
+    x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; place(); ghostTo(zoneAt(e.clientX, e.clientY));
+  });
+  const up = () => { if (!drag) return; const was = drag.on; drag = null; card.classList.remove('moving'); const z = zone; ghostTo(null);
+    if (was && z) { const r = rectOf(z); if (z === 'full') { full = { x, y, w: pre.w, h: pre.h }; card.classList.add('full'); } else me.snap = z; if (!calm) card.classList.add('snapping'); [x, y, w, h] = r; place(); setTimeout(() => { card.classList.remove('snapping'); dkFit(me); }, 460); }
+    save(); };
+  hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  let full = null; const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { if (me.snap) { me.snap = null; ({ w, h } = pre || { w, h }); } full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); dkFit(me); };
   hd.addEventListener('dblclick', e => { if (!e.target.closest('.ph-x')) toggle(); });
   const mx = document.createElement('button'); mx.type = 'button'; mx.className = 'dk-max'; mx.setAttribute('aria-label', 'Agrandir'); mx.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>'; mx.addEventListener('click', toggle); const mn = document.createElement('button'); mn.type = 'button'; mn.className = 'dk-max dk-min'; mn.setAttribute('aria-label', 'Réduire'); mn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 17h12"/></svg>'; mn.addEventListener('click', () => dkMin(me)); hd.insertBefore(mn, hd.querySelector('.ph-x')); hd.insertBefore(mx, hd.querySelector('.ph-x')); dkTray();
   const rz = document.createElement('i'); rz.className = 'dk-rz'; card.appendChild(rz); let rs = null;
@@ -6784,7 +6806,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-15.89';
+const ENC_VERSION = '2026-12-15.90';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
