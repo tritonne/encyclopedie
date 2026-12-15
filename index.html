@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Encyclopédie</title>
 <meta name="theme-color" content="#0c1618">
-<script>try{if(matchMedia("(pointer:coarse) and (max-width:820px)").matches){document.documentElement.className="phone";if(localStorage.getItem("enc_full_v2")===null){localStorage.setItem("enc_full_v2","1");localStorage.setItem("enc_full","1")}}}catch(e){}</script>
+<script>try{if(matchMedia("(pointer:coarse) and (max-width:820px)").matches){document.documentElement.className="phone";if(localStorage.getItem("enc_full_v2")===null){localStorage.setItem("enc_full_v2","1");localStorage.setItem("enc_full","1")}}}catch(e){}if(!document.documentElement.classList.contains("phone"))document.documentElement.classList.add("desk")</script>
 <script>try{if(window.EncAndroid&&EncAndroid.insets){var _i=EncAndroid.insets().split(",");document.documentElement.style.setProperty("--sat",_i[0]+"px");document.documentElement.style.setProperty("--sab",_i[1]+"px")}}catch(e){}</script>
 <script>(function(){var l=document.createElement("link");l.rel="manifest";l.href=document.documentElement.classList.contains("phone")?"manifest-phone.webmanifest":"manifest.webmanifest";document.head.appendChild(l)})()</script>
 
@@ -2648,6 +2648,43 @@ html.phone .ph-sheet[data-sheet=folder] .ph-app-n{display:block!important;font-s
 .ph-fren{display:none!important}
 html.phone .ph-fi{background:color-mix(in srgb,var(--ink) 11%,var(--paper))!important}
 .ph-fi i{background:color-mix(in srgb,var(--ac) 22%,var(--paper))!important}
+
+/* ===== v88 : bureau PC = « ordinateur dans l'ordinateur » (icônes + fenêtres déplaçables) ===== */
+html.desk #view-bureau{overflow:hidden!important}
+html.desk #view-bureau .page.bureau{height:100%;box-sizing:border-box;display:flex;flex-direction:column;padding:22px 34px 18px!important;overflow:hidden;max-width:none}
+html.desk .bd-top{margin-bottom:6px}
+html.desk .ph-bar{order:2;position:absolute;right:34px;top:20px;gap:10px;flex-direction:row-reverse;z-index:3}
+html.desk .ph-grid{flex:1;min-height:0!important;padding:10px 0 0;justify-content:start}
+html.desk .ph-dock{width:min(460px,92%);margin:6px auto 0;height:96px!important}
+html.desk .ph-app{cursor:pointer}
+html.desk .ph-app:hover .ph-app-i{transform:scale(1.07)}
+html.desk .ph-app-i{transition:transform .18s}
+html.desk .ph-app-n{display:block!important;font-size:.8rem;margin-top:6px}
+html.desk .ph-dock .ph-app-n{display:none!important}
+html.desk .ph-gear{width:40px;height:40px}
+html.desk .ph-home{display:none}
+/* fenêtres */
+.ph-sheet.dk-win{position:fixed;inset:0;display:block;padding:0;pointer-events:none;background:none}
+.dk-win .ph-back{display:none}
+.dk-win .ph-card{position:fixed;pointer-events:auto;max-height:none;width:auto;border-radius:18px;border:1px solid var(--line);box-shadow:0 14px 44px rgba(10,20,28,.22),0 2px 6px rgba(10,20,28,.08)}
+.dk-win .ph-card.moving{user-select:none;box-shadow:0 22px 60px rgba(10,20,28,.3)}
+.dk-win .ph-head{cursor:grab;user-select:none;padding:10px 10px 6px 16px}
+.dk-win .ph-card.moving .ph-head{cursor:grabbing}
+.dk-win .ph-x,.dk-max{width:30px;height:30px;margin-left:6px}
+.dk-max{border:none;background:var(--tint);color:var(--ink2);border-radius:50%;display:grid;place-items:center;padding:0;cursor:pointer;margin-left:auto}
+.dk-max+.ph-x{margin-left:6px}
+.dk-win .ph-head{justify-content:flex-start}
+.dk-win .ph-head h3{flex:1}
+.dk-win .ph-x:hover,.dk-max:hover{background:color-mix(in srgb,var(--ink) 14%,var(--tint))}
+.dk-rz{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none}
+.dk-rz::after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);opacity:.45;border-radius:0 0 3px 0}
+.dk-win .ph-card.full{border-radius:14px}
+.sy{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
+.sy-l{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--ink2)}
+.sy-l input{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--tint);color:var(--ink);font:500 .9rem var(--ui);min-width:0}
+.sy-b{display:flex;flex-wrap:wrap;gap:8px}
+.sy-state{font-size:.8rem;color:var(--ink2);min-height:1.2em}
+.sy-state.ok::before{content:"● ";color:#2f9a62}.sy-state.err{color:#c0584a}
 </style>
 </head>
 <body>
@@ -5634,7 +5671,7 @@ async function bdInit() {
   if (S.view === 'bureau') renderBureau();
 }
 function bdSave() {
-  if (!BD) return; BD.t = Date.now(); clearTimeout(bdT);
+  if (!BD) return; try { syncSoon(); } catch (_) { /* rien */ } BD.t = Date.now(); clearTimeout(bdT);
   bdT = setTimeout(async () => {
     try { localStorage.setItem(BD_KEY, JSON.stringify(BD, bdRep)); } catch (_) { /* tant pis */ }
     if (S.fsRoot) { try { if (await bdCanWrite(false)) { await bdWriteFile(); bdStore = 'dossier'; } else bdStore = 'lecture'; } catch (_) { bdStore = 'lecture'; } }
@@ -5685,7 +5722,7 @@ function wxIcon(code, day, sz) {
   return '<svg class="wxi" viewBox="0 0 48 48" width="' + (sz || 44) + '" height="' + (sz || 44) + '" aria-hidden="true">' + g + '</svg>';
 }
 async function renderWeather() {
-  const box = $('#bd-wx'); if (!box || !BD) return; const open = !PHONE && !!(BD.ui && BD.ui.wxOpen), card = $('#bd-wxcard'); if (card) { card.classList.toggle('open', open); card.classList.toggle('bare', !open); }
+  const box = $('#bd-wx'); if (!box || !BD) return; const open = !LAU && !!(BD.ui && BD.ui.wxOpen), card = $('#bd-wxcard'); if (card) { card.classList.toggle('open', open); card.classList.toggle('bare', !open); }
   const tg = $('#bd-wx-toggle'); if (tg) { tg.hidden = !BD.cities.length || !open; tg.textContent = 'Réduire'; tg.setAttribute('aria-expanded', String(open)); }
   if (!BD.cities.length) { box.innerHTML = '<div class="bd-empty">Ajoute une ville pour voir la météo.<br><button class="btn small" data-bd="city-add" type="button">+ Ajouter une ville</button></div>'; $('#bd-wx-detail').innerHTML = ''; renderLight(); renderInat(); return; }
   if (bdSel >= BD.cities.length) bdSel = 0;
@@ -5810,7 +5847,7 @@ function renderBoard() {
   BD.notes.forEach(n => bdPiSeen.add(n.id)); if (typeof bdLayFit === 'function') bdLayFit();
 }
 function bdNoteAdd() {
-  const v = $('#view-bureau'), pg = v.querySelector('.page'), W = pg.clientWidth, top = PHONE ? (BD.notes.length ? Math.max.apply(null, BD.notes.map(q => q.y + (q.h || 190))) - 120 + 12 : 40 - 120 + v.scrollTop - v.scrollTop) : v.scrollTop + 120;
+  const v = $('#view-bureau'), pg = v.querySelector('.page'), W = pg.clientWidth, top = LAU ? (BD.notes.length ? Math.max.apply(null, BD.notes.map(q => q.y + (q.h || 190))) - 120 + 12 : 40 - 120 + v.scrollTop - v.scrollTop) : v.scrollTop + 120;
   const c = BD_COLORS[BD.notes.length % BD_COLORS.length], n = { id: bdId(), title: '', text: '', c, x: Math.max(0.02, Math.min(0.8, (W * 0.5 - 105 + (Math.random() * 160 - 80)) / W)), y: Math.round(top + Math.random() * 60), w: 210, h: 0, r: Math.round((Math.random() * 4 - 2) * 10) / 10, date: '', pin: false, z: ++bdZ };
   BD.notes.push(n); bdAskRW(); bdSave(); renderBoard(); const t = $('#bd-board .pi[data-id="' + n.id + '"] .pi-title'); if (t) t.focus();
 }
@@ -5846,11 +5883,11 @@ function bdBoardBind() {
 /* ---------- cibles : espèces à revoir / à compléter, avec les mois où tu les as déjà vues ---------- */
 function renderTargets() {
   const box = $('#bd-targets'); if (!box || !S.data) return; const cm = new Date().getMonth() + 1;
-  const list = S.data.species.filter(s => s.stepsDone < 3 || (PHONE && !s.photos.length)).map(s => { const mo = new Array(13).fill(0); s.obs.forEach(o => { if (o.month) mo[o.month]++; }); return { s, mo, now: mo[cm] > 0 }; })
-    .sort((a, b) => (b.now - a.now) || (a.s.stepsDone - b.s.stepsDone) || (a.s.obs.length - b.s.obs.length)).slice(0, PHONE ? 400 : 6);
+  const list = S.data.species.filter(s => s.stepsDone < 3 || (LAU && !s.photos.length)).map(s => { const mo = new Array(13).fill(0); s.obs.forEach(o => { if (o.month) mo[o.month]++; }); return { s, mo, now: mo[cm] > 0 }; })
+    .sort((a, b) => (b.now - a.now) || (a.s.stepsDone - b.s.stepsDone) || (a.s.obs.length - b.s.obs.length)).slice(0, LAU ? 400 : 6);
   const mois = mo => { const k = []; for (let i = 1; i <= 12; i++) if (mo[i]) k.push('<span' + (i === cm ? ' class="cur"' : '') + '>' + ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'][i - 1] + '</span>'); return k.length ? 'Vue en ' + k.join(', ') : 'Pas encore observée'; };
   { phQn = list.length; const qn = $('#ph-qn'); if (qn) { qn.textContent = list.length > 99 ? '99+' : list.length; qn.hidden = !list.length; } }
-  box.innerHTML = '<div class="out-top"><span class="bd-sub">étapes de quête à terminer</span></div>' + (list.length ? list.map(({ s, mo }) => '<button type="button" class="tg" data-action="open-species" data-id="' + esc(s.id) + '"><span class="tg-n"><strong>' + esc(s.fr) + '</strong><small>' + (s.group ? esc(s.group) + ' · ' : '') + mois(mo) + (PHONE && !s.photos.length ? ' · sans photo' : '') + '</small></span><span class="quest tg-q" title="Quête : ' + s.stepsDone + ' étape(s) sur 3"><span class="qs">' + s.steps.map(t => starSvg(t.ok)).join('') + '</span></span></button>').join('') : '<div class="bd-empty sm">Toutes tes espèces ont leur quête terminée, bravo.</div>');
+  box.innerHTML = '<div class="out-top"><span class="bd-sub">étapes de quête à terminer</span></div>' + (list.length ? list.map(({ s, mo }) => '<button type="button" class="tg" data-action="open-species" data-id="' + esc(s.id) + '"><span class="tg-n"><strong>' + esc(s.fr) + '</strong><small>' + (s.group ? esc(s.group) + ' · ' : '') + mois(mo) + (LAU && !s.photos.length ? ' · sans photo' : '') + '</small></span><span class="quest tg-q" title="Quête : ' + s.stepsDone + ' étape(s) sur 3"><span class="qs">' + s.steps.map(t => starSvg(t.ok)).join('') + '</span></span></button>').join('') : '<div class="bd-empty sm">Toutes tes espèces ont leur quête terminée, bravo.</div>');
 }
 
 
@@ -5921,7 +5958,7 @@ function inatPick(id) {
   if (inatMap) inatMap.invalidateSize(); inatLoadPts();
 }
 async function renderInat() {
-  const box = $('#bd-inat'); if (!box || !BD || !S.data) return; if (PHONE && !phStack.some(x => x.key === 'inat')) return;   /* téléphone : on ne contacte iNaturalist que fenêtre ouverte (batterie) */ inatShell(); inatSync();
+  const box = $('#bd-inat'); if (!box || !BD || !S.data) return; if (LAU && !phStack.some(x => x.key === 'inat')) return;   /* téléphone : on ne contacte iNaturalist que fenêtre ouverte (batterie) */ inatShell(); inatSync();
   const c = BD.cities[bdSel], o = BD.inat, list = $('#in-list'); $('#in-sub').textContent = ' · observations de la communauté iNaturalist' + (c ? ' autour de ' + c.name : '');
   if (!c) { list.innerHTML = '<div class="bd-empty sm">Ajoute d\'abord une ville dans la météo : iNaturalist cherchera autour d\'elle.</div>'; return; }
   inatMapEnsure(c); list.innerHTML = '<div class="bd-note">Chargement…</div>';
@@ -5941,6 +5978,8 @@ function inatBind() {
 }
 
 const PHONE = document.documentElement.classList.contains('phone');
+const DESK = !PHONE;   /* PC : bureau à icônes + fenêtres déplaçables */
+const LAU = true;   /* PC et téléphone partagent le même lanceur */
 const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
@@ -5997,17 +6036,19 @@ function phCycleBar(c, now) {   /* barre façon cycle jour/nuit : nuit · aube �
   return '<div class="cy"><div class="cy-bar">' + seg(0, a, '#8b8fd0') + seg(a, b, '#f0a58a') + seg(b, d, '#f2dc8c') + seg(d, e, '#e48a6a') + seg(e, 100, '#8b8fd0') + '<b class="cy-now" style="left:' + cur + '%"></b></div><div class="cy-icons">' + ic((a + b) / 2 * 0 + a / 2, 'night') + ic((a + b) / 2, 'dawn') + ic((b + d) / 2, 'day') + ic((d + e) / 2, 'dusk') + ic((e + 100) / 2, 'night') + '</div><div class="cy-h"><span>0 h</span><span>6</span><span>12</span><span>18</span><span>24 h</span></div></div>';
 }
 function phOpen(key, title, nodes, o) {
-  o = o || {}; const dup = phStack.find(x => x.key === key); if (dup) { dup.el.style.zIndex = zTop(); return null; } const from = o.from || null;
+  o = o || {}; const dup = phStack.find(x => x.key === key); if (dup) { dup.el.style.zIndex = zTop(); phSheet = dup; phStack.push(phStack.splice(phStack.indexOf(dup), 1)[0]); return null; } const from = o.from || null;
+  const win = DESK && key !== 'folder' && !o.modal;
   const host = document.body;
-  const el = document.createElement('div'); el.className = 'ph-sheet' + (o.tall ? ' tall' : ''); el.dataset.sheet = key;
+  const el = document.createElement('div'); el.className = 'ph-sheet' + (o.tall ? ' tall' : '') + (win ? ' dk-win' : ''); el.dataset.sheet = key;
   el.innerHTML = '<div class="ph-back"></div><div class="ph-card" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="ph-head"><h3>' + esc(title) + '</h3><button type="button" class="ph-x" aria-label="Fermer">' + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' + (o.pre || '') + '<div class="ph-body"></div></div>';
   document.documentElement.classList.add('ph-open'); host.appendChild(el); const body = el.querySelector('.ph-body'), moved = []; if (o.html) body.innerHTML = o.html;
   nodes.forEach(n => { if (!n) return; const ph = document.createComment('ph'); n.parentNode.insertBefore(ph, n); moved.push({ n, ph }); body.appendChild(n); });
-  phSheet = { el, moved, key, onClose: o.onClose, from }; phStack.push(phSheet); el.style.zIndex = zTop();
+  phSheet = { el, moved, key, onClose: o.onClose, from }; phStack.push(phSheet); el.style.zIndex = zTop(); const me = phSheet;
   const card = el.querySelector('.ph-card'), back = el.querySelector('.ph-back');
+  if (win) dkWin(me, card, el, title, o);
   el.addEventListener('click', e => { if (e.target.closest('[data-bd]') && window.__bdClick) window.__bdClick(e); const pa = e.target.closest('[data-ph]'); if (pa) phAct(pa, e); });
   el.addEventListener('change', e => { const r = e.target.closest('[data-ph="rename"]'); if (!r) return; const f = lauState().items.find(x => typeof x !== 'string' && x.f === r.dataset.f); if (f) { f.n = r.value.trim() || 'Dossier'; bdSave(); phGridRender(); } });
-  el.querySelector('.ph-x').addEventListener('click', () => phClose()); back.addEventListener('click', () => phClose());
+  el.querySelector('.ph-x').addEventListener('click', () => phClose(false, me)); back.addEventListener('click', () => { if (!win) phClose(false, me); });
   if (card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both' });
     const f = phFrom(card, from); if (from && from.animate) from.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
@@ -6016,6 +6057,31 @@ function phOpen(key, title, nodes, o) {
   phElastic(el);
   if (o.after) o.after(el);
   return el;
+}
+document.addEventListener('keydown', e => { if (DESK && e.key === 'Escape' && phStack.length && !e.defaultPrevented) { const bm = document.getElementById('bd-modal'), lb = document.getElementById('lightbox'), md = document.getElementById('modal'); if ((bm && !bm.hidden) || (lb && !lb.hidden) || (md && !md.hidden) || /input|textarea/i.test((e.target.tagName || ''))) return; phClose(); } });
+/* PC : fenêtre flottante déplaçable / redimensionnable (même contenu que sur le téléphone) */
+const DK_SIZE = { wx: [560, 640], cal: [470, 560], light: [440, 460], outs: [500, 560], notes: [760, 620], inat: [760, 700], quest: [480, 560], prof: [520, 680], classeur: [560, 680], inmap: [820, 640] };
+let dkN = 0;
+function dkWin(me, card, el, title, o) {
+  const k = me.key, sz = DK_SIZE[k] || [520, 600], W = innerWidth, H = innerHeight, sv = BD && BD.ui && BD.ui.win && BD.ui.win[k];
+  let w = sv ? sv.w : sz[0], h = sv ? sv.h : sz[1]; w = Math.min(w, W - 20); h = Math.min(h, H - 70);
+  const n = dkN++ % 6; /* cascade */ let x = sv ? sv.x : Math.round((W - w) / 2 + (n - 2) * 40), y = sv ? sv.y : Math.round((H - h) / 2 - 20 + (n - 2) * 34);
+  const place = () => { x = Math.max(-w + 120, Math.min(W - 120, x)); y = Math.max(0, Math.min(H - 44, y)); Object.assign(card.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); };
+  place(); const save = () => { if (!BD) return; BD.ui.win = BD.ui.win || {}; BD.ui.win[k] = { x, y, w, h }; bdSave(); };
+  const focus = () => { if (phSheet !== me) { phSheet = me; phStack.push(phStack.splice(phStack.indexOf(me), 1)[0]); } el.style.zIndex = zTop(); };
+  card.addEventListener('pointerdown', focus, true);
+  const hd = card.querySelector('.ph-head'); let drag = null;
+  hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y }; hd.setPointerCapture(e.pointerId); card.classList.add('moving'); });
+  hd.addEventListener('pointermove', e => { if (!drag) return; x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; place(); });
+  const up = () => { if (!drag) return; drag = null; card.classList.remove('moving'); save(); }; hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  let full = null; const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); if (window.inatMap) setTimeout(() => { try { inatMap.invalidateSize(); } catch (_) { /* rien */ } }, 60); };
+  hd.addEventListener('dblclick', e => { if (!e.target.closest('.ph-x')) toggle(); });
+  const mx = document.createElement('button'); mx.type = 'button'; mx.className = 'dk-max'; mx.setAttribute('aria-label', 'Agrandir'); mx.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>'; mx.addEventListener('click', toggle); hd.insertBefore(mx, hd.querySelector('.ph-x'));
+  const rz = document.createElement('i'); rz.className = 'dk-rz'; card.appendChild(rz); let rs = null;
+  rz.addEventListener('pointerdown', e => { rs = { sx: e.clientX, sy: e.clientY, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
+  rz.addEventListener('pointermove', e => { if (!rs) return; w = Math.max(300, rs.w + e.clientX - rs.sx); h = Math.max(220, rs.h + e.clientY - rs.sy); place(); });
+  const ru = () => { if (!rs) return; rs = null; card.classList.remove('moving'); save(); try { if (window.inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }; rz.addEventListener('pointerup', ru); rz.addEventListener('pointercancel', ru);
+  addEventListener('resize', () => { if (!card.isConnected) return; place(); });
 }
 /* effet élastique : si la fenêtre ne peut pas défiler (ou arrive au bout), c'est la fenêtre entière qui glisse un peu, avec de la résistance, puis revient */
 function phElastic(el) {
@@ -6042,8 +6108,8 @@ function phFrom(card, from) {   /* point de départ : le centre de l'icône d'o�
   const a = from.getBoundingClientRect(), r = card.getBoundingClientRect(); const dx = a.left + a.width / 2 - (r.left + r.width / 2), dy = a.top + a.height / 2 - (r.top + r.height / 2);
   return 'translate3d(' + Math.round(dx) + 'px,' + Math.round(dy) + 'px,0) scale(.12)';
 }
-function phClose(now) {
-  const s = phSheet; if (!s) return; phStack.splice(phStack.indexOf(s), 1); phSheet = phStack[phStack.length - 1] || null;
+function phClose(now, which) {
+  const s = which || phSheet; if (!s || phStack.indexOf(s) < 0) return; phStack.splice(phStack.indexOf(s), 1); if (phSheet === s) phSheet = phStack[phStack.length - 1] || null;
   const done = () => { if (s.mo) s.mo.disconnect(); const bdx = $('#bd-board'); if (bdx) { bdx.style.top = ''; bdx.style.height = ''; } s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (!phStack.length) document.documentElement.classList.remove('ph-open'); if (s.onClose) s.onClose(); };
   const card = s.el.querySelector('.ph-card'), back = s.el.querySelector('.ph-back');
   if (!now && card && card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); const f = phFrom(card, s.from && document.body.contains(s.from) ? s.from : null); card.animate([{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 1, offset: .55 }, { opacity: 0, transform: f }], { duration: 340, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = done; }
@@ -6059,10 +6125,11 @@ function phWeather(from) {
 /* ---- écran d'applis : ordre, dossiers, masquage, couleurs (comme un lanceur Android) ---- */
 let phEdit = false, phDrag = null, phPress = null, phQn = 0, phNoClick = 0;
 const phApp = id => PH_APPS.find(a => a.id === id);
-const PH_SIZES = [{ c: 5, i: 48, r: 92 }, { c: 4, i: 58, r: 102 }, { c: 3, i: 74, r: 120 }];
+const dkCols = w => ({ get c() { return Math.max(6, Math.floor((innerWidth - 90) / w)); } });
+const PH_SIZES = DESK ? [Object.assign(dkCols(104), { i: 54, r: 96 }), Object.assign(dkCols(120), { i: 64, r: 110 }), Object.assign(dkCols(140), { i: 78, r: 128 })] : [{ c: 5, i: 48, r: 92 }, { c: 4, i: 58, r: 102 }, { c: 3, i: 74, r: 120 }];
 const phKey = it => typeof it === 'string' ? it : it.f;
 function lauState() {
-  const u = BD.ui; let L = u.lau; if (!L || !Array.isArray(L.items)) L = u.lau = { items: [], hid: [], col: {}, solid: false };
+  const u = BD.ui, LK = DESK ? 'dlau' : 'lau'; let L = u[LK]; if (!L || !Array.isArray(L.items)) L = u[LK] = { items: [], hid: [], col: {}, solid: false };
   L.hid = L.hid || []; L.col = L.col || {}; L.slot = L.slot || {}; if (typeof L.size !== 'number') L.size = 1; const known = new Set(PH_APPS.map(a => a.id)), seen = new Set();
   L.items = L.items.filter(it => { if (typeof it === 'string') { if (!known.has(it) || seen.has(it)) return false; seen.add(it); return true; } it.a = (it.a || []).filter(x => known.has(x) && !seen.has(x) && seen.add(x)); return it.a.length > 0; });
   L.items = L.items.map(it => { if (typeof it !== 'string' && it.a.length === 1) { const k = it.a[0]; if (L.slot[it.f] != null) L.slot[k] = L.slot[it.f]; delete L.slot[it.f]; return k; } return it; });
@@ -6070,7 +6137,7 @@ function lauState() {
   const keys = new Set(L.items.map(phKey)), used = new Set(); Object.keys(L.slot).forEach(k => { if (!keys.has(k)) delete L.slot[k]; });
   L.items.forEach(it => { const k = phKey(it), v = L.slot[k]; if (typeof v !== 'number' || v < 0 || used.has(v)) delete L.slot[k]; else used.add(v); });
   L.items.forEach(it => { const k = phKey(it); if (L.slot[k] == null) { let n = 0; while (used.has(n)) n++; L.slot[k] = n; used.add(n); } });
-  if (!L.dk) { L.dk = 1; ['carte', 'especes', 'arbre'].forEach((id, i) => { if (L.items.indexOf(id) >= 0 && L.slot[id] < 1000) L.slot[id] = 1000 + i; }); }
+  if (!L.dk) { L.dk = 1; ['carte', 'especes', 'arbre'].forEach((id, i) => { if (L.items.indexOf(id) >= 0 && L.slot[id] < 1000) L.slot[id] = 1000 + i; }); if (DESK) { let n = 0; L.items.filter(it => L.slot[phKey(it)] < 1000).sort((x, y) => L.slot[phKey(x)] - L.slot[phKey(y)]).forEach(it => { L.slot[phKey(it)] = n++; }); } }
   return L;
 }
 function phFreeSlot(from) { const L = lauState(), used = new Set(Object.values(L.slot)); let n = Math.max(0, from || 0); while (used.has(n)) n++; return n; }
@@ -6203,7 +6270,7 @@ const OBS_KEY = 'enc_obs_v1';
 const obsLoad = () => { try { const a = JSON.parse(localStorage.getItem(OBS_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; } };
 /* deux copies : localStorage + IndexedDB (la 2e sert de secours si l'une est vidée) ; rien n'est jamais effacé tout seul */
 function obsIdb() { return new Promise((res, rej) => { const q = indexedDB.open('enc-obs', 1); q.onupgradeneeded = () => q.result.createObjectStore('k'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
-const obsSave = a => { try { localStorage.setItem(OBS_KEY, JSON.stringify(a)); } catch (_) { /* stockage plein */ } obsIdb().then(db => { try { db.transaction('k', 'readwrite').objectStore('k').put(a, 'all'); } catch (_) { /* rien */ } }).catch(() => { /* rien */ }); };
+const obsSave = a => { try { syncSoon(); } catch (_) { /* rien */ } try { localStorage.setItem(OBS_KEY, JSON.stringify(a)); } catch (_) { /* stockage plein */ } obsIdb().then(db => { try { db.transaction('k', 'readwrite').objectStore('k').put(a, 'all'); } catch (_) { /* rien */ } }).catch(() => { /* rien */ }); };
 async function obsRestore() {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (_) { /* rien */ }
   try { const db = await obsIdb(), b = await new Promise(res => { const r = db.transaction('k').objectStore('k').get('all'); r.onsuccess = () => res(r.result || []); r.onerror = () => res([]); }), a = obsLoad(), gone = JSON.parse(localStorage.getItem(OBS_KEY + '_del') || '[]');
@@ -6328,20 +6395,106 @@ function phSetHtml() {
   const L = lauState();
   return '<div class="ph-sec">Taille des icônes</div><div class="ph-row">' + ['Petites', 'Moyennes', 'Grandes'].map((t, i) => '<button type="button" class="btn small' + (L.size === i ? '' : ' soft') + '" data-ph="size" data-v="' + i + '">' + t + '</button>').join('') + '</div><div class="ph-sec">Style des icônes</div><div class="ph-row"><button type="button" class="btn small' + (L.solid ? ' soft' : '') + '" data-ph="style" data-v="0">Doux</button><button type="button" class="btn small' + (L.solid ? '' : ' soft') + '" data-ph="style" data-v="1">Plein</button></div><div class="ph-sec">Palettes</div><div class="ph-row wrap">' + Object.keys(PH_PRESETS).map(k => '<button type="button" class="btn small soft" data-ph="preset" data-k="' + esc(k) + '">' + k + '</button>').join('') + '</div><div class="ph-sec">Applis retirées de l\'écran</div>' + (L.hid.length ? '<div class="ph-hlist">' + L.hid.map(id => '<div class="ph-hrow" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><b>' + phApp(id).n + '</b><button type="button" class="btn small" data-ph="unhide" data-id="' + id + '">Remettre</button></div>').join('') + '</div>' : '<p class="ph-hint">Aucune. Reste appuyé sur une appli puis touche la corbeille pour la retirer.</p>') + '<p class="ph-hint">Astuce : reste appuyé sur une appli pour l\'infos, la retirer ou la déplacer ; glisse-la sur une autre pour faire un dossier.</p>';
 }
+/* ---- Synchronisation PC ↔ téléphone (post-it + classeur d'observations) via un dépôt GitHub PRIVÉ ----
+   Les données vont dans un fichier JSON d'un dépôt privé à toi ; le jeton reste uniquement dans ce navigateur/cette appli. */
+const SY_KEY = 'enc_sync_v1', SY_SNAP = 'enc_sync_snap', SY_TOMB = 'enc_sync_tomb';
+const SY = { busy: false, t: 0, last: 0, err: '', st: '', again: false };
+const syCfg = () => { try { const c = JSON.parse(localStorage.getItem(SY_KEY) || 'null'); return c && c.token && c.repo ? c : null; } catch (_) { return null; } };
+const syJ = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (_) { return d; } };
+const SY_LOCAL = { notes: ['x', 'y', 'h', 'w', 'u'], obs: ['u'] };   /* champs propres à l'appareil : ni comparés, ni envoyés */
+const syClean = (kind, it) => { const o = {}; Object.keys(it).forEach(k => { if (SY_LOCAL[kind].indexOf(k) < 0) o[k] = it[k]; }); return o; };
+const syHash = (kind, it) => JSON.stringify(syClean(kind, it), Object.keys(syClean(kind, it)).sort());
+const syB64e = s => { const b = new TextEncoder().encode(s); let r = ''; for (let i = 0; i < b.length; i += 0x8000) r += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(r); };
+const syB64d = s => { const r = atob(s.replace(/\s/g, '')), b = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) b[i] = r.charCodeAt(i); return new TextDecoder().decode(b); };
+async function syApi(c, method, body) {
+  const r = await fetch('https://api.github.com/repos/' + c.repo + '/contents/' + (c.path || 'sync.json') + (method === 'GET' ? '?t=' + Date.now() : ''), { method, headers: { Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' });
+  if (r.status === 404 && method === 'GET') return { status: 404 };
+  const j = await r.json().catch(() => ({})); return { status: r.status, j };
+}
+function syLocal() { return { notes: (BD && BD.notes) || [], obs: obsLoad() }; }
+async function syRun(manual) {
+  const c = syCfg(); if (!c || !BD) return; if (SY.busy) { SY.again = true; return; } if (!navigator.onLine) return; SY.busy = true; SY.err = '';
+  try {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const now = Date.now(), L = syLocal(), snap = syJ(SY_SNAP, { notes: {}, obs: {} }), tomb = syJ(SY_TOMB, { notes: {}, obs: {} });
+      const g = await syApi(c, 'GET'); if (g.status === 401 || g.status === 403) throw new Error('Jeton refusé (vérifie ses droits)'); if (g.status !== 404 && g.status !== 200) throw new Error('GitHub : erreur ' + g.status);
+      let rem = { notes: {}, obs: {} }, sha = null; if (g.status === 200) { sha = g.j.sha; try { rem = JSON.parse(syB64d(g.j.content)); } catch (_) { rem = { notes: {}, obs: {} }; } rem.notes = rem.notes || {}; rem.obs = rem.obs || {}; }
+      let changed = false; const out = { v: 1, notes: {}, obs: {} }, fin = { notes: [], obs: [] };
+      ['notes', 'obs'].forEach(kind => {
+        const arr = L[kind], by = new Map(arr.map(x => [String(x.id), x])), sn = snap[kind] || (snap[kind] = {}), tb = tomb[kind] || (tomb[kind] = {});
+        arr.forEach(x => { const id = String(x.id); if (sn[id] !== syHash(kind, x)) x.u = now; else if (!x.u) x.u = 0; });
+        Object.keys(sn).forEach(id => { if (!by.has(id) && !tb[id]) tb[id] = now; });
+        const ids = new Set([...by.keys(), ...Object.keys(rem[kind]), ...Object.keys(tb)]);
+        ids.forEach(id => {
+          const lo = by.get(id), r = rem[kind][id], t = lo ? 0 : (tb[id] || 0), lu = lo ? (lo.u || 0) : -1, ru = r ? (r.u || 0) : -1, best = Math.max(lu, t || -1, ru);
+          if (lo && lu >= best) { out[kind][id] = Object.assign(syClean(kind, lo), { u: lu }); fin[kind].push(lo); }   /* la version d'ici est la plus récente */
+          else if (t && t >= best) out[kind][id] = { del: 1, u: t };   /* supprimé ici */
+          else if (r && r.del) out[kind][id] = r;   /* supprimé ailleurs */
+          else if (r) { const m = Object.assign(lo || {}, r, { u: ru }); out[kind][id] = r; fin[kind].push(m); }   /* version plus récente venue de l'autre appareil */
+        });
+        if (JSON.stringify(out[kind]) !== JSON.stringify(rem[kind])) changed = true;
+      });
+      const newNotes = fin.notes, newObs = fin.obs.sort((a, b) => b.id - a.id);
+      { const cur = BD.notes.map(n => n.id + ':' + n.u).join(), nw = newNotes.map(n => n.id + ':' + n.u).join(); const keepOrder = new Map(BD.notes.map((n, i) => [n.id, i])); newNotes.sort((a, b) => (keepOrder.has(a.id) ? keepOrder.get(a.id) : 1e9) - (keepOrder.has(b.id) ? keepOrder.get(b.id) : 1e9));
+        if (cur !== newNotes.map(n => n.id + ':' + n.u).join() || newNotes.length !== BD.notes.length) {
+          let yb = Math.max(760, ...newNotes.filter(n => n.x != null).map(n => (n.y || 0) + (n.h || 190))); newNotes.forEach((n, i) => { if (n.x == null) { n.x = 0.04 + (i % 3) * 0.3; n.y = yb; yb += 200; } });
+          BD.notes = newNotes; SY.mute = true; try { bdSave(); if (S.view === 'bureau') renderBoard(); } catch (_) { /* rien */ } finally { SY.mute = false; } } }
+      { const cur = obsLoad().map(o => o.id + ':' + o.u + ':' + o.done + ':' + o.sp).join(); if (cur !== newObs.map(o => o.id + ':' + o.u + ':' + o.done + ':' + o.sp).join()) { SY.mute = true; try { obsSave(newObs); } finally { SY.mute = false; } const ob = document.querySelector('.ph-sheet #ob-list'); if (ob) { try { obsRefresh(ob.closest('.ph-sheet')); } catch (_) { /* rien */ } } } }
+      /* instantané = état fusionné */
+      const ns = { notes: {}, obs: {} }; newNotes.forEach(n => { ns.notes[String(n.id)] = syHash('notes', n); }); newObs.forEach(o => { ns.obs[String(o.id)] = syHash('obs', o); });
+      const nt = { notes: {}, obs: {} }; ['notes', 'obs'].forEach(k => Object.keys(out[k]).forEach(id => { if (out[k][id].del) nt[k][id] = out[k][id].u; }));
+      localStorage.setItem(SY_SNAP, JSON.stringify(ns)); localStorage.setItem(SY_TOMB, JSON.stringify(nt));
+      if (changed || sha === null) {
+        const p = await syApi(c, 'PUT', { message: 'sync ' + (PHONE ? 'tel' : 'pc'), content: syB64e(JSON.stringify(out)), sha: sha || undefined });
+        if (p.status === 409 || p.status === 422) continue;   /* quelqu'un a écrit entre-temps : on recommence */
+        if (p.status !== 200 && p.status !== 201) throw new Error('Écriture refusée (' + p.status + ')');
+      }
+      SY.last = Date.now(); SY.st = 'ok'; break;
+    }
+  } catch (e) { SY.err = String(e && e.message || e); SY.st = 'err'; }
+  SY.busy = false; syStatus(); if (SY.again) { SY.again = false; syLater(2500); }
+}
+function syLater(ms) { clearTimeout(SY.t); SY.t = setTimeout(() => syRun(), ms); }
+function syncSoon() { if (SY.mute || !syCfg()) return; syLater(7000); }
+function syStatus() { const n = document.querySelector('.sy-state'); if (!n) return; n.className = 'sy-state ' + SY.st; n.textContent = SY.st === 'err' ? 'Erreur : ' + SY.err : SY.last ? 'Synchronisé à ' + new Date(SY.last).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : (syCfg() ? 'En attente…' : 'Non configurée'); }
+function syInit() {
+  if (SY.init) return; SY.init = 1; if (!syCfg()) return; setTimeout(() => syRun(), 2500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) syLater(800); });
+  addEventListener('online', () => syLater(1500)); addEventListener('focus', () => syLater(1200));
+  setInterval(() => { if (!document.hidden && syCfg()) syRun(); }, 90000);   /* toutes les 90 s seulement quand l'écran est visible (batterie) */
+}
+function syHtml() {
+  const c = syCfg() || {};
+  return '<div class="ph-sec">Synchronisation PC ↔ téléphone</div><div class="sy"><p class="ph-hint">Les post-it et le classeur d\'observations se mettent à jour tout seuls entre tes appareils, via un dépôt GitHub privé à toi.</p>' +
+    '<label class="sy-l">Dépôt privé<input class="sy-repo" placeholder="tritonne/encyclopedie-data" value="' + esc(c.repo || '') + '" autocomplete="off" spellcheck="false"></label>' +
+    '<label class="sy-l">Jeton<input class="sy-tok" type="password" placeholder="github_pat_…" value="' + esc(c.token || '') + '" autocomplete="off" spellcheck="false"></label>' +
+    '<div class="ph-row sy-b"><button type="button" class="btn small" data-sy="save">Enregistrer et synchroniser</button><button type="button" class="btn small soft" data-sy="copy">Copier le code de liaison</button><button type="button" class="btn small soft" data-sy="paste">Coller un code</button>' + (c.repo ? '<button type="button" class="btn small soft" data-sy="off">Désactiver</button>' : '') + '</div><div class="sy-state"></div></div>';
+}
+function syBind(root) {
+  root.addEventListener('click', async e => {
+    const b = e.target.closest('[data-sy]'); if (!b) return; const k = b.dataset.sy, repo = root.querySelector('.sy-repo'), tok = root.querySelector('.sy-tok');
+    if (k === 'save') { const r = repo.value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, ''), t = tok.value.trim(); if (!/^[\w.-]+\/[\w.-]+$/.test(r) || t.length < 20) { SY.st = 'err'; SY.err = 'Dépôt (« nom/dépôt ») ou jeton invalide'; syStatus(); return; } localStorage.setItem(SY_KEY, JSON.stringify({ repo: r, token: t, path: 'sync.json' })); SY.st = ''; SY.last = 0; SY.init = 0; syInit(); syStatus(); await syRun(true); syStatus(); }
+    else if (k === 'copy') { const c = syCfg(); if (!c) return; try { await navigator.clipboard.writeText('ENC1:' + btoa(c.repo + '|' + c.token)); toast('Code copié : colle-le sur l\'autre appareil.', true); } catch (_) { toast('Copie impossible ici.'); } }
+    else if (k === 'paste') { let t = ''; try { t = await navigator.clipboard.readText(); } catch (_) { t = prompt('Colle le code de liaison :') || ''; } t = (t || '').trim(); if (t.indexOf('ENC1:') !== 0) { SY.st = 'err'; SY.err = 'Code de liaison non reconnu'; syStatus(); return; } try { const [r, tk] = atob(t.slice(5)).split('|'); repo.value = r; tok.value = tk; } catch (_) { SY.st = 'err'; SY.err = 'Code illisible'; syStatus(); return; } root.querySelector('[data-sy=save]').click(); }
+    else if (k === 'off') { localStorage.removeItem(SY_KEY); SY.st = ''; SY.last = 0; repo.value = ''; tok.value = ''; syStatus(); }
+  });
+  syStatus();
+}
 function phProfDyn() {
   const has = !!document.getElementById('m-avremove') && !document.getElementById('m-avremove').hidden;
   const row = id => { const b = document.getElementById(id); if (!b || b.hidden || b.style.display === 'none') return ''; return '<button type="button" class="pp-row" data-ph="fm" data-t="' + id + '"><span>' + esc(((b.querySelector('span') || b).textContent || '').replace(/\s+/g, ' ').trim()) + '</span><i>›</i></button>'; };
   const ver = document.getElementById('fm-ver');
   return '<div class="pp-av"><span class="pp-ph"></span><div class="pp-btns"><button type="button" class="btn small" data-ph="fm" data-t="m-avatar">' + (has ? 'Changer la photo' : 'Ajouter une photo') + '</button>' + (has ? '<button type="button" class="btn small soft" data-ph="fm" data-t="m-avremove">Retirer</button>' : '') + '</div></div>' +
     '<div class="ph-sec">Couleur du thème</div><div class="pp-col"></div>' + phSetHtml() +
-    '<div class="ph-sec">Options</div><div class="pp-rows">' + ['m-full', 'm-anim', 'm-checks', 'm-export', 'm-import', 'm-reset'].map(row).join('') + '<button type="button" class="pp-row" data-ph="mapalign"><span>Carte : alignement des tuiles (' + (PH_MAP ? 'activé' : 'désactivé') + ')</span><i>›</i></button></div>' +
-    (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '') + '<p class="ph-hint pp-ver">Écran : ×' + (window.devicePixelRatio || 1) + ' · ' + innerWidth + '×' + innerHeight + '</p>';
+    '<div class="ph-sec">Options</div><div class="pp-rows">' + ['m-full', 'm-anim', 'm-checks', 'm-export', 'm-import', 'm-reset'].map(row).join('') + '' + (PHONE ? '<button type="button" class="pp-row" data-ph="mapalign"><span>Carte : alignement des tuiles (' + (PH_MAP ? 'activé' : 'désactivé') + ')</span><i>›</i></button></div>' : '</div>') +
+    syHtml() + (ver && ver.textContent ? '<p class="ph-hint pp-ver">' + esc(ver.textContent) + '</p>' : '') + '<p class="ph-hint pp-ver">Écran : ×' + (window.devicePixelRatio || 1) + ' · ' + innerWidth + '×' + innerHeight + '</p>';
 }
 function phProfRefresh() { const sh = phStack.find(x => x.key === 'prof'); if (!sh) return; const d = sh.el.querySelector('.pp-dyn'); if (!d) return; const col = d.querySelector('.pp-col'), keep = col ? Array.from(col.childNodes) : []; d.innerHTML = phProfDyn(); const nc = d.querySelector('.pp-col'); if (nc) keep.forEach(n => nc.appendChild(n)); }
 function phProfile(from) {
   const el = phOpen('prof', 'Profil', [], { from, tall: true, html: '<div class="pp-dyn"></div>' }); if (!el) return;
   const d = el.querySelector('.pp-dyn'); d.innerHTML = phProfDyn(); const col = d.querySelector('.pp-col');
   ['cp-sw', 'cp-hue', 'cp-auto'].forEach(id => { const n = document.getElementById(id); if (!n) return; const ph = document.createComment('ph'); n.parentNode.insertBefore(ph, n); phStack[phStack.length - 1].moved.push({ n, ph }); col.appendChild(n); });
+  syBind(el);
 }
 
 let phSel = null, phBub = null;
@@ -6426,7 +6579,7 @@ function phBind() {
     const end = cancel => () => { if (phPress) { clearTimeout(phPress.t); if (phPress.long) phNoClick = Date.now(); } if (phDrag) phDragEnd(cancel); phPress = null; };
     z.addEventListener('pointerup', end(false)); z.addEventListener('pointercancel', end(true));
     z.addEventListener('touchmove', e => { if (phDrag || (phPress && phPress.long)) e.preventDefault(); }, { passive: false });
-    z.addEventListener('contextmenu', e => e.preventDefault());
+    z.addEventListener('contextmenu', e => { e.preventDefault(); if (DESK) { const b = e.target.closest('.ph-app'); if (b) { phNoClick = Date.now(); phSelect(b); } } });
   });
   { const bm = document.getElementById('bd-modal'); if (bm && bm.parentNode !== document.body) document.body.appendChild(bm); }
   phGridRender(); phThemeIcon(); if (!document._pho) { document._pho = new MutationObserver(phThemeIcon); document._pho.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }
@@ -6441,7 +6594,7 @@ const BD_MODS = [
   { id: 'outs', t: 'Prochaines sorties', h: '<div id="bd-outs"></div>' },
   { id: 'targets', t: 'À compléter', h: '<div id="bd-targets"></div>' },
   { id: 'inat', t: 'À découvrir autour de toi', h: '<div id="bd-inat"></div>', wide: 1 }
-].filter(m => !PHONE);   /* téléphone : lumière, quêtes et iNaturalist deviennent des icônes qui ouvrent une fenêtre flottante */
+].filter(m => !LAU);   /* téléphone : lumière, quêtes et iNaturalist deviennent des icônes qui ouvrent une fenêtre flottante */
 const bdMods = {}; let bdZ2 = 10, bdAutoT = 0, bdAutoPos = {};
 const MOD_MINW = 250, MOD_G = 16, modCollH = el => el.classList.contains('bare') ? 40 : 56, bdLayW = () => { const l = $('#bd-lay'); return (l && l.clientWidth) || 0; };
 const IC_GRIP = PHONE ? PH_ICO.move : '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
@@ -6544,16 +6697,16 @@ function renderBureau() {
   if (!BD || !S.data) return; const v = $('#view-bureau'); if (!v) return;
   if (!v.dataset.built) {
     v.dataset.built = '1';
-    v.querySelector('.page').innerHTML = (PHONE ? '<div class="ph-bar"><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button><button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (PHONE ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"' + (PHONE ? ' hidden' : '') + '></div></div></div>' +
-      (PHONE ? '<div class="ph-grid" id="ph-grid"></div><div class="ph-dock" id="ph-dock"></div>' +
+    v.querySelector('.page').innerHTML = (LAU ? '<div class="ph-bar"><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button><button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (LAU ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"' + (LAU ? ' hidden' : '') + '></div></div></div>' +
+      (LAU ? '<div class="ph-grid" id="ph-grid"></div><div class="ph-dock" id="ph-dock"></div>' +
         '<div id="bd-lay" class="bd-lay" hidden></div><div id="bd-hold" hidden><div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div id="bd-cal"></div><div id="bd-outs"></div><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div><div class="board" id="bd-board"></div></div>'
         : '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>');
-    bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind();
+    bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind(); try { syInit(); } catch (_) { /* rien */ }
   }
   if (BD.ui.pos) bdModApplyAll(); else bdAuto();
   $('#bd-hello').textContent = bdGreeting(); $('#bd-date').textContent = capFirst(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   bdStoreChip(); renderCalendar(); renderOutings(); renderBoard(); renderTargets(); renderWeather();
-  if (PHONE && !phDrag && !phSel) phGridRender();
+  if (LAU && !phDrag && !phSel) phGridRender();
 }
 function bdBind() {
   const v = $('#view-bureau'); if (!v) return;
@@ -6561,7 +6714,7 @@ function bdBind() {
     const a = e.target.closest('[data-bd]'); if (!a) return; const k = a.dataset.bd;
     if (k === 'city-del') { e.stopPropagation(); const i = +a.dataset.i; BD.cities.splice(i, 1); bdSel = 0; bdSave(); renderWeather(); }
     else if (k === 'city-sel') { bdSel = +a.dataset.i; bdWxDay = 0; v.querySelectorAll('.wx-card').forEach((c, i) => c.classList.toggle('on', i === bdSel)); renderWxDetail(); renderLight(); clearTimeout(inatT); inatT = setTimeout(renderInat, 400); }
-    else if (k === 'wx-open') { if (PHONE) { bdSel = +a.dataset.i; bdWxDay = 0; bdSave(); phWeather(a); return; } BD.ui.wxOpen = true; bdSel = +a.dataset.i; bdWxDay = 0; bdSave(); renderWeather(); setTimeout(() => bdAutoH('wx'), 700); }
+    else if (k === 'wx-open') { if (LAU) { bdSel = +a.dataset.i; bdWxDay = 0; bdSave(); phWeather(a); return; } BD.ui.wxOpen = true; bdSel = +a.dataset.i; bdWxDay = 0; bdSave(); renderWeather(); setTimeout(() => bdAutoH('wx'), 700); }
     else if (k === 'wx-toggle') { BD.ui.wxOpen = !BD.ui.wxOpen; bdSave(); renderWeather(); setTimeout(() => bdAutoH('wx'), 700); }
     else if (k === 'mod-reset') { BD.ui.pos = null; bdSave(); bdAuto(true); }
     else if (k === 'city-add') cityForm();
@@ -6596,7 +6749,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-11.87';
+const ENC_VERSION = '2026-12-15.88';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
