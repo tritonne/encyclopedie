@@ -2816,6 +2816,8 @@ html.desk .grid:not(.rows) .quest .q-txt{display:none}
 .qico{color:var(--ac,#d08a3c)}
 html.desk .sh-cover .qico{position:absolute;inset:0;display:grid;place-items:center}
 html.desk .sh-cover .qico svg{width:34%;height:34%}
+html.desk .fold-ico .qico{position:absolute;inset:0;display:grid;place-items:center}
+html.desk .fold-ico .qico svg{width:44%;height:44%}
 </style>
 </head>
 <body>
@@ -4237,7 +4239,7 @@ function renderSpecies() {
     const front = reps[0] && reps[0].u ? img(reps[0].u) : '<span class="fold-ico" aria-hidden="true">' + (DESK ? noPic(dom) : groupIcon(dom)) + '</span>';
     const back = [2, 3].filter(L_ => n >= L_).map(L_ => '<span class="fold-l fold-l' + L_ + '">' + (reps[L_ - 1] ? img(reps[L_ - 1].u) : '') + '</span>').join('');
     return '<button class="fold" type="button" style="--i:' + Math.min(i, 14) + ';--g:' + col + '" data-action="dex-open" data-k="' + i + '">' + back +
-      '<span class="fold-card"><span class="fold-pic">' + front + '</span>' +
+      '<span class="fold-card"><span class="fold-pic"' + (DESK && !(reps[0] && reps[0].u) ? ' style="background:' + noPicBg() + '"' : '') + '>' + front + '</span>' +
       '<span class="fold-body"><small>' + esc(f.rank) + '</small><span class="fold-name">' + esc(f.name) + '</span>' +
       '<span class="fold-meta">' + plural(f.arr.length, 'espèce', 'espèces') + (els.size > 1 ? ' · ' + els.size + ' dossiers' : '') + '</span></span></span></button>';
   }).join('');
@@ -6977,7 +6979,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-16.94';
+const ENC_VERSION = '2026-12-16.95';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
