@@ -2702,12 +2702,90 @@ html.desk nav.tabs#drawer,html.desk #fab,html.desk .statchip,html.desk .burger,h
 #dk-tray button.min{opacity:.6}
 #dk-tray button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 #dk-tray svg{display:block}
-.dk-snap{position:fixed;border-radius:20px;background:color-mix(in srgb,var(--teal,#2f7f8f) 22%,transparent);border:2px solid color-mix(in srgb,var(--teal,#2f7f8f) 60%,transparent);backdrop-filter:blur(4px);pointer-events:none;transition:left .42s cubic-bezier(.2,1.3,.35,1),top .42s cubic-bezier(.2,1.3,.35,1),width .42s cubic-bezier(.2,1.3,.35,1),height .42s cubic-bezier(.2,1.3,.35,1),opacity .25s ease}
-.dk-win .ph-card.snapping{transition:left .45s cubic-bezier(.2,1.25,.3,1),top .45s cubic-bezier(.2,1.25,.3,1),width .45s cubic-bezier(.2,1.25,.3,1),height .45s cubic-bezier(.2,1.25,.3,1)}
-.dk-win .ph-card.melt{transition:none!important}
-.dk-zones{position:fixed;inset:0;pointer-events:none}
-.dk-zones i{position:absolute;border-radius:20px;border:2px dashed color-mix(in srgb,var(--ink) 28%,transparent);background:color-mix(in srgb,var(--ink) 4%,transparent);animation:dkZ .3s ease-out both}
-@keyframes dkZ{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+
+/* ===== v92 : retakes PC ===== */
+/* — boutons des fenêtres : tous identiques, même écart, couleur au survol */
+.dk-win .ph-head{display:flex;align-items:center;gap:8px;padding:10px calc(14px + var(--ovl,0px)) 6px 18px}
+.dk-win .ph-head h3{flex:1;min-width:0;margin:0}
+.dk-win .dk-b{flex:none;width:28px;height:28px;margin:0;padding:0;border:0;border-radius:50%;background:var(--tint);color:var(--ink2);display:grid;place-items:center;cursor:pointer;transition:background .16s,color .16s,transform .16s}
+.dk-win .dk-b svg{width:13px;height:13px;display:block}
+.dk-win .dk-b:hover{color:#fff;transform:scale(1.1)}
+.dk-win .dk-min:hover{background:#34c759}
+.dk-win .dk-max:hover{background:#ff9f0a}
+.dk-win .dk-close:hover{background:#ff5f57}
+.dk-win .dk-b:active{transform:scale(.94)}
+/* — barre des fenêtres ouvertes : entre le bandeau ENCYCLOPÉDIE et « Bonjour » */
+#dk-tray{left:34px;top:54px;bottom:auto;transform:none;max-width:60vw}
+html.desk .bd-top{margin-top:8px}
+/* — coins plus arrondis, comme sur le téléphone */
+html.desk body.pwa #app{border-radius:44px}
+html.desk body.pwa header.top{border-radius:44px 44px 0 0}
+html.desk body.pwa::after{display:none}
+html.desk .dk-win .ph-card{border-radius:26px}
+html.desk .dk-win .ph-card.full{border-radius:22px}
+html.desk #view-bureau .page.bureau{padding:26px 44px 18px!important}
+/* — cartes : bord constant autour, coins arrondis */
+.dk-win[data-sheet=carte] .view.mapview.dk-embed{padding:0 14px 14px;gap:12px;background:transparent}
+.dk-win[data-sheet=carte] .view.mapview.dk-embed #map,.dk-win[data-sheet=carte] .view.mapview.dk-embed .mapwrap{border-radius:18px;overflow:hidden}
+.dk-win[data-sheet=carte] .mapside{border-radius:18px}
+.dk-win[data-sheet=inat] .ph-body{display:flex;flex-direction:column;padding:0 16px 16px;overflow:hidden}
+.dk-win[data-sheet=inat] #bd-inat{flex:1;min-height:0;display:flex;flex-direction:column}
+.dk-win[data-sheet=inat] .in-wrap{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+.dk-win[data-sheet=inat] .in-left{min-height:0;overflow:auto}
+.dk-win[data-sheet=inat] .in-mapbox{display:flex;flex-direction:column;min-height:0;position:static}
+.dk-win[data-sheet=inat] .in-mapbox .in-map,.dk-win[data-sheet=inat] .in-mapbox.big .in-map{flex:1;height:auto!important;min-height:200px;border-radius:18px}
+.dk-win[data-sheet=inmap] .ph-body{padding:0 16px 16px}
+/* — plus de texte de source en bas à droite des cartes */
+html.desk .leaflet-control-attribution{display:none!important}
+/* — météo : fondu sur les bords, curseur du temps */
+html.desk .wx-hours{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 42px,#000 calc(100% - 42px),transparent 100%)}
+.wx-h.sel{outline:2px solid color-mix(in srgb,var(--teal) 70%,transparent);outline-offset:-2px;border-radius:14px}
+.wx-slide{display:flex;align-items:center;gap:12px;margin:2px 4px 12px;font-size:.78rem;color:var(--ink2)}
+.wx-slide input{flex:1;min-width:0;accent-color:var(--teal);height:4px;cursor:pointer}
+.wx-sl-b{min-width:112px;text-align:right;font-weight:600;color:var(--ink)}
+.wx-head strong{cursor:pointer;user-select:none}
+/* — widgets météo posés sur le bureau */
+#dk-wxw{position:fixed;inset:0;z-index:900;pointer-events:none}
+.dk-w{position:absolute;pointer-events:auto;width:178px;padding:14px 16px 12px;border-radius:26px;background:color-mix(in srgb,var(--paper) 74%,transparent);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 10px 30px rgba(10,20,28,.18);cursor:grab;user-select:none;animation:dkWIn .45s cubic-bezier(.2,1.2,.3,1) both}
+.dk-w.drag{cursor:grabbing;box-shadow:0 18px 44px rgba(10,20,28,.3)}
+@keyframes dkWIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.dk-wn{font-size:.78rem;font-weight:600;color:var(--ink2);letter-spacing:.02em}
+.dk-wm{display:flex;align-items:center;gap:10px;margin:4px 0 2px}
+.dk-wm b{font-size:2.1rem;font-weight:300;letter-spacing:-.03em;color:var(--ink)}
+.dk-wl{font-size:.78rem;color:var(--ink2)}
+.dk-wf{display:flex;justify-content:space-between;margin-top:10px;padding-top:9px;border-top:1px solid var(--line)}
+.dk-wf span{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.72rem}
+.dk-wf small{color:var(--ink2);font-size:.64rem}
+.dk-wx{position:absolute;right:10px;top:8px;width:20px;height:20px;border:0;border-radius:50%;background:transparent;color:var(--ink2);font-size:1rem;line-height:1;opacity:0;cursor:pointer;transition:opacity .15s,background .15s}
+.dk-w:hover .dk-wx{opacity:.8}.dk-wx:hover{background:var(--tint);opacity:1!important}
+/* — espèces : cases deux fois plus petites, fondu en haut et en bas, icône « ? » quand il n'y a pas de photo */
+html.desk .dk-win .grid:not(.rows){grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+html.desk .dk-win .grid:not(.rows) .dex,html.desk .dk-win .grid:not(.rows) .fold-card,html.desk .dk-win .grid:not(.rows) .fold-l{border-radius:12px}
+html.desk .dk-win .grid:not(.rows) .dex-body,html.desk .dk-win .grid:not(.rows) .fold-body{padding:6px 8px 8px}
+html.desk .dk-win .grid:not(.rows) .dex-name,html.desk .dk-win .grid:not(.rows) .fold-name{font-size:.8rem}
+html.desk .dk-win .grid:not(.rows) .dex-sci,html.desk .dk-win .grid:not(.rows) .fold-meta{font-size:.68rem}
+html.desk .dk-win .grid:not(.rows) .dex-race,html.desk .dk-win .grid:not(.rows) .fold-body small{font-size:.58rem}
+html.desk .dk-win .grid:not(.rows) .dex-no{left:6px;top:5px;font-size:.62rem;padding:0 6px}
+html.desk .dk-win .grid:not(.rows) .fold{padding:0 8px 8px 0}
+html.desk .dk-win .grid:not(.rows) .fold-l2{left:4px;top:4px;right:4px;bottom:4px}
+html.desk .dk-win .grid:not(.rows) .fold-l3{left:8px;top:8px;right:0;bottom:0}
+html.desk .dk-win .grid:not(.rows) .dex-photo{font-size:1.6rem}
+html.desk .dk-win #view-especes.dk-embed,html.desk .dk-win #view-arbre.dk-embed{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 34px),transparent 100%)}
+html.desk .dk-win #view-arbre.dk-embed{-webkit-mask-image:none;mask-image:none}
+.dex-photo .qico,.fold-ico .qico{position:absolute;inset:0;display:grid;place-items:center;color:#d98a1f}
+.qico svg{width:52%;height:52%}
+.grid.rows .dex-photo .qico svg{width:56%;height:56%}
+html.desk .dk-win .view.dk-embed .page{padding-right:20px!important;padding-bottom:30px}
+/* — accueil : petite fenêtre centrée qui apparaît en douceur, fond doux sans taches */
+html.desk #home{background:radial-gradient(1300px 820px at 50% 38%,color-mix(in srgb,var(--teal) 16%,var(--frame)),var(--frame) 72%);cursor:default}
+html.desk #home .home-art,html.desk #home .home-bg,html.desk #home .home-rip{display:none!important}
+html.desk #home::before{display:none}
+html.desk #home .home-in{width:min(520px,88vw);padding:46px 52px 40px;border-radius:44px;background:color-mix(in srgb,var(--mist) 82%,transparent);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 30px 90px rgba(0,0,0,.35)}
+html.desk #home:not(.leave) .home-in{animation:dkCard .9s cubic-bezier(.2,1,.3,1) both}
+@keyframes dkCard{from{opacity:0;transform:translateY(18px) scale(.9);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+html.desk #home.leave{transform:none;transition:opacity .55s ease,visibility 0s .55s}
+html.desk #home.leave .home-in{transform:scale(.92) translateY(10px);transition:transform .55s ease}
+html.desk #home .home-swipe{bottom:44px}
 </style>
 </head>
 <body>
@@ -3297,6 +3375,7 @@ const cadOf = p => (p && (cadLocal()[p.key] || p.cad)) || null;
 const cadStyle = c => c ? 'object-position:' + c[0] + '% ' + c[1] + '%' + ((c[2] || 1) > 1.01 ? ';transform:scale(' + c[2] + ');transform-origin:' + c[0] + '% ' + c[1] + '%' : '') : '';
 const cadAttr = p => { const c = cadOf(p); return c ? ' style="' + cadStyle(c) + '"' : ''; };
 const cadApply = (img, c) => { img.style.objectPosition = c ? c[0] + '% ' + c[1] + '%' : ''; img.style.transform = c && (c[2] || 1) > 1.01 ? 'scale(' + c[2] + ')' : ''; img.style.transformOrigin = c ? c[0] + '% ' + c[1] + '%' : ''; };
+const noPic = g => DESK ? '<span class="qico" aria-hidden="true">' + PH_ICO.help.replace(/width="28" height="28"/, 'width="100%" height="100%"') + '</span>' : '<span aria-hidden="true">' + groupIcon(g) + '</span>';
 function speciesArt(sp) {
   const cov = coverFor(sp);
   if (cov) return { color: groupColor(sp.group), html: cropImg(cov.url, 'alt=""' + cadAttr(cov.p)), cov, undiscovered: false };
@@ -3305,7 +3384,7 @@ function speciesArt(sp) {
     if (u) return { color: 'var(--soft)', html: '<img loading="lazy" src="' + u + '" alt="" class="silhouette">', cov: null, undiscovered: true };
     return { color: 'var(--soft)', html: '<span aria-hidden="true">❓</span>', cov: null, undiscovered: true };
   }
-  return { color: groupColor(sp.group), html: '<span aria-hidden="true">' + groupIcon(sp.group) + '</span>', cov: null, undiscovered: false };
+  return { color: groupColor(sp.group), html: noPic(sp.group), cov: null, undiscovered: false };
 }
 function photoCaption(p) {
   const o = p.obs; if (!o) return '';
@@ -4123,7 +4202,7 @@ function renderSpecies() {
     const reps = items.map(arr => coverOf(arr)).map((u, k) => ({ u, k })).sort((p, q) => (!p.u) - (!q.u) || p.k - q.k).slice(0, 3);
     const n = Math.max(1, Math.min(3, items.length));
     const img = c => c ? cropImg(c.url, 'alt=""' + cadAttr(c.p)) : '';
-    const front = reps[0] && reps[0].u ? img(reps[0].u) : '<span class="fold-ico" aria-hidden="true">' + groupIcon(dom) + '</span>';
+    const front = reps[0] && reps[0].u ? img(reps[0].u) : '<span class="fold-ico" aria-hidden="true">' + (DESK ? noPic(dom) : groupIcon(dom)) + '</span>';
     const back = [2, 3].filter(L_ => n >= L_).map(L_ => '<span class="fold-l fold-l' + L_ + '">' + (reps[L_ - 1] ? img(reps[L_ - 1].u) : '') + '</span>').join('');
     return '<button class="fold" type="button" style="--i:' + Math.min(i, 14) + ';--g:' + col + '" data-action="dex-open" data-k="' + i + '">' + back +
       '<span class="fold-card"><span class="fold-pic">' + front + '</span>' +
@@ -4843,7 +4922,7 @@ function applyMode() {
 const VIEW_ORDER = ['bureau', 'carte', 'especes', 'arbre'];
 const vOn = v => DESK ? !!(document.getElementById('view-' + v) && document.getElementById('view-' + v).dataset.win === '1') : S.view === v;
 function showView(v) {
-  if (DESK && v !== 'bureau') { const ve = document.getElementById('view-' + v); if (ve) { if (ve.dataset.win !== '1') dkView(v); else dkFocusKey(v); } }
+  if (DESK && v !== 'bureau' && !S.warm) { const ve = document.getElementById('view-' + v); if (ve) { if (ve.dataset.win !== '1') dkView(v); else dkFocusKey(v); } }
   const prev = S.view, changed = !DESK && prev && prev !== v && S.ready !== undefined && !S.warm;
   S.view = v; document.body.dataset.view = DESK ? 'bureau' : v; stopPlay(); savePrefs();
   $$('.view').forEach(el => { el.hidden = DESK ? (el.id === 'view-bureau' ? false : el.dataset.win !== '1') : el.id !== 'view-' + v; });
@@ -4941,7 +5020,7 @@ async function phoneWarm() {   /* téléphone : on construit tout avant le compt
   S.warm = false; S.warmed = true;
 }
 function start() {
-  if (document.documentElement.classList.contains('phone') && !S.warmed) { if (!S.warming) { S.warming = true; phoneWarm().then(() => { S.warming = false; start(); }); } return; }
+  if (!S.warmed) { if (!S.warming) { S.warming = true; phoneWarm().then(() => { S.warming = false; start(); }); } return; }
   const h = $('#home');
   if (h && h.classList.contains('busy') && !h.classList.contains('fin') && !reduceMotion()) {
     const pn = $('#home-busy'), shown = pn && parseFloat(getComputedStyle(pn).opacity) > 0.05;   // l'attente n'apparaît que si le chargement traîne
@@ -5665,7 +5744,7 @@ const BD_KEY = 'enc_bureau_v1', WX_KEY = 'enc_wx_v1';
 const bdRep = (k, v) => (k[0] === '_' ? undefined : v);
 const bdId = () => Math.random().toString(36).slice(2, 9);
 const bdDef = () => ({ v: 2, t: 0, cities: [], notes: [], outings: [], ui: { wxOpen: false }, inat: { place: null, radius: 25 } });
-let BD = null, bdT = null, bdAsked = false, bdSel = 0, bdWxDay = 0, bdMonth = null, bdZ = 10, bdStore = 'nav';
+let BD = null, bdT = null, bdAsked = false, bdSel = 0, bdWxDay = 0, bdWxK = null, bdMonth = null, bdZ = 10, bdStore = 'nav';
 const BD_COLORS = ['#fde68a', '#fbcfe8', '#bfdbfe', '#bbf7d0', '#e9d5ff', '#fed7aa'];
 const bdToday = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const bdFmt = (iso, o) => { if (!iso) return ''; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-FR', o || { weekday: 'short', day: 'numeric', month: 'short' }); };
@@ -5772,18 +5851,43 @@ async function renderWeather() {
   if (open) renderWxDetail(); else { const dt = $('#bd-wx-detail'); if (dt) dt.innerHTML = ''; }
   renderLight(); renderInat(); bdAuto(); phWxLabel();
 }
+function wxHours(d, day, nowH, sel) {
+  return d.hourly.time.map((t, k) => ({ t, k })).filter(o => o.t.slice(0, 10) === day).map(o => {
+    const k = o.k, cur = o.t.slice(0, 13) === nowH, p = d.hourly.precipitation_probability[k];
+    return '<div class="wx-h' + (cur ? ' now' : '') + (k === sel ? ' sel' : '') + '" data-k="' + k + '"><b>' + o.t.slice(11, 13) + ' h</b>' + wxIcon(d.hourly.weather_code[k], !!d.hourly.is_day[k], 34) + '<span class="t">' + Math.round(d.hourly.temperature_2m[k]) + '°</span><span class="p" title="Probabilité de pluie">' + (p == null ? '' : p + ' %') + '</span><span class="w" title="Vent">' + Math.round(d.hourly.wind_speed_10m[k]) + ' km/h</span></div>';
+  }).join('');
+}
+function wxSub(d, days, i) { return WX_LAB(d.daily.weather_code[i]) + ' · ' + Math.round(d.daily.temperature_2m_min[i]) + '° / ' + Math.round(d.daily.temperature_2m_max[i]) + '°'; }
 function renderWxDetail() {
   const box = $('#bd-wx-detail'); if (!box || !BD) return; const c = BD.cities[bdSel]; if (!c || !c._d) { box.innerHTML = c ? '<div class="bd-note">Météo indisponible pour le moment. Il faut une connexion internet.</div>' : ''; return; }
   const d = c._d, days = Array.from(new Set(d.hourly.time.map(t => t.slice(0, 10))));
   if (bdWxDay >= days.length) bdWxDay = 0; const day = days[bdWxDay], nowH = d.current.time ? d.current.time.slice(0, 13) : '';
+  const nowK = Math.max(0, d.hourly.time.findIndex(t => t.slice(0, 13) === nowH)), lastK = d.hourly.time.length - 1;
+  if (bdWxK != null && d.hourly.time[bdWxK] && d.hourly.time[bdWxK].slice(0, 10) !== day) bdWxK = null;   /* on a changé de jour avec les onglets */
+  const sel = DESK ? (bdWxK != null ? bdWxK : (bdWxDay === 0 ? nowK : Math.max(0, d.hourly.time.findIndex(t => t.slice(0, 10) === day && t.slice(11, 13) === '12')))) : -1;
   const tabs = days.map((x, i) => '<button type="button" class="' + (i === bdWxDay ? 'on' : '') + '" data-bd="wx-day" data-i="' + i + '">' + (i === 0 ? 'Aujourd\'hui' : i === 1 ? 'Demain' : capFirst(bdFmt(x, { weekday: 'long' }))) + '</button>').join('');
-  const hrs = d.hourly.time.map((t, k) => ({ t, k })).filter(o => o.t.slice(0, 10) === day).map(o => {
-    const k = o.k, cur = o.t.slice(0, 13) === nowH, p = d.hourly.precipitation_probability[k];
-    return '<div class="wx-h' + (cur ? ' now' : '') + '"><b>' + o.t.slice(11, 13) + ' h</b>' + wxIcon(d.hourly.weather_code[k], !!d.hourly.is_day[k], 34) + '<span class="t">' + Math.round(d.hourly.temperature_2m[k]) + '°</span><span class="p" title="Probabilité de pluie">' + (p == null ? '' : p + ' %') + '</span><span class="w" title="Vent">' + Math.round(d.hourly.wind_speed_10m[k]) + ' km/h</span></div>';
-  }).join('');
-  const i = days.indexOf(day);
-  box.innerHTML = '<div class="wx-head"><div><strong>' + esc(c.name) + '</strong><span>' + WX_LAB(d.daily.weather_code[i]) + ' · ' + Math.round(d.daily.temperature_2m_min[i]) + '° / ' + Math.round(d.daily.temperature_2m_max[i]) + '°</span></div><div class="tseg">' + tabs + '</div></div><div class="wx-hours" id="wx-hours">' + hrs + '</div>' + (d._old ? '<div class="bd-note">Pas de connexion : données du ' + new Date(d._old).toLocaleString('fr-FR') + '.</div>' : '');
-  const cur = box.querySelector('.wx-h.now'), sc = $('#wx-hours'); if (cur && sc) sc.scrollLeft = Math.max(0, cur.offsetLeft - 80);
+  const i = days.indexOf(day), lab = k => capFirst(bdFmt(d.hourly.time[k].slice(0, 10), { weekday: 'long' })) + ' · ' + d.hourly.time[k].slice(11, 13) + ' h';
+  const slider = DESK ? '<div class="wx-slide"><span class="wx-sl-a">Maintenant</span><input type="range" id="wx-sl" min="' + nowK + '" max="' + lastK + '" value="' + sel + '" step="1" aria-label="Avancer dans le temps"><span class="wx-sl-b" id="wx-sl-l">' + lab(sel) + '</span></div>' : '';
+  box.innerHTML = '<div class="wx-head"><div><strong title="Double-clic : réduire en widget">' + esc(c.name) + '</strong><span id="wx-sub">' + wxSub(d, days, i) + '</span></div><div class="tseg">' + tabs + '</div></div>' + slider + '<div class="wx-hours" id="wx-hours">' + wxHours(d, day, nowH, sel) + '</div>' + (d._old ? '<div class="bd-note">Pas de connexion : données du ' + new Date(d._old).toLocaleString('fr-FR') + '.</div>' : '');
+  const center = () => { const cur = box.querySelector(DESK ? '.wx-h.sel' : '.wx-h.now'), sc = $('#wx-hours'); if (cur && sc) sc.scrollTo({ left: Math.max(0, cur.offsetLeft - sc.clientWidth / 2 + cur.offsetWidth / 2), behavior: 'auto' }); }; center();
+  const sl = box.querySelector('#wx-sl');
+  if (sl) sl.addEventListener('input', () => {   /* le curseur fait glisser le temps, jour après jour */
+    const k = +sl.value; bdWxK = k; const dd = d.hourly.time[k].slice(0, 10), di = days.indexOf(dd); box.querySelector('#wx-sl-l').textContent = lab(k);
+    if (di !== bdWxDay) { bdWxDay = di; box.querySelectorAll('.tseg button').forEach((b, j) => b.classList.toggle('on', j === di)); box.querySelector('#wx-hours').innerHTML = wxHours(d, dd, nowH, k); box.querySelector('#wx-sub').textContent = wxSub(d, days, di); }
+    else box.querySelectorAll('.wx-h').forEach(h => h.classList.toggle('sel', +h.dataset.k === k));
+    const cur = box.querySelector('.wx-h.sel'), sc = $('#wx-hours'); if (cur && sc) sc.scrollTo({ left: Math.max(0, cur.offsetLeft - sc.clientWidth / 2 + cur.offsetWidth / 2), behavior: 'auto' });
+  });
+}
+/* PC : double-clic sur le nom de la ville → la fenêtre se réduit en petit widget sobre posé sur le bureau ; double-clic sur le widget → la fenêtre revient */
+function dkWidgets() {
+  if (!DESK || !BD) return; let box = document.getElementById('dk-wxw'); if (!box) { box = document.createElement('div'); box.id = 'dk-wxw'; document.body.appendChild(box); }
+  const W = BD.ui.wxw || {}, names = Object.keys(W).filter(n => BD.cities.some(c => c.name === n));
+  box.innerHTML = names.map(n => { const c = BD.cities.find(x => x.name === n), d = c._d, cur = d && d.current; let nx = ''; if (d && cur) { let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; nx = [2, 4, 6].map(o => { const j = Math.min(k + o, d.hourly.time.length - 1); return '<span><small>' + d.hourly.time[j].slice(11, 13) + ' h</small>' + wxIcon(d.hourly.weather_code[j], !!d.hourly.is_day[j], 20) + '<b>' + Math.round(d.hourly.temperature_2m[j]) + '°</b></span>'; }).join(''); }
+    const p = W[n]; return '<div class="dk-w" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(n) + '</div><div class="dk-wm">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 44) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div><div class="dk-wl">' + (cur ? WX_LAB(cur.weather_code) : 'Météo indisponible') + '</div><div class="dk-wf">' + nx + '</div></div>'; }).join('');
+}
+function dkWxToWidget(city) {
+  BD.ui.wxw = BD.ui.wxw || {}; const n = Object.keys(BD.ui.wxw).length; if (!BD.ui.wxw[city]) BD.ui.wxw[city] = { x: Math.max(20, innerWidth - 230 - (n % 3) * 20), y: 170 + n * 170 }; bdSave(); dkWidgets();
+  const sh = phStack.find(x => x.key === 'wx'); if (sh) phClose(false, sh);
 }
 
 /* ---------- lumière du jour et lune (calcul local, sans internet) ---------- */
@@ -6004,6 +6108,19 @@ function inatBind() {
 
 const PHONE = document.documentElement.classList.contains('phone');
 const DESK = !PHONE;   /* PC : bureau à icônes + fenêtres déplaçables */
+if (DESK) { const hs = document.querySelector('#home .home-swipe span'); if (hs) hs.textContent = 'Clique ici ou fais défiler pour ouvrir ton encyclopédie'; document.getElementById('home').addEventListener('click', e => { if (S.homeOpen && !document.getElementById('home').classList.contains('wait') && !e.target.closest('button,input,a,.themebtn')) leaveHome(); }); }
+if (DESK) {
+  document.addEventListener('dblclick', e => {
+    const st = e.target.closest('.dk-win[data-sheet=wx] .wx-head strong'); if (st && BD) { const c = BD.cities[bdSel]; if (c) dkWxToWidget(c.name); return; }
+    const w = e.target.closest('.dk-w'); if (w && BD && !e.target.closest('.dk-wx')) { const i = BD.cities.findIndex(c => c.name === w.dataset.n); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); phWeather(null); } }
+  });
+  document.addEventListener('click', e => { const x = e.target.closest('.dk-wx'); if (x && BD) { const w = x.closest('.dk-w'); delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); } });
+  let wd = null; document.addEventListener('pointerdown', e => { const w = e.target.closest('.dk-w'); if (!w || e.target.closest('.dk-wx') || e.button > 0) return; const r = w.getBoundingClientRect(); wd = { w, dx: e.clientX - r.left, dy: e.clientY - r.top, n: w.dataset.n }; w.setPointerCapture(e.pointerId); w.classList.add('drag'); });
+  document.addEventListener('pointermove', e => { if (!wd) return; const x = Math.max(0, Math.min(innerWidth - 150, e.clientX - wd.dx)), y = Math.max(0, Math.min(innerHeight - 90, e.clientY - wd.dy)); wd.w.style.left = x + 'px'; wd.w.style.top = y + 'px'; wd.x = x; wd.y = y; });
+  const wup = () => { if (!wd) return; wd.w.classList.remove('drag'); if (wd.x != null && BD.ui.wxw && BD.ui.wxw[wd.n]) { BD.ui.wxw[wd.n] = { x: Math.round(wd.x), y: Math.round(wd.y) }; bdSave(); } wd = null; };
+  document.addEventListener('pointerup', wup); document.addEventListener('pointercancel', wup);
+}
+if (DESK) { let tt = 0; const go = () => { clearTimeout(tt); tt = setTimeout(dkTheme, 60); }; new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] }); addEventListener('load', go); setTimeout(go, 400); }
 const LAU = true;   /* PC et téléphone partagent le même lanceur */
 const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
@@ -6074,7 +6191,8 @@ function phOpen(key, title, nodes, o) {
   el.addEventListener('click', e => { if (e.target.closest('[data-bd]') && window.__bdClick) window.__bdClick(e); const pa = e.target.closest('[data-ph]'); if (pa) phAct(pa, e); });
   el.addEventListener('change', e => { const r = e.target.closest('[data-ph="rename"]'); if (!r) return; const f = lauState().items.find(x => typeof x !== 'string' && x.f === r.dataset.f); if (f) { f.n = r.value.trim() || 'Dossier'; bdSave(); phGridRender(); } });
   el.querySelector('.ph-x').addEventListener('click', () => phClose(false, me)); back.addEventListener('click', () => { if (!win) phClose(false, me); });
-  if (card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+  if (win && card.animate && !dkCalm()) dkGenie(card, dkTarget(me, from), 'in');
+  else if (card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     back.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both' });
     const f = phFrom(card, from); if (from && from.animate) from.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
     card.animate([{ opacity: 0, transform: f }, { opacity: 1, offset: .35 }, { opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }], { duration: 480, easing: 'cubic-bezier(.2,1.1,.3,1)' });
@@ -6095,61 +6213,62 @@ function dkView(id) {   /* Carte, Espèces, Arbre : la vue entière vit dans une
   setTimeout(() => { if (id === 'carte') { try { ensureMap(); S.map.invalidateSize(); } catch (_) { /* rien */ } } if (id === 'arbre' && S.tree) { try { treeClamp(); treeApply(); } catch (_) { /* rien */ } } }, 80);
 }
 function dkFocusKey(k) { const sh = phStack.find(x => x.key === k); if (sh) dkRestore(sh); }
-function dkRestore(sh) { if (sh.min) { sh.min = false; sh.el.style.display = ''; const c = sh.el.querySelector('.ph-card'); if (c && c.animate) c.animate([{ opacity: 0, transform: 'translateY(30px) scale(.9)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1,.3,1)' }); } phSheet = sh; phStack.push(phStack.splice(phStack.indexOf(sh), 1)[0]); sh.el.style.zIndex = zTop(); dkTray(); dkFit(sh); }
+function dkRestore(sh) { const wasMin = sh.min; if (sh.min) { sh.min = false; sh.el.style.display = ''; const c = sh.el.querySelector('.ph-card'); dkGenie(c, dkTarget(sh, null, true), 'in'); } phSheet = sh; phStack.push(phStack.splice(phStack.indexOf(sh), 1)[0]); sh.el.style.zIndex = zTop(); dkTray(); dkFit(sh); }
 function dkFit(sh) { setTimeout(() => { try { if (sh.key === 'carte' && S.map) S.map.invalidateSize(); if (sh.key === 'inat' && window.inatMap) inatMap.invalidateSize(); if (sh.key === 'arbre' && S.tree) { treeClamp(); treeApply(); } } catch (_) { /* rien */ } }, 60); }
-function dkBubble() { document.documentElement.classList.toggle('dk-bubble', phStack.some(x => x.snap)); }
 function dkTray() {
-  dkBubble();
   if (!DESK) return; let t = document.getElementById('dk-tray'); if (!t) { t = document.createElement('div'); t.id = 'dk-tray'; document.body.appendChild(t); t.addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; const sh = phStack.find(x => x.key === b.dataset.k); if (!sh) return; if (sh.min) dkRestore(sh); else if (phSheet === sh) { dkMin(sh); } else dkRestore(sh); }); }
   const wins = phStack.filter(x => x.el.classList.contains('dk-win')); t.hidden = !wins.length;
   t.innerHTML = wins.map(x => { const a = phApp(x.key); return '<button type="button" data-k="' + x.key + '" class="' + (x.min ? 'min' : phSheet === x ? 'on' : '') + '" title="' + esc(x.title || x.key) + '"><span style="color:' + (a ? phCol(x.key) : 'inherit') + '">' + (a ? phIcon(x.key).replace(/width="28" height="28"/, 'width="16" height="16"') : '') + '</span>' + esc(x.title || x.key) + '</button>'; }).join('');
 }
-function dkMin(sh) { if (sh.min) return; sh.min = true; const c = sh.el.querySelector('.ph-card'); const end = () => { sh.el.style.display = 'none'; const rest = phStack.filter(x => !x.min); phSheet = rest[rest.length - 1] || null; dkTray(); }; if (c && c.animate) c.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(40px) scale(.9)' }], { duration: 200, easing: 'ease-in' }).onfinish = end; else end(); }
+function dkMin(sh) { if (sh.min) return; sh.min = true; const c = sh.el.querySelector('.ph-card'), end = () => { sh.el.style.display = 'none'; c.getAnimations().forEach(x => x.cancel()); const rest = phStack.filter(x => !x.min); phSheet = rest[rest.length - 1] || null; dkTray(); }; dkTray(); dkGenie(c, dkTarget(sh, null, true), 'out', end); }
+function dkTheme() {   /* PC : la couleur de la barre Windows suit exactement celle du cadre (plus de boîte qui dépasse) */
+  const m = document.querySelector('meta[name=theme-color]'); if (!m) return; const pr = document.createElement('i'); pr.style.cssText = 'position:fixed;width:0;height:0;background:var(--frame)'; document.body.appendChild(pr); const c = getComputedStyle(pr).backgroundColor; pr.remove();
+  const mm = /(\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(c); if (mm) m.setAttribute('content', '#' + [1, 2, 3].map(i => (+mm[i]).toString(16).padStart(2, '0')).join(''));
+}
+const dkCalm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* zone réservée en haut à droite : les boutons natifs ·· – ▢ ✕ de Windows (ils flottent toujours au-dessus de l'appli) */
+function dkCaption() { try { const w = navigator.windowControlsOverlay; if (w && w.visible) { const r = w.getTitlebarAreaRect(); return { left: r.x + r.width, h: r.height || 40 }; } } catch (_) { /* rien */ } return { left: innerWidth - 150, h: 38 }; }
+/* cible de l'aspiration : l'icône de l'appli (ou la pastille de la barre des tâches) */
+function dkTarget(sh, from, tray) {
+  let n = null; if (tray) n = document.querySelector('#dk-tray [data-k="' + sh.key + '"]'); if (!n && from && document.body.contains(from)) n = from; if (!n) n = document.querySelector('#ph-grid [data-key="' + sh.key + '"] .ph-app-i, #ph-dock [data-key="' + sh.key + '"] .ph-app-i, #ph-grid [data-app="' + sh.key + '"], #ph-dock [data-app="' + sh.key + '"]');
+  if (n) { const r = n.getBoundingClientRect(); if (r.width) return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; } return { x: innerWidth / 2, y: innerHeight - 56 };
+}
+/* effet « génie » de macOS : la fenêtre se pince en entonnoir et est aspirée vers l'icône (ou en sort) */
+function dkGenie(card, t, dir, done) {
+  if (!card.animate || dkCalm()) { if (done) done(); return; }
+  const r = card.getBoundingClientRect(), below = t.y > r.top + r.height / 2;
+  const full = below ? 'polygon(0 0,100% 0,100% 100%,100% 100%,0 100%,0 100%)' : 'polygon(0 0,0 0,100% 0,100% 0,100% 100%,0 100%)';
+  const fun = below ? 'polygon(0 0,100% 0,100% 55%,66% 100%,34% 100%,0 55%)' : 'polygon(0 45%,34% 0,66% 0,100% 45%,100% 100%,0 100%)';
+  card.style.transformOrigin = (t.x - r.left) + 'px ' + (t.y - r.top) + 'px'; card.style.willChange = 'transform, clip-path';
+  const kf = [{ transform: 'scale(1,1)', clipPath: full, opacity: 1, offset: 0 }, { transform: 'scale(.7,.78)', clipPath: fun, opacity: 1, offset: .4 }, { transform: 'scale(.05,.04)', clipPath: fun, opacity: 0, offset: 1 }];
+  const an = card.animate(kf, { duration: dir === 'in' ? 520 : 460, easing: dir === 'in' ? 'cubic-bezier(.2,.85,.25,1)' : 'cubic-bezier(.5,0,.85,.5)', direction: dir === 'in' ? 'reverse' : 'normal', fill: dir === 'in' ? 'none' : 'forwards' });
+  const fin = () => { card.style.willChange = ''; card.style.transformOrigin = ''; if (done) done(); }; an.onfinish = fin; an.oncancel = fin;
+}
 function dkWin(me, card, el, title, o) {
-  me.title = title; const k = me.key, sz = DK_SIZE[k] || [520, 600], W = innerWidth, H = innerHeight, sv = BD && BD.ui && BD.ui.win && BD.ui.win[k];
-  let w = sv ? sv.w : sz[0], h = sv ? sv.h : sz[1]; w = Math.min(w, W - 20); h = Math.min(h, H - 70);
-  const n = dkN++ % 6; /* cascade */ let x = sv ? sv.x : Math.round((W - w) / 2 + (n - 2) * 40), y = sv ? sv.y : Math.round((H - h) / 2 - 20 + (n - 2) * 34);
-  const place = () => { x = Math.max(-w + 120, Math.min(innerWidth - 120, x)); y = Math.max(0, Math.min(innerHeight - 44, y)); Object.assign(card.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); };
+  me.title = title; const k = me.key, sz = DK_SIZE[k] || [520, 600], sv = BD && BD.ui && BD.ui.win && BD.ui.win[k];
+  let w = sv ? sv.w : sz[0], h = sv ? sv.h : sz[1]; w = Math.min(w, innerWidth - 20); h = Math.min(h, innerHeight - 70);
+  const n = dkN++ % 6; let x = sv ? sv.x : Math.round((innerWidth - w) / 2 + (n - 2) * 40), y = sv ? sv.y : Math.round((innerHeight - h) / 2 - 20 + (n - 2) * 34);
+  const place = () => { x = Math.max(-w + 120, Math.min(innerWidth - 120, x)); y = Math.max(0, Math.min(innerHeight - 44, y)); const cp = dkCaption(); const ovl = y < cp.h && x + w > cp.left ? Math.round(x + w - cp.left) : 0;   /* les boutons de la fenêtre se décalent pour ne jamais passer sous ceux de Windows */
+    card.style.setProperty('--ovl', ovl + 'px'); Object.assign(card.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); };
   place(); const save = () => { if (!BD) return; BD.ui.win = BD.ui.win || {}; BD.ui.win[k] = { x, y, w, h }; bdSave(); };
   const focus = () => { if (phSheet !== me) { phSheet = me; phStack.push(phStack.splice(phStack.indexOf(me), 1)[0]); dkTray(); } el.style.zIndex = zTop(); };
   card.addEventListener('pointerdown', focus, true);
-  const hd = card.querySelector('.ph-head'); let drag = null;
-  const rectOf = z => { const W = innerWidth, H = innerHeight, m = 8, hw = Math.round(W / 2 - m * 1.5), hh = Math.round(H / 2 - m * 1.5); return { full: [m, m, W - 2 * m, H - 2 * m], l: [m, m, hw, H - 2 * m], r: [W - m - hw, m, hw, H - 2 * m], tl: [m, m, hw, hh], tr: [W - m - hw, m, hw, hh], bl: [m, H - m - hh, hw, hh], br: [W - m - hw, H - m - hh, hw, hh] }[z]; };
-  const BAND = 110, COMMIT = 0.5;
-  const zoneAt = (px, py) => {   /* zone visée + « force » (0 = loin du bord, 1 = collé au bord) */
-    const W = innerWidth, H = innerHeight, dl = px, dr = W - px, dt = py, db = H - py, nl = dl < BAND, nr = dr < BAND, nt = dt < BAND, nb = db < BAND, k = d => 1 - Math.max(0, d) / BAND;
-    if (nt && nl) return { z: 'tl', t: Math.min(k(dt), k(dl)) }; if (nt && nr) return { z: 'tr', t: Math.min(k(dt), k(dr)) };
-    if (nb && nl) return { z: 'bl', t: Math.min(k(db), k(dl)) }; if (nb && nr) return { z: 'br', t: Math.min(k(db), k(dr)) };
-    if (nl) return { z: 'l', t: k(dl) }; if (nr) return { z: 'r', t: k(dr) }; if (nt) return { z: 'full', t: k(dt) }; return { z: null, t: 0 }; };
-  const ease = t => t * t * (3 - 2 * t), lerp = (a, b, t) => a + (b - a) * t;
-  let zone = null, zt = 0, zones = null; const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const showZones = on => {   /* mode bulle : les zones libres apparaissent en filigrane pendant le déplacement */
-    if (!on) { if (zones) { zones.remove(); zones = null; } return; } if (zones || !document.documentElement.classList.contains('dk-bubble')) return;
-    zones = document.createElement('div'); zones.className = 'dk-zones'; zones.style.zIndex = zTop() - 1; ['l', 'r'].forEach(z => { const r = rectOf(z), i = document.createElement('i'); Object.assign(i.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' }); zones.appendChild(i); }); document.body.appendChild(zones); };
-  const morph = () => {   /* la fenêtre elle-même se déforme en temps réel vers la zone, comme un bloc d'eau qu'on pousse */
-    if (!zone || zt <= 0) { place(); return; } const r = rectOf(zone), e = ease(Math.min(1, zt)); place();
-    Object.assign(card.style, { left: lerp(x, r[0], e) + 'px', top: lerp(y, r[1], e) + 'px', width: lerp(w, r[2], e) + 'px', height: lerp(h, r[3], e) + 'px' }); card.classList.toggle('melt', e > .05); };
-  let pre = null;   /* taille avant d'être collée à un bord */
-  hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max,.dk-min') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y, on: false }; hd.setPointerCapture(e.pointerId); });
-  hd.addEventListener('pointermove', e => {
-    if (!drag) return; if (!drag.on) { if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 4) return; drag.on = true; card.classList.add('moving'); showZones(true);
-      if (me.snap || full) { const q = me.snap ? pre : full, rx = (e.clientX - x) / w; if (q) { w = q.w; h = q.h; } me.snap = null; full = null; card.classList.remove('full'); dkBubble(); drag.x = Math.round(e.clientX - w * Math.max(.1, Math.min(.9, rx))); drag.y = Math.max(0, e.clientY - 20); drag.sx = e.clientX; drag.sy = e.clientY; } else pre = { w, h }; }
-    x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; const q = zoneAt(e.clientX, e.clientY); zone = q.z; zt = q.t; morph();
-  });
-  const up = () => { if (!drag) return; const was = drag.on; drag = null; card.classList.remove('moving'); showZones(false); const z = zone, t = zt; zone = null; zt = 0;
-    if (was && z && t >= COMMIT) { const r = rectOf(z); if (z === 'full') { full = { x, y, w: pre ? pre.w : w, h: pre ? pre.h : h }; card.classList.add('full'); } else { me.snap = z; me.snapT = Date.now(); }
-      if (!calm) card.classList.add('snapping'); [x, y, w, h] = r; place(); card.classList.remove('melt'); dkBubble(); setTimeout(() => { card.classList.remove('snapping'); dkFit(me); }, 480); }
-    else { if (!calm && card.classList.contains('melt')) card.classList.add('snapping'); card.classList.remove('melt'); place(); setTimeout(() => card.classList.remove('snapping'), 480); }
-    save(); };
-  hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
-  let full = null; const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { if (me.snap) { me.snap = null; ({ w, h } = pre || { w, h }); } full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); dkFit(me); };
-  hd.addEventListener('dblclick', e => { if (!e.target.closest('.ph-x')) toggle(); });
-  const mx = document.createElement('button'); mx.type = 'button'; mx.className = 'dk-max'; mx.setAttribute('aria-label', 'Agrandir'); mx.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>'; mx.addEventListener('click', toggle); const mn = document.createElement('button'); mn.type = 'button'; mn.className = 'dk-max dk-min'; mn.setAttribute('aria-label', 'Réduire'); mn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 17h12"/></svg>'; mn.addEventListener('click', () => dkMin(me)); hd.insertBefore(mn, hd.querySelector('.ph-x')); hd.insertBefore(mx, hd.querySelector('.ph-x')); dkTray();
+  const hd = card.querySelector('.ph-head'); let drag = null, full = null;
+  hd.addEventListener('pointerdown', e => { if (e.target.closest('.ph-x,.dk-max,.dk-min') || e.button > 0) return; drag = { sx: e.clientX, sy: e.clientY, x, y }; hd.setPointerCapture(e.pointerId); card.classList.add('moving'); });
+  hd.addEventListener('pointermove', e => { if (!drag) return; x = drag.x + e.clientX - drag.sx; y = drag.y + e.clientY - drag.sy; place(); });
+  const up = () => { if (!drag) return; drag = null; card.classList.remove('moving'); save(); }; hd.addEventListener('pointerup', up); hd.addEventListener('pointercancel', up);
+  const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); dkFit(me); save(); };
+  hd.addEventListener('dblclick', e => { if (!e.target.closest('.ph-x,.dk-max,.dk-min')) toggle(); });
+  const mk = (cls, lab, svg, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dk-b ' + cls; b.setAttribute('aria-label', lab); b.title = lab; b.innerHTML = svg; b.addEventListener('click', fn); return b; };
+  const xb = hd.querySelector('.ph-x'); xb.classList.add('dk-b', 'dk-close'); xb.title = 'Fermer';
+  hd.insertBefore(mk('dk-min', 'Réduire', '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 17h12"/></svg>', () => dkMin(me)), xb);
+  hd.insertBefore(mk('dk-max', 'Agrandir', '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>', toggle), xb);
   const rz = document.createElement('i'); rz.className = 'dk-rz'; card.appendChild(rz); let rs = null;
-  rz.addEventListener('pointerdown', e => { me.snap = null; dkBubble(); rs = { sx: e.clientX, sy: e.clientY, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
+  rz.addEventListener('pointerdown', e => { rs = { sx: e.clientX, sy: e.clientY, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
   rz.addEventListener('pointermove', e => { if (!rs) return; w = Math.max(300, rs.w + e.clientX - rs.sx); h = Math.max(220, rs.h + e.clientY - rs.sy); place(); });
   const ru = () => { if (!rs) return; rs = null; card.classList.remove('moving'); save(); dkFit(me); }; rz.addEventListener('pointerup', ru); rz.addEventListener('pointercancel', ru);
-  addEventListener('resize', () => { if (!card.isConnected) return; if (me.snap) [x, y, w, h] = rectOf(me.snap); place(); });
+  addEventListener('resize', () => { if (card.isConnected) place(); });
+  dkTray();
 }
 /* effet élastique : si la fenêtre ne peut pas défiler (ou arrive au bout), c'est la fenêtre entière qui glisse un peu, avec de la résistance, puis revient */
 function phElastic(el) {
@@ -6180,7 +6299,8 @@ function phClose(now, which) {
   const s = which || phSheet; if (!s || phStack.indexOf(s) < 0) return; phStack.splice(phStack.indexOf(s), 1); if (phSheet === s) phSheet = phStack[phStack.length - 1] || null;
   const done = () => { if (s.mo) s.mo.disconnect(); const bdx = $('#bd-board'); if (bdx) { bdx.style.top = ''; bdx.style.height = ''; } s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (!phStack.length) document.documentElement.classList.remove('ph-open'); if (s.onClose) s.onClose(); dkTray(); };
   const card = s.el.querySelector('.ph-card'), back = s.el.querySelector('.ph-back');
-  if (!now && card && card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); const f = phFrom(card, s.from && document.body.contains(s.from) ? s.from : null); card.animate([{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 1, offset: .55 }, { opacity: 0, transform: f }], { duration: 340, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = done; }
+  if (!now && card && s.el.classList.contains('dk-win') && !s.min && card.animate && !dkCalm()) { s.el.style.pointerEvents = 'none'; dkGenie(card, dkTarget(s, s.from), 'out', done); }
+  else if (!now && card && card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); const f = phFrom(card, s.from && document.body.contains(s.from) ? s.from : null); card.animate([{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 1, offset: .55 }, { opacity: 0, transform: f }], { duration: 340, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = done; }
   else done();
 }
 function phWeather(from) {
@@ -6228,7 +6348,7 @@ function phGridRender() {
   if (dk) dk.innerHTML = L.items.map((it, i) => ({ it, i, sl: L.slot[phKey(it)] })).filter(o => o.sl >= 1000).sort((a, b) => a.sl - b.sl).map(o => html(o.it, o.i)).join('');
   try { phLightIcon(BD.cities[bdSel], new Date()); phWxLabel(); } catch (_) { /* rien */ }
 }
-function phWxLabel() { const n = document.querySelector('#phi-wx'); if (!n || !BD) return; const c = BD.cities[bdSel], t = c && c._d && c._d.current; n.parentNode.querySelector('.ph-app-n').textContent = t ? Math.round(t.temperature_2m) + '° ' + c.name : 'Météo'; }
+function phWxLabel() { try { dkWidgets(); } catch (_) { /* rien */ } const n = document.querySelector('#phi-wx'); if (!n || !BD) return; const c = BD.cities[bdSel], t = c && c._d && c._d.current; n.parentNode.querySelector('.ph-app-n').textContent = t ? Math.round(t.temperature_2m) + '° ' + c.name : 'Météo'; }
 function phCellAt(x, y) {
   const G = phGeom(), g = $('#ph-grid'), dk = $('#ph-dock'), dr = dk.getBoundingClientRect();
   if (y > dr.top - 6) { const cw = dr.width / 4; let c = Math.max(0, Math.min(3, Math.floor((x - dr.left) / cw))); return { dock: true, idx: 1000 + c, x: dr.left + (c + .5) * cw, y: dr.top + dr.height / 2, cw, rh: dr.height, left: dr.left + c * cw, top: dr.top }; }
@@ -6787,7 +6907,7 @@ function bdBind() {
     else if (k === 'wx-toggle') { BD.ui.wxOpen = !BD.ui.wxOpen; bdSave(); renderWeather(); setTimeout(() => bdAutoH('wx'), 700); }
     else if (k === 'mod-reset') { BD.ui.pos = null; bdSave(); bdAuto(true); }
     else if (k === 'city-add') cityForm();
-    else if (k === 'wx-day') { bdWxDay = +a.dataset.i; renderWxDetail(); }
+    else if (k === 'wx-day') { bdWxDay = +a.dataset.i; bdWxK = null; renderWxDetail(); }
     else if (k === 'cal-prev') { bdMonth.m--; if (bdMonth.m < 0) { bdMonth.m = 11; bdMonth.y--; } renderCalendar(); }
     else if (k === 'cal-next') { bdMonth.m++; if (bdMonth.m > 11) { bdMonth.m = 0; bdMonth.y++; } renderCalendar(); }
     else if (k === 'day') outForm({ date: a.dataset.d });
@@ -6818,7 +6938,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-15.91';
+const ENC_VERSION = '2026-12-16.92';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
