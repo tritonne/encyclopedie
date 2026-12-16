@@ -2775,12 +2775,12 @@ html.desk .dk-win #view-arbre.dk-embed{-webkit-mask-image:none;mask-image:none}
 .grid.rows .dex-photo .qico svg{width:56%;height:56%}
 html.desk .dk-win .view.dk-embed .page{padding-right:20px!important;padding-bottom:30px}
 /* — accueil : petite fenêtre centrée qui apparaît en douceur, fond doux sans taches */
-html.desk #home{background:radial-gradient(1300px 820px at 50% 38%,color-mix(in srgb,var(--teal) 16%,var(--frame)),var(--frame) 72%);cursor:default}
-html.desk #home .home-art,html.desk #home .home-bg,html.desk #home .home-rip{display:none!important}
-html.desk #home::before{display:none}
-html.desk #home:not(.leave) .home-in{animation:dkCard .9s cubic-bezier(.2,1,.3,1) both}
+#home{background:radial-gradient(1300px 820px at 50% 38%,color-mix(in srgb,var(--teal) 16%,var(--frame)),var(--frame) 72%);cursor:default}
+#home .home-art,#home .home-bg,#home .home-rip{display:none!important}
+#home::before{display:none}
+#home:not(.leave) .home-in{animation:dkCard .9s cubic-bezier(.2,1,.3,1) both}
 @keyframes dkCard{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-html.desk #home .home-swipe{bottom:44px}
+#home .home-swipe{bottom:44px}
 
 /* ===== v93 ===== */
 html.desk{--frame:#050807}
@@ -2814,10 +2814,17 @@ html.desk .cad-tools{z-index:99500}
 .dk-win[data-sheet=inmap] .in-mapbox>.bd-note{display:none}
 html.desk .grid:not(.rows) .quest .q-txt{display:none}
 .qico{color:var(--ac,#d08a3c)}
-html.desk .sh-cover .qico{position:absolute;inset:0;display:grid;place-items:center}
-html.desk .sh-cover .qico svg{width:34%;height:34%}
-html.desk .fold-ico .qico{position:absolute;inset:0;display:grid;place-items:center}
-html.desk .fold-ico .qico svg{width:44%;height:44%}
+html.phone .sh-cover .qico,html.desk .sh-cover .qico{position:absolute;inset:0;display:grid;place-items:center}
+html.phone .sh-cover .qico svg,html.desk .sh-cover .qico svg{width:34%;height:34%}
+html.phone .fold-ico .qico,html.desk .fold-ico .qico{position:absolute;inset:0;display:grid;place-items:center}
+html.phone .fold-ico .qico svg,html.desk .fold-ico .qico svg{width:44%;height:44%}
+
+/* PC : les widgets et post-it n'apparaissent qu'une fois le bureau ouvert */
+html.desk:has(#home:not([hidden]):not(.leave)) #dk-wxw,html.desk:has(#home:not([hidden]):not(.leave)) #bd-board,html.desk:has(#home:not([hidden]):not(.leave)) #dk-pi-add{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+html.desk #dk-wxw,html.desk #bd-board,html.desk #dk-pi-add{transition:opacity .5s ease .15s,visibility 0s}
+/* téléphone : même icône « ? » que le dock */
+html.phone .qico{position:absolute;inset:0;display:grid;place-items:center}
+html.phone .qico svg{width:46%;height:46%}
 </style>
 </head>
 <body>
@@ -3407,12 +3414,12 @@ const cadOf = p => (p && (cadLocal()[p.key] || p.cad)) || null;
 const cadStyle = c => c ? 'object-position:' + c[0] + '% ' + c[1] + '%' + ((c[2] || 1) > 1.01 ? ';transform:scale(' + c[2] + ');transform-origin:' + c[0] + '% ' + c[1] + '%' : '') : '';
 const cadAttr = p => { const c = cadOf(p); return c ? ' style="' + cadStyle(c) + '"' : ''; };
 const cadApply = (img, c) => { img.style.objectPosition = c ? c[0] + '% ' + c[1] + '%' : ''; img.style.transform = c && (c[2] || 1) > 1.01 ? 'scale(' + c[2] + ')' : ''; img.style.transformOrigin = c ? c[0] + '% ' + c[1] + '%' : ''; };
-const noPic = g => DESK ? '<span class="qico" style="color:' + phCol('especes') + '" aria-hidden="true">' + PH_ICO.help.replace(/width="28" height="28"/, 'width="100%" height="100%"') + '</span>' : '<span aria-hidden="true">' + groupIcon(g) + '</span>';
+const noPic = g => true ? '<span class="qico" style="color:' + phCol('especes') + '" aria-hidden="true">' + PH_ICO.help.replace(/width="28" height="28"/, 'width="100%" height="100%"') + '</span>' : '<span aria-hidden="true">' + groupIcon(g) + '</span>';
 const noPicBg = () => 'color-mix(in srgb, ' + phCol('especes') + ' 20%, var(--paper))';
 function speciesArt(sp) {
   const cov = coverFor(sp);
   if (cov) return { color: groupColor(sp.group), html: cropImg(cov.url, 'alt=""' + cadAttr(cov.p)), cov, undiscovered: false };
-  if (DESK && !cov) return { color: noPicBg(), html: noPic(sp.group), cov: null, undiscovered: false, qm: true };
+  if (!cov) return { color: noPicBg(), html: noPic(sp.group), cov: null, undiscovered: false, qm: true };
   if (!sp.obs.length) {
     const u = undiscoveredURL(sp.group);
     if (u) return { color: 'var(--soft)', html: '<img loading="lazy" src="' + u + '" alt="" class="silhouette">', cov: null, undiscovered: true };
@@ -4236,10 +4243,10 @@ function renderSpecies() {
     const reps = items.map(arr => coverOf(arr)).map((u, k) => ({ u, k })).sort((p, q) => (!p.u) - (!q.u) || p.k - q.k).slice(0, 3);
     const n = Math.max(1, Math.min(3, items.length));
     const img = c => c ? cropImg(c.url, 'alt=""' + cadAttr(c.p)) : '';
-    const front = reps[0] && reps[0].u ? img(reps[0].u) : '<span class="fold-ico" aria-hidden="true">' + (DESK ? noPic(dom) : groupIcon(dom)) + '</span>';
+    const front = reps[0] && reps[0].u ? img(reps[0].u) : '<span class="fold-ico" aria-hidden="true">' + noPic(dom) + '</span>';
     const back = [2, 3].filter(L_ => n >= L_).map(L_ => '<span class="fold-l fold-l' + L_ + '">' + (reps[L_ - 1] ? img(reps[L_ - 1].u) : '') + '</span>').join('');
     return '<button class="fold" type="button" style="--i:' + Math.min(i, 14) + ';--g:' + col + '" data-action="dex-open" data-k="' + i + '">' + back +
-      '<span class="fold-card"><span class="fold-pic"' + (DESK && !(reps[0] && reps[0].u) ? ' style="background:' + noPicBg() + '"' : '') + '>' + front + '</span>' +
+      '<span class="fold-card"><span class="fold-pic"' + (!(reps[0] && reps[0].u) ? ' style="background:' + noPicBg() + '"' : '') + '>' + front + '</span>' +
       '<span class="fold-body"><small>' + esc(f.rank) + '</small><span class="fold-name">' + esc(f.name) + '</span>' +
       '<span class="fold-meta">' + plural(f.arr.length, 'espèce', 'espèces') + (els.size > 1 ? ' · ' + els.size + ' dossiers' : '') + '</span></span></span></button>';
   }).join('');
@@ -6979,7 +6986,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-16.95';
+const ENC_VERSION = '2026-12-16.96';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
