@@ -2770,7 +2770,7 @@ html.desk .dk-win .grid:not(.rows) .fold-l3{left:8px;top:8px;right:0;bottom:0}
 html.desk .dk-win .grid:not(.rows) .dex-photo{font-size:1.6rem}
 html.desk .dk-win #view-especes.dk-embed,html.desk .dk-win #view-arbre.dk-embed{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 34px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30px,#000 calc(100% - 34px),transparent 100%)}
 html.desk .dk-win #view-arbre.dk-embed{-webkit-mask-image:none;mask-image:none}
-.dex-photo .qico,.fold-ico .qico{position:absolute;inset:0;display:grid;place-items:center;color:#d98a1f}
+.dex-photo .qico,.fold-ico .qico{position:absolute;inset:0;display:grid;place-items:center;}
 .qico svg{width:52%;height:52%}
 .grid.rows .dex-photo .qico svg{width:56%;height:56%}
 html.desk .dk-win .view.dk-embed .page{padding-right:20px!important;padding-bottom:30px}
@@ -2809,6 +2809,13 @@ html.desk body.pwa header.top{top:0!important;left:0!important;right:0!important
 html.desk #dk-tray{top:64px}
 html.desk body.pwa header.top{position:fixed!important;z-index:1000;pointer-events:none}
 html.desk body.pwa header.top .brand{pointer-events:auto}
+/* ===== v94 ===== */
+html.desk .cad-tools{z-index:99500}
+.dk-win[data-sheet=inmap] .in-mapbox>.bd-note{display:none}
+html.desk .grid:not(.rows) .quest .q-txt{display:none}
+.qico{color:var(--ac,#d08a3c)}
+html.desk .sh-cover .qico{position:absolute;inset:0;display:grid;place-items:center}
+html.desk .sh-cover .qico svg{width:34%;height:34%}
 </style>
 </head>
 <body>
@@ -3398,10 +3405,12 @@ const cadOf = p => (p && (cadLocal()[p.key] || p.cad)) || null;
 const cadStyle = c => c ? 'object-position:' + c[0] + '% ' + c[1] + '%' + ((c[2] || 1) > 1.01 ? ';transform:scale(' + c[2] + ');transform-origin:' + c[0] + '% ' + c[1] + '%' : '') : '';
 const cadAttr = p => { const c = cadOf(p); return c ? ' style="' + cadStyle(c) + '"' : ''; };
 const cadApply = (img, c) => { img.style.objectPosition = c ? c[0] + '% ' + c[1] + '%' : ''; img.style.transform = c && (c[2] || 1) > 1.01 ? 'scale(' + c[2] + ')' : ''; img.style.transformOrigin = c ? c[0] + '% ' + c[1] + '%' : ''; };
-const noPic = g => DESK ? '<span class="qico" aria-hidden="true">' + PH_ICO.help.replace(/width="28" height="28"/, 'width="100%" height="100%"') + '</span>' : '<span aria-hidden="true">' + groupIcon(g) + '</span>';
+const noPic = g => DESK ? '<span class="qico" style="color:' + phCol('especes') + '" aria-hidden="true">' + PH_ICO.help.replace(/width="28" height="28"/, 'width="100%" height="100%"') + '</span>' : '<span aria-hidden="true">' + groupIcon(g) + '</span>';
+const noPicBg = () => 'color-mix(in srgb, ' + phCol('especes') + ' 20%, var(--paper))';
 function speciesArt(sp) {
   const cov = coverFor(sp);
   if (cov) return { color: groupColor(sp.group), html: cropImg(cov.url, 'alt=""' + cadAttr(cov.p)), cov, undiscovered: false };
+  if (DESK && !cov) return { color: noPicBg(), html: noPic(sp.group), cov: null, undiscovered: false, qm: true };
   if (!sp.obs.length) {
     const u = undiscoveredURL(sp.group);
     if (u) return { color: 'var(--soft)', html: '<img loading="lazy" src="' + u + '" alt="" class="silhouette">', cov: null, undiscovered: true };
@@ -6968,7 +6977,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-16.93';
+const ENC_VERSION = '2026-12-16.94';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
