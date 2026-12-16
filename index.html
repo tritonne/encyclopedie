@@ -2340,7 +2340,7 @@ html.phone #home::before{background:color-mix(in srgb,var(--mist) 68%,transparen
 .ph-ic{position:relative;width:40px;height:40px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink2);display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .2s var(--ease-pop,ease),color .2s,border-color .2s}
 .ph-ic:active{transform:scale(.9)}
 #ph-quest{color:#c99a1c}#ph-light{color:#d9892b}#ph-light.night{color:#7a86c9}
-.ph-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--teal);color:#fff;font:600 .66rem/17px inherit;font-style:normal;text-align:center;padding:0 4px}
+.ph-badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--teal);color:#fff;font-family:inherit;font-weight:600;font-size:.62rem;line-height:1;font-style:normal;display:grid;place-items:center;padding:0 4px;box-sizing:border-box}
 .ph-tile{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 0;padding:14px 14px;border-radius:18px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-align:left;cursor:pointer;transition:transform .2s}
 .ph-tile:active{transform:scale(.98)}
 .ph-tile-i{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:color-mix(in srgb,var(--g-grn,#a9d9a9) 55%,var(--paper));color:var(--tealD)}
@@ -2676,8 +2676,6 @@ html.desk .ph-home{display:none}
 .dk-win .ph-head{justify-content:flex-start}
 .dk-win .ph-head h3{flex:1}
 .dk-win .ph-x:hover,.dk-max:hover{background:color-mix(in srgb,var(--ink) 14%,var(--tint))}
-.dk-rz{position:absolute;right:0;bottom:0;width:20px;height:20px;cursor:nwse-resize;touch-action:none}
-.dk-rz::after{content:"";position:absolute;right:6px;bottom:6px;width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);opacity:.45;border-radius:0 0 3px 0}
 .dk-win .ph-card.full{border-radius:14px}
 .sy{display:flex;flex-direction:column;gap:8px;padding-bottom:6px}
 .sy-l{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--ink2)}
@@ -2780,12 +2778,37 @@ html.desk .dk-win .view.dk-embed .page{padding-right:20px!important;padding-bott
 html.desk #home{background:radial-gradient(1300px 820px at 50% 38%,color-mix(in srgb,var(--teal) 16%,var(--frame)),var(--frame) 72%);cursor:default}
 html.desk #home .home-art,html.desk #home .home-bg,html.desk #home .home-rip{display:none!important}
 html.desk #home::before{display:none}
-html.desk #home .home-in{width:min(520px,88vw);padding:46px 52px 40px;border-radius:44px;background:color-mix(in srgb,var(--mist) 82%,transparent);border:1px solid var(--line);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);box-shadow:0 30px 90px rgba(0,0,0,.35)}
 html.desk #home:not(.leave) .home-in{animation:dkCard .9s cubic-bezier(.2,1,.3,1) both}
-@keyframes dkCard{from{opacity:0;transform:translateY(18px) scale(.9);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
-html.desk #home.leave{transform:none;transition:opacity .55s ease,visibility 0s .55s}
-html.desk #home.leave .home-in{transform:scale(.92) translateY(10px);transition:transform .55s ease}
+@keyframes dkCard{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
 html.desk #home .home-swipe{bottom:44px}
+
+/* ===== v93 ===== */
+html.desk{--frame:#050807}
+html.desk body.pwa #app{border-radius:44px!important;overflow:hidden}
+.dk-rz{position:absolute;z-index:5;touch-action:none;background:transparent}
+.dk-r-n,.dk-r-s{left:22px;right:22px;height:8px;cursor:ns-resize}.dk-r-n{top:-3px}.dk-r-s{bottom:-3px}
+.dk-r-e,.dk-r-w{top:22px;bottom:22px;width:8px;cursor:ew-resize}.dk-r-e{right:-3px}.dk-r-w{left:-3px}
+.dk-r-ne,.dk-r-nw,.dk-r-se,.dk-r-sw{width:24px;height:24px}
+.dk-r-ne{top:-4px;right:-4px;cursor:nesw-resize}.dk-r-sw{bottom:-4px;left:-4px;cursor:nesw-resize}
+.dk-r-nw{top:-4px;left:-4px;cursor:nwse-resize}.dk-r-se{bottom:-4px;right:-4px;cursor:nwse-resize}
+.dk-win .ph-card.full .dk-rz{display:none}
+.dk-win .dk-b{padding:0;line-height:0;font-size:0}
+.dk-win .dk-b svg{display:block;margin:auto;flex:none}
+#dk-tray{z-index:1500}
+#dk-wxw{z-index:1500}
+.dk-w{width:164px}
+#dk-pi-add{position:fixed;right:26px;bottom:26px;z-index:1400;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;background:#f2d96a;color:#4a3d12;box-shadow:0 8px 22px rgba(0,0,0,.4),inset 0 -3px 0 rgba(0,0,0,.08);cursor:pointer;transition:transform .2s cubic-bezier(.2,1.4,.3,1)}
+#dk-pi-add:hover{transform:scale(1.1) rotate(90deg)}#dk-pi-add:active{transform:scale(.94)}
+html.desk .board{z-index:600}
+.dk-win[data-sheet=carte] .view.mapview.dk-embed.sidehid{column-gap:0}
+.dk-win[data-sheet=inmap] .ph-body{display:flex;flex-direction:column;padding:0 16px 16px;overflow:hidden}
+.dk-win[data-sheet=inmap] .in-mapbox{flex:1;min-height:0;display:flex;flex-direction:column;position:static}
+.dk-win[data-sheet=inmap] .in-mapbox .in-map{flex:1;height:auto!important;min-height:200px;border-radius:18px}
+html.desk body.pwa #app{margin:50px 6px 6px!important;height:calc(100vh - 56px)!important}
+html.desk body.pwa header.top{top:0!important;left:0!important;right:0!important;height:50px!important;border-radius:0!important;background:transparent!important}
+html.desk #dk-tray{top:64px}
+html.desk body.pwa header.top{position:fixed!important;z-index:1000;pointer-events:none}
+html.desk body.pwa header.top .brand{pointer-events:auto}
 </style>
 </head>
 <body>
@@ -5867,26 +5890,27 @@ function renderWxDetail() {
   const sel = DESK ? (bdWxK != null ? bdWxK : (bdWxDay === 0 ? nowK : Math.max(0, d.hourly.time.findIndex(t => t.slice(0, 10) === day && t.slice(11, 13) === '12')))) : -1;
   const tabs = days.map((x, i) => '<button type="button" class="' + (i === bdWxDay ? 'on' : '') + '" data-bd="wx-day" data-i="' + i + '">' + (i === 0 ? 'Aujourd\'hui' : i === 1 ? 'Demain' : capFirst(bdFmt(x, { weekday: 'long' }))) + '</button>').join('');
   const i = days.indexOf(day), lab = k => capFirst(bdFmt(d.hourly.time[k].slice(0, 10), { weekday: 'long' })) + ' · ' + d.hourly.time[k].slice(11, 13) + ' h';
-  const slider = DESK ? '<div class="wx-slide"><span class="wx-sl-a">Maintenant</span><input type="range" id="wx-sl" min="' + nowK + '" max="' + lastK + '" value="' + sel + '" step="1" aria-label="Avancer dans le temps"><span class="wx-sl-b" id="wx-sl-l">' + lab(sel) + '</span></div>' : '';
-  box.innerHTML = '<div class="wx-head"><div><strong title="Double-clic : réduire en widget">' + esc(c.name) + '</strong><span id="wx-sub">' + wxSub(d, days, i) + '</span></div><div class="tseg">' + tabs + '</div></div>' + slider + '<div class="wx-hours" id="wx-hours">' + wxHours(d, day, nowH, sel) + '</div>' + (d._old ? '<div class="bd-note">Pas de connexion : données du ' + new Date(d._old).toLocaleString('fr-FR') + '.</div>' : '');
+  const dFirst = d.hourly.time.findIndex(t => t.slice(0, 10) === day), dLast = d.hourly.time.map(t => t.slice(0, 10)).lastIndexOf(day), sMin = bdWxDay === 0 ? nowK : dFirst;
+  const slider = DESK ? '<div class="wx-slide"><span class="wx-sl-a">' + (bdWxDay === 0 ? 'Maintenant' : d.hourly.time[sMin].slice(11, 13) + ' h') + '</span><input type="range" id="wx-sl" min="' + sMin + '" max="' + dLast + '" value="' + Math.max(sMin, Math.min(dLast, sel)) + '" step="1" aria-label="Faire défiler la journée"><span class="wx-sl-b" id="wx-sl-l">' + lab(Math.max(sMin, Math.min(dLast, sel))) + '</span></div>' : '';
+  box.innerHTML = '<div class="wx-head"><div><strong >' + esc(c.name) + '</strong><span id="wx-sub">' + wxSub(d, days, i) + '</span></div><div class="tseg">' + tabs + '</div></div>' + slider + '<div class="wx-hours" id="wx-hours">' + wxHours(d, day, nowH, sel) + '</div>' + (d._old ? '<div class="bd-note">Pas de connexion : données du ' + new Date(d._old).toLocaleString('fr-FR') + '.</div>' : '');
   const center = () => { const cur = box.querySelector(DESK ? '.wx-h.sel' : '.wx-h.now'), sc = $('#wx-hours'); if (cur && sc) sc.scrollTo({ left: Math.max(0, cur.offsetLeft - sc.clientWidth / 2 + cur.offsetWidth / 2), behavior: 'auto' }); }; center();
   const sl = box.querySelector('#wx-sl');
-  if (sl) sl.addEventListener('input', () => {   /* le curseur fait glisser le temps, jour après jour */
-    const k = +sl.value; bdWxK = k; const dd = d.hourly.time[k].slice(0, 10), di = days.indexOf(dd); box.querySelector('#wx-sl-l').textContent = lab(k);
-    if (di !== bdWxDay) { bdWxDay = di; box.querySelectorAll('.tseg button').forEach((b, j) => b.classList.toggle('on', j === di)); box.querySelector('#wx-hours').innerHTML = wxHours(d, dd, nowH, k); box.querySelector('#wx-sub').textContent = wxSub(d, days, di); }
-    else box.querySelectorAll('.wx-h').forEach(h => h.classList.toggle('sel', +h.dataset.k === k));
+  if (sl) sl.addEventListener('input', () => {   /* le curseur ne parcourt que la journée choisie */
+    const k = +sl.value; bdWxK = k; box.querySelector('#wx-sl-l').textContent = lab(k);
+    box.querySelectorAll('.wx-h').forEach(h => h.classList.toggle('sel', +h.dataset.k === k));
     const cur = box.querySelector('.wx-h.sel'), sc = $('#wx-hours'); if (cur && sc) sc.scrollTo({ left: Math.max(0, cur.offsetLeft - sc.clientWidth / 2 + cur.offsetWidth / 2), behavior: 'auto' });
   });
+
 }
 /* PC : double-clic sur le nom de la ville → la fenêtre se réduit en petit widget sobre posé sur le bureau ; double-clic sur le widget → la fenêtre revient */
 function dkWidgets() {
   if (!DESK || !BD) return; let box = document.getElementById('dk-wxw'); if (!box) { box = document.createElement('div'); box.id = 'dk-wxw'; document.body.appendChild(box); }
   const W = BD.ui.wxw || {}, names = Object.keys(W).filter(n => BD.cities.some(c => c.name === n));
   box.innerHTML = names.map(n => { const c = BD.cities.find(x => x.name === n), d = c._d, cur = d && d.current; let nx = ''; if (d && cur) { let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; nx = [2, 4, 6].map(o => { const j = Math.min(k + o, d.hourly.time.length - 1); return '<span><small>' + d.hourly.time[j].slice(11, 13) + ' h</small>' + wxIcon(d.hourly.weather_code[j], !!d.hourly.is_day[j], 20) + '<b>' + Math.round(d.hourly.temperature_2m[j]) + '°</b></span>'; }).join(''); }
-    const p = W[n]; return '<div class="dk-w" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(n) + '</div><div class="dk-wm">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 44) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div><div class="dk-wl">' + (cur ? WX_LAB(cur.weather_code) : 'Météo indisponible') + '</div><div class="dk-wf">' + nx + '</div></div>'; }).join('');
+    const p = W[n]; return '<div class="dk-w" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(n) + '</div><div class="dk-wm">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 44) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div><div class="dk-wl">' + (cur ? WX_LAB(cur.weather_code) : 'Météo indisponible') + '</div></div>'; }).join('');
 }
 function dkWxToWidget(city) {
-  BD.ui.wxw = BD.ui.wxw || {}; const n = Object.keys(BD.ui.wxw).length; if (!BD.ui.wxw[city]) BD.ui.wxw[city] = { x: Math.max(20, innerWidth - 230 - (n % 3) * 20), y: 170 + n * 170 }; bdSave(); dkWidgets();
+  BD.ui.wxw = BD.ui.wxw || {}; const n = Object.keys(BD.ui.wxw).length; if (!BD.ui.wxw[city]) BD.ui.wxw[city] = { x: Math.max(20, innerWidth - 230 - (n % 3) * 20), y: 200 + n * 170 }; bdSave(); dkWidgets();
   const sh = phStack.find(x => x.key === 'wx'); if (sh) phClose(false, sh);
 }
 
@@ -5971,12 +5995,12 @@ function renderBoard() {
   b.innerHTML = BD.notes.map(n => {
     const sw = BD_COLORS.map(c => '<button type="button" class="pm-sw' + (c === n.c ? ' on' : '') + '" data-pi="setcol" data-c="' + c + '" style="background:' + c + '" aria-label="Couleur"></button>').join('');
     const menu = bdPiMenu === n.id ? '<div class="pi-menu"><div class="pm-sws">' + sw + '</div><label class="pm-row">Date <input type="date" data-pi="date" value="' + esc(n.date || '') + '"></label>' + (n.date ? '<button type="button" class="pm-row" data-pi="nodate">Retirer la date</button>' : '') + '<button type="button" class="pm-row" data-pi="pin">' + (n.pin ? 'Ne plus épingler' : 'Épingler au-dessus') + '</button><button type="button" class="pm-row del" data-pi="del">Supprimer</button></div>' : '';
-    return '<div class="pi' + (n.pin ? ' pin' : '') + '" data-id="' + n.id + '" style="left:' + (n.x * 100).toFixed(2) + '%;top:' + Math.round(n.y) + 'px;width:' + Math.round(n.w || 210) + 'px;' + (n.h ? 'height:' + Math.round(n.h) + 'px;' : '') + 'background:' + n.c + ';--r:' + (n.r || 0) + 'deg;z-index:' + (n.pin ? 900 : (n.z || 1)) + (bdPiSeen.has(n.id) ? ';animation:none' : '') + '"><div class="pi-bar"><span class="pi-grip" title="Déplacer"></span>' + (n.pin ? '<span class="pi-pin" title="Épinglé">●</span>' : '') + (n.date ? '<span class="pi-tag' + (n.date < today ? ' past' : '') + '">' + bdFmt(n.date, { day: 'numeric', month: 'short' }) + '</span>' : '') + '<button type="button" class="pi-b dots" data-pi="menu" title="Options" aria-label="Options du post-it"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>' + menu + '<input class="pi-title" data-pi="title" placeholder="Titre" maxlength="60" spellcheck="false" value="' + esc(n.title || '') + '"><textarea data-pi="txt" placeholder="Écris ici…" spellcheck="false">' + esc(n.text || '') + '</textarea><i class="pi-rs" title="Taille"></i></div>';
+    return '<div class="pi' + (n.pin ? ' pin' : '') + '" data-id="' + n.id + '" style="left:' + (n.x * 100).toFixed(2) + '%;top:' + Math.round(DESK ? Math.min(n.y, Math.max(90, innerHeight - 190)) : n.y) + 'px;width:' + Math.round(n.w || 210) + 'px;' + (n.h ? 'height:' + Math.round(n.h) + 'px;' : '') + 'background:' + n.c + ';--r:' + (n.r || 0) + 'deg;z-index:' + (n.pin ? 900 : (n.z || 1)) + (bdPiSeen.has(n.id) ? ';animation:none' : '') + '"><div class="pi-bar"><span class="pi-grip" title="Déplacer"></span>' + (n.pin ? '<span class="pi-pin" title="Épinglé">●</span>' : '') + (n.date ? '<span class="pi-tag' + (n.date < today ? ' past' : '') + '">' + bdFmt(n.date, { day: 'numeric', month: 'short' }) + '</span>' : '') + '<button type="button" class="pi-b dots" data-pi="menu" title="Options" aria-label="Options du post-it"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>' + menu + '<input class="pi-title" data-pi="title" placeholder="Titre" maxlength="60" spellcheck="false" value="' + esc(n.title || '') + '"><textarea data-pi="txt" placeholder="Écris ici…" spellcheck="false">' + esc(n.text || '') + '</textarea><i class="pi-rs" title="Taille"></i></div>';
   }).join('');
   BD.notes.forEach(n => bdPiSeen.add(n.id)); if (typeof bdLayFit === 'function') bdLayFit();
 }
 function bdNoteAdd() {
-  const v = $('#view-bureau'), pg = v.querySelector('.page'), W = pg.clientWidth, top = LAU ? (BD.notes.length ? Math.max.apply(null, BD.notes.map(q => q.y + (q.h || 190))) - 120 + 12 : 40 - 120 + v.scrollTop - v.scrollTop) : v.scrollTop + 120;
+  const v = $('#view-bureau'), pg = v.querySelector('.page'), W = pg.clientWidth, top = DESK ? 170 + Math.random() * Math.max(40, innerHeight - 520) : LAU ? (BD.notes.length ? Math.max.apply(null, BD.notes.map(q => q.y + (q.h || 190))) - 120 + 12 : 40 - 120 + v.scrollTop - v.scrollTop) : v.scrollTop + 120;
   const c = BD_COLORS[BD.notes.length % BD_COLORS.length], n = { id: bdId(), title: '', text: '', c, x: Math.max(0.02, Math.min(0.8, (W * 0.5 - 105 + (Math.random() * 160 - 80)) / W)), y: Math.round(top + Math.random() * 60), w: 210, h: 0, r: Math.round((Math.random() * 4 - 2) * 10) / 10, date: '', pin: false, z: ++bdZ };
   BD.notes.push(n); bdAskRW(); bdSave(); renderBoard(); const t = $('#bd-board .pi[data-id="' + n.id + '"] .pi-title'); if (t) t.focus();
 }
@@ -6111,7 +6135,7 @@ const DESK = !PHONE;   /* PC : bureau à icônes + fenêtres déplaçables */
 if (DESK) { const hs = document.querySelector('#home .home-swipe span'); if (hs) hs.textContent = 'Clique ici ou fais défiler pour ouvrir ton encyclopédie'; document.getElementById('home').addEventListener('click', e => { if (S.homeOpen && !document.getElementById('home').classList.contains('wait') && !e.target.closest('button,input,a,.themebtn')) leaveHome(); }); }
 if (DESK) {
   document.addEventListener('dblclick', e => {
-    const st = e.target.closest('.dk-win[data-sheet=wx] .wx-head strong'); if (st && BD) { const c = BD.cities[bdSel]; if (c) dkWxToWidget(c.name); return; }
+    const st = e.target.closest('.dk-win[data-sheet=wx] .ph-chip[data-bd=city-sel]'); if (st && BD) { const c = BD.cities[+st.dataset.i]; if (c) dkWxToWidget(c.name); return; }
     const w = e.target.closest('.dk-w'); if (w && BD && !e.target.closest('.dk-wx')) { const i = BD.cities.findIndex(c => c.name === w.dataset.n); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); phWeather(null); } }
   });
   document.addEventListener('click', e => { const x = e.target.closest('.dk-wx'); if (x && BD) { const w = x.closest('.dk-w'); delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); } });
@@ -6127,7 +6151,7 @@ const PH_APPS = [
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
   { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }
-].filter(a => !DESK || (a.id !== 'obs' && a.id !== 'merlin'));
+].filter(a => !DESK || (a.id !== 'obs' && a.id !== 'merlin' && a.id !== 'notes'));
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
 const PH_ICO = {
@@ -6260,13 +6284,18 @@ function dkWin(me, card, el, title, o) {
   const toggle = () => { if (full) { ({ x, y, w, h } = full); full = null; card.classList.remove('full'); } else { full = { x, y, w, h }; x = 10; y = 8; w = innerWidth - 20; h = innerHeight - 76; card.classList.add('full'); } place(); dkFit(me); save(); };
   hd.addEventListener('dblclick', e => { if (!e.target.closest('.ph-x,.dk-max,.dk-min')) toggle(); });
   const mk = (cls, lab, svg, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'dk-b ' + cls; b.setAttribute('aria-label', lab); b.title = lab; b.innerHTML = svg; b.addEventListener('click', fn); return b; };
-  const xb = hd.querySelector('.ph-x'); xb.classList.add('dk-b', 'dk-close'); xb.title = 'Fermer';
-  hd.insertBefore(mk('dk-min', 'Réduire', '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 17h12"/></svg>', () => dkMin(me)), xb);
+  const xb = hd.querySelector('.ph-x'); xb.classList.add('dk-b', 'dk-close'); xb.title = 'Fermer'; xb.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  hd.insertBefore(mk('dk-min', 'Réduire', '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 12h12"/></svg>', () => dkMin(me)), xb);
   hd.insertBefore(mk('dk-max', 'Agrandir', '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/></svg>', toggle), xb);
-  const rz = document.createElement('i'); rz.className = 'dk-rz'; card.appendChild(rz); let rs = null;
-  rz.addEventListener('pointerdown', e => { rs = { sx: e.clientX, sy: e.clientY, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
-  rz.addEventListener('pointermove', e => { if (!rs) return; w = Math.max(300, rs.w + e.clientX - rs.sx); h = Math.max(220, rs.h + e.clientY - rs.sy); place(); });
-  const ru = () => { if (!rs) return; rs = null; card.classList.remove('moving'); save(); dkFit(me); }; rz.addEventListener('pointerup', ru); rz.addEventListener('pointercancel', ru);
+  let rs = null;
+  ['n', 's', 'e', 'w', 'ne', 'nw', 'se', 'sw'].forEach(dir => {
+    const rz = document.createElement('i'); rz.className = 'dk-rz dk-r-' + dir; rz.dataset.d = dir; card.appendChild(rz);
+    rz.addEventListener('pointerdown', e => { if (e.button > 0 || full) return; rs = { d: dir, sx: e.clientX, sy: e.clientY, x, y, w, h }; rz.setPointerCapture(e.pointerId); card.classList.add('moving'); e.preventDefault(); });
+    rz.addEventListener('pointermove', e => { if (!rs || rs.d !== dir) return; const dx = e.clientX - rs.sx, dy = e.clientY - rs.sy, MW = 300, MH = 220;
+      if (dir.includes('e')) w = Math.max(MW, rs.w + dx); if (dir.includes('s')) h = Math.max(MH, rs.h + dy);
+      if (dir.includes('w')) { w = Math.max(MW, rs.w - dx); x = rs.x + rs.w - w; } if (dir.includes('n')) { h = Math.max(MH, rs.h - dy); y = rs.y + rs.h - h; } place(); });
+    const ru = () => { if (!rs || rs.d !== dir) return; rs = null; card.classList.remove('moving'); save(); dkFit(me); }; rz.addEventListener('pointerup', ru); rz.addEventListener('pointercancel', ru);
+  });
   addEventListener('resize', () => { if (card.isConnected) place(); });
   dkTray();
 }
@@ -6890,6 +6919,7 @@ function renderBureau() {
       (LAU ? '<div class="ph-grid" id="ph-grid"></div><div class="ph-dock" id="ph-dock"></div>' +
         '<div id="bd-lay" class="bd-lay" hidden></div><div id="bd-hold" hidden><div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div id="bd-cal"></div><div id="bd-outs"></div><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div><div class="board" id="bd-board"></div></div>'
         : '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>');
+    if (DESK) { const pgx = v.querySelector('.page'); pgx.appendChild($('#bd-board')); if (!document.getElementById('dk-pi-add')) { const ab = document.createElement('button'); ab.id = 'dk-pi-add'; ab.type = 'button'; ab.title = 'Ajouter un post-it'; ab.setAttribute('aria-label', 'Ajouter un post-it'); ab.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'; ab.addEventListener('click', () => { if (BD) bdNoteAdd(); }); document.body.appendChild(ab); } }
     bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind(); try { syInit(); } catch (_) { /* rien */ }
   }
   if (BD.ui.pos) bdModApplyAll(); else bdAuto();
@@ -6938,7 +6968,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-16.92';
+const ENC_VERSION = '2026-12-16.93';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
