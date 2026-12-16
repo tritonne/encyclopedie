@@ -2564,8 +2564,8 @@ html.phone header.top,html.phone body.pwa header.top{height:46px!important;paddi
 .ph-fgrid .ph-app-i{width:calc(var(--ic,58px)*1.1)}
 .ph-body{overscroll-behavior:contain}
 .ph-card .btn,.ph-sheet .btn{border-radius:999px}
-html.has-av .ph-app[data-app=profil] .ph-app-i{background:var(--avatar) center/cover no-repeat!important;color:transparent!important;border:2px solid rgba(255,255,255,.7)}
-html.has-av .ph-app[data-app=profil] .ph-app-i svg{display:none}
+html.has-av:not(.phone) .ph-app[data-app=profil] .ph-app-i{background:var(--avatar) center/cover no-repeat!important;color:transparent!important;border:2px solid rgba(255,255,255,.7)}
+html.has-av:not(.phone) .ph-app[data-app=profil] .ph-app-i svg{display:none}
 html.theming,html.theming *{transition:background-color .45s ease,color .45s ease,border-color .45s ease,box-shadow .45s ease!important}
 html.phone:not([data-theme=dark]){--paper:hsl(42 42% 96.5%);--mist:hsl(40 30% 92%);--tint:hsl(40 28% 93.5%);--line:hsl(38 20% 83%);--ocean:hsl(40 22% 89%);--soft:hsl(38 26% 80%)}
 .pp-av{display:flex;align-items:center;gap:16px;margin:2px 0 10px}
@@ -2825,6 +2825,55 @@ html.desk #dk-wxw,html.desk #bd-board,html.desk #dk-pi-add{transition:opacity .5
 /* téléphone : même icône « ? » que le dock */
 html.phone .qico{position:absolute;inset:0;display:grid;place-items:center}
 html.phone .qico svg{width:46%;height:46%}
+
+/* ===== v97 téléphone ===== */
+html.phone #dex-grid:not(.rows){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+html.phone #dex-grid:not(.rows) .dex-body,html.phone #dex-grid:not(.rows) .fold-body{padding:6px 8px 8px}
+html.phone #dex-grid:not(.rows) .dex-name,html.phone #dex-grid:not(.rows) .fold-name{font-size:.8rem}
+html.phone #dex-grid:not(.rows) .dex-sci,html.phone #dex-grid:not(.rows) .fold-meta{font-size:.68rem}
+html.phone #dex-grid:not(.rows) .dex-race,html.phone #dex-grid:not(.rows) .fold-body small{font-size:.58rem}
+html.phone #dex-grid:not(.rows) .dex-no{left:6px;top:5px;font-size:.62rem;padding:0 6px}
+html.phone #dex-grid:not(.rows) .fold{padding:0 8px 8px 0}
+html.phone #dex-grid:not(.rows) .fold-l2{left:4px;top:4px;right:4px;bottom:4px}
+html.phone #dex-grid:not(.rows) .fold-l3{left:8px;top:8px;right:0;bottom:0}
+html.phone #dex-grid:not(.rows) .dex-photo{font-size:1.6rem}
+html.phone #dex-grid:not(.rows) .fold{padding:0 8px 10px 0}
+html.phone .pop-nav{display:none!important}
+html.phone .lb-nav{display:none!important}
+/* dossiers : icônes plus grandes (aperçu dans le dossier et à l'intérieur une fois ouvert) */
+html.phone .ph-fi{padding:calc(var(--ic,58px)*.07)!important;gap:calc(var(--ic,58px)*.02)!important}
+html.phone .ph-fi svg{width:calc(var(--ic,58px)*.25)!important;height:calc(var(--ic,58px)*.25)!important}
+html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-i{width:calc(var(--ic,58px)*1.5);height:calc(var(--ic,58px)*1.5)}
+html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-i svg{width:calc(var(--ic,58px)*.74);height:calc(var(--ic,58px)*.74)}
+html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-n{font-size:.9rem}
+/* carte (téléphone) : sélecteur de fond sobre « Plan | Satellite », fondu enchaîné */
+.base-seg{display:none}
+html.phone .base-tile{display:none!important}
+html.phone .base-seg{display:grid;grid-template-columns:1fr 1fr;position:absolute;top:12px;right:12px;z-index:700;padding:3px;border-radius:999px;background:color-mix(in srgb,var(--paper) 90%,transparent);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.18);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+html.phone .base-seg i{position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--teal);transition:transform .28s cubic-bezier(.3,.8,.3,1)}
+html.phone .base-seg[data-i="1"] i{transform:translateX(100%)}
+html.phone .base-seg button{position:relative;z-index:1;border:0;background:none;padding:6px 11px;border-radius:999px;font:inherit;font-size:.76rem;font-weight:600;color:var(--ink2);transition:color .2s}
+html.phone .base-seg button.on{color:#fff}
+/* iNaturalist plein écran : carte encadrée et arrondie */
+html.phone .ph-sheet[data-sheet=inmap] .ph-body{display:flex;flex-direction:column;overflow:hidden;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+html.phone .ph-sheet[data-sheet=inmap] .in-mapbox{flex:1;min-height:0;display:flex;flex-direction:column}
+html.phone .ph-sheet[data-sheet=inmap] .in-map{flex:1 1 calc(100dvh - 260px);height:auto!important;min-height:300px;border-radius:24px}
+html.phone .ph-sheet[data-sheet=inmap] .in-mapbox>.bd-note{display:none}
+html.phone .ph-sheet .in-map{border-radius:22px}
+/* widget météo (téléphone) */
+.ph-wxw{position:relative;margin:4px;border-radius:26px;background:color-mix(in srgb,var(--paper) 78%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.18);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;overflow:hidden;z-index:2}
+.ph-wxw.ph-hold{opacity:.25}
+.ph-wxw.ph-wxghost{box-shadow:0 18px 44px rgba(0,0,0,.4);opacity:.96}
+.ph-wxc{position:absolute;inset:0;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box}
+.pw-n{font-size:.82rem;font-weight:600;color:var(--ink2);letter-spacing:.02em;padding-right:18px}
+.pw-m{display:flex;align-items:center;gap:10px}
+.pw-m b{font-size:2.3rem;font-weight:300;letter-spacing:-.03em;color:var(--ink)}
+.pw-l{font-size:.8rem;color:var(--ink2)}
+.ph-wxx{position:absolute;right:8px;top:6px;z-index:3;width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--ink2);font-size:1.15rem;line-height:1;opacity:.55}
+.ph-wxx:active{background:var(--tint)}
+.ph-wxhl{border-radius:26px}
+html.phone .ph-sheet[data-sheet=wx] .wx-head strong{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lb-photo{touch-action:none}#lb-img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -2925,6 +2974,7 @@ html.phone .qico svg{width:46%;height:46%}
     <div id="mapwrap" class="mapwrap">
       <div id="map" class="mapbox"></div>
       <button id="side-toggle" class="loupe maploupe" type="button" aria-expanded="false" aria-label="Filtres et observations" title="Filtres et observations"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span class="fbadge" id="f-badge" hidden></span></button>
+      <div id="base-seg" class="base-seg" role="group" aria-label="Fond de carte" data-i="0"><i aria-hidden="true"></i><button type="button" class="on">Plan</button><button type="button">Satellite</button></div>
       <button id="base-tile" class="base-tile" type="button" aria-label="Changer le fond de carte"><span class="bt-lbl"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg><span id="bt-name"></span></span></button>
       <div id="timebar" class="timebar" hidden>
         <button id="t-play" class="tplay" type="button" aria-label="Lecture automatique"></button>
@@ -3768,7 +3818,12 @@ function setBase(i, anim) {
       const l = buildLand(); if (l && !S.map.hasLayer(l)) S.map.addLayer(l);
     }
   });
-  if (oldLayer) {   // transition « goutte d'eau » : le nouveau fond s'étend en cercle depuis la pastille, une fois ses tuiles chargées (sinon flash blanc)
+  if (oldLayer && PHONE) {   // téléphone : fondu enchaîné simple (le nouveau fond apparaît par-dessus l'ancien, une fois ses tuiles chargées)
+    const o = S.baseOld = { layer: oldLayer, ring: [] }, el0 = tl.getContainer(); let started = false;
+    if (el0) { el0.style.opacity = '0'; el0.style.transition = 'opacity .42s ease'; }
+    const go = () => { if (started || S.baseLayer !== tl || S.baseOld !== o) return; started = true; if (el0) { void el0.offsetWidth; el0.style.opacity = '1'; } setTimeout(() => { if (S.baseOld === o) { if (el0) { el0.style.transition = ''; el0.style.opacity = ''; } finishBaseAnim(); } }, 480); };
+    tl.once('load', go); setTimeout(go, 1200);
+  } else if (oldLayer) {   // transition « goutte d'eau » : le nouveau fond s'étend en cercle depuis la pastille, une fois ses tuiles chargées (sinon flash blanc)
     const o = S.baseOld = { layer: oldLayer, ring: [] }, el0 = tl.getContainer(); if (el0) el0.style.opacity = '0'; let started = false;
     const go = () => { if (started || S.baseLayer !== tl || S.baseOld !== o) return; started = true; if (el0) el0.style.opacity = '';
     const mw = $('#mapwrap'), t = $('#base-tile'), mr = $('#map').getBoundingClientRect(), tr = t.getBoundingClientRect();
@@ -3787,8 +3842,9 @@ function setBase(i, anim) {
     };
     tl.once('load', go); setTimeout(go, 1400);
   }
-  updateBaseTile();
+  updateBaseTile(); updateBaseSeg();
 }
+function updateBaseSeg() { const g = $('#base-seg'); if (!g) return; g.dataset.i = S.baseIdx || 0; g.querySelectorAll('button').forEach((b, k) => b.classList.toggle('on', k === (S.baseIdx || 0))); }
 function openObsPopup(o, list, idx) {
   S.popList = list && list.length > 1 ? list : null; S.popIdx = S.popList ? idx || 0 : 0;
   const pop = L.popup({ maxWidth: 280, minWidth: 250, offset: [0, -8], autoPanPadding: [60, 40], closeButton: false }).setLatLng([o.lat, o.lon]).setContent(popupHtml(o));
@@ -3856,6 +3912,7 @@ function ensureMap() {
   m.createPane('dots').style.zIndex = 450;
   m.on('popupopen', e => settleCrops(e.popup.getElement()));
   $('#base-tile').addEventListener('click', () => setBase(((S.baseIdx || 0) + 1) % BASES.length, true));
+  $$('#base-seg button').forEach((b, k) => b.addEventListener('click', () => { if ((S.baseIdx || 0) !== k) setBase(k, true); }));
   S.dens = new DensityLayer().addTo(m);
   m.attributionControl.addAttribution('Fond : Natural Earth');
   S.lieuxLayer = L.layerGroup().addTo(m);
@@ -4549,7 +4606,7 @@ function framePad(url) {
   });
   padP.set(url, pr); return pr;
 }
-function lbShow(i, first) {
+function lbShow(i, first, dir) {
   const L_ = S.lbList, it = L_[i], token = S.lbTok = (S.lbTok || 0) + 1; S.lbIdx = i;
   $('#lb-info').innerHTML = lightboxInfo(it.p, it.url, it.cap) + (L_.length > 1 ? '<div class="lb-count">Photo ' + (i + 1) + ' sur ' + L_.length + '</div>' : '');
   $$('.lb-nav').forEach(b => { b.hidden = L_.length < 2; });
@@ -4557,7 +4614,14 @@ function lbShow(i, first) {
     if (token !== S.lbTok) return;
     const im = $('#lb-img');
     if (first) { im.src = u; showOverlay($('#lightbox')); document.body.classList.add('noscroll'); $('#lb-x').focus(); }
-    else { im.classList.add('swap'); setTimeout(() => { if (token !== S.lbTok) return; im.src = u; im.classList.remove('swap'); }, 130); }
+    else {   /* glissement fluide : l'ancienne photo sort, la nouvelle entre du même côté que le geste */
+      const dd = dir || 1, W = Math.min(innerWidth, 600) * .35, cur = im.style.transform || 'none';
+      if (!im.animate) { im.src = u; }
+      else { const out = im.animate([{ transform: cur, opacity: 1 }, { transform: 'translate3d(' + (-dd * W) + 'px,0,0)', opacity: 0 }], { duration: 170, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' });
+        out.onfinish = () => { if (token !== S.lbTok) { out.cancel(); return; } im.style.transform = ''; im.src = u; out.cancel();
+          const go = () => im.animate([{ transform: 'translate3d(' + (dd * W) + 'px,0,0)', opacity: 0 }, { transform: 'translate3d(0,0,0)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.2,.8,.2,1)' });
+          if (im.decode) im.decode().then(go, go); else go(); }; }
+    }
     if (L_.length > 1) { framePad(L_[(i + 1) % L_.length].url); framePad(L_[(i - 1 + L_.length) % L_.length].url); }
   });
 }
@@ -4565,7 +4629,18 @@ function openLightbox(url, cap, p, list) {
   let L_ = list && list.length ? list : [{ url, cap, p }], i = L_.findIndex(x => x.url === url); if (i < 0) { L_ = [{ url, cap, p }]; i = 0; }
   S.lbList = L_; lbShow(i, true);
 }
-function lbStep(d) { const n = (S.lbList || []).length; if (n < 2 || $('#lightbox').hidden) return; lbShow((S.lbIdx + d + n) % n, false); }
+function lbStep(d) { const n = (S.lbList || []).length; if (n < 2 || $('#lightbox').hidden) return; lbShow((S.lbIdx + d + n) % n, false, d); }
+/* glisser le doigt sur la photo : photo suivante / précédente (la photo suit le doigt) */
+(function () {
+  const ph = document, im = { get style() { return document.getElementById('lb-img').style; } };
+  let st = null;
+  ph.addEventListener('pointerdown', e => { if (!e.target.closest('.lb-photo')) return; if ((S.lbList || []).length < 2 || e.button > 0) return; st = { x: e.clientX, y: e.clientY, dx: 0, lock: false }; });
+  ph.addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; if (!st.lock) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { st.lock = true; try { e.target.setPointerCapture(e.pointerId); } catch (_) { } } else if (Math.abs(dy) > 14) { st = null; return; } } if (st.lock) { st.dx = dx; im.style.transition = 'none'; im.style.transform = 'translate3d(' + dx + 'px,0,0)'; im.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 500)); } });
+  const end = () => { if (!st) return; const s_ = st; st = null; if (!s_.lock) return; im.style.opacity = ''; if (Math.abs(s_.dx) > 60) { S.lbSwiped = Date.now(); lbStep(s_.dx < 0 ? 1 : -1); } else { im.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; im.style.transform = ''; setTimeout(() => { im.style.transition = ''; }, 260); } };
+  ph.addEventListener('dragstart', e => { if (e.target.id === 'lb-img') e.preventDefault(); });
+  ph.addEventListener('pointerup', end); ph.addEventListener('pointercancel', end);
+  ph.addEventListener('click', e => { if (e.target.closest('.lb-photo') && S.lbSwiped && Date.now() - S.lbSwiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 function closeLightbox() { S.lbTok = (S.lbTok || 0) + 1; $$('.lb-nav').forEach(b => { b.hidden = true; }); hideOverlay($('#lightbox'), () => { $('#lb-img').removeAttribute('src'); if ($('#modal').hidden) document.body.classList.remove('noscroll'); }); }
 
 /* =====================================================================
@@ -6168,7 +6243,7 @@ const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
-  { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: 'user', c: '#8a78c0' }
+  { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: PHONE ? 'gear' : 'user', c: '#8a78c0' }
 ].filter(a => !DESK || (a.id !== 'obs' && a.id !== 'merlin' && a.id !== 'notes'));
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
@@ -6357,6 +6432,51 @@ function phWeather(from) {
   if (!el) return; renderWxDetail();
   el.querySelector('#ph-wx-chips').addEventListener('click', e => { if (!e.target.closest('.ph-chip')) return; setTimeout(() => { const cc = el.querySelector('#ph-wx-chips'); if (cc) cc.innerHTML = chips(); phWxLabel(); }, 0); });
 }
+
+/* ---------- téléphone : la météo devient un widget (appui long sur le nom de la ville, on le dépose où on veut) ---------- */
+function phWxwFill() {
+  if (DESK || !BD) return;
+  document.querySelectorAll('.ph-wxw').forEach(w => { const c = BD.cities.find(x => x.name === w.dataset.city), d = c && c._d, cur = d && d.current, box = w.querySelector('.ph-wxc'); if (!box) return;
+    box.innerHTML = '<div class="pw-n">' + esc(w.dataset.city) + '</div><div class="pw-m">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 46) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div><div class="pw-l">' + (cur ? WX_LAB(cur.weather_code) : 'Météo indisponible') + '</div>'; });
+}
+function phWxwDrag(city, e, sheet) {
+  const g = $('#ph-grid'); if (!g || !BD) return; const L = lauState(), G = phGeom(), r0 = g.getBoundingClientRect(), cw = r0.width / G.C, rows = +g.dataset.rows || 6, tgt = e.target;
+  const ghost = document.createElement('div'); ghost.className = 'ph-wxw ph-wxghost'; ghost.style.cssText = 'position:fixed;left:0;top:0;width:' + 2 * cw + 'px;height:' + 2 * G.rh + 'px;z-index:99000;pointer-events:none;margin:0';
+  ghost.dataset.city = city; ghost.innerHTML = '<div class="ph-wxc"></div>'; document.body.appendChild(ghost); phWxwFill();
+  const hl = document.createElement('i'); hl.className = 'ph-cellhl ph-wxhl'; hl.style.cssText += ';left:0;top:0;width:' + (2 * cw - 8) + 'px;height:' + (2 * G.rh - 8) + 'px'; document.body.appendChild(hl);
+  let cx = e.clientX, cy = e.clientY, cell = null;
+  const cur = g.querySelector('.ph-wxw[data-city="' + CSS.escape(city) + '"]'); if (cur) cur.classList.add('ph-hold');
+  if (sheet) { sheet.el.style.transition = 'opacity .16s'; sheet.el.style.opacity = '0'; sheet.el.style.pointerEvents = 'none'; }
+  try { navigator.vibrate && navigator.vibrate(14); } catch (_) { /* rien */ }
+  try { tgt.setPointerCapture(e.pointerId); } catch (_) { /* rien */ }
+  const place = () => { ghost.style.transform = 'translate3d(' + (cx - cw) + 'px,' + (cy - G.rh) + 'px,0) scale(1.04)'; const gr = g.getBoundingClientRect();
+    const c = Math.max(0, Math.min(G.C - 2, Math.round((cx - cw - gr.left) / cw))), r = Math.max(0, Math.min(rows - 2, Math.round((cy - G.rh - gr.top) / G.rh))); cell = { c, r };
+    hl.style.transform = 'translate3d(' + (gr.left + c * cw + 4) + 'px,' + (gr.top + r * G.rh + 4) + 'px,0)'; };
+  place();
+  const mv = ev => { cx = ev.clientX; cy = ev.clientY; place(); }, stop = ok => () => {
+    document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cn); try { tgt.releasePointerCapture(e.pointerId); } catch (_) { /* rien */ }
+    ghost.remove(); hl.remove(); if (cur) cur.classList.remove('ph-hold');
+    if (ok && cell) { L.wx[city] = cell; bdSave(); if (sheet) phClose(true, sheet); phGridRender(); const nw = g.querySelector('.ph-wxw[data-city="' + CSS.escape(city) + '"]'); if (nw && nw.animate) nw.animate([{ transform: 'scale(.86)', opacity: .4 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,1.3,.3,1)' }); }
+    else if (sheet) { sheet.el.style.opacity = ''; sheet.el.style.pointerEvents = ''; }
+  }, up = stop(true), cn = stop(false);
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cn);
+}
+if (!DESK) {
+  let wp = null; const wclr = () => { if (wp) { clearTimeout(wp.t); wp = null; } };
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0) return; const nm = e.target.closest('.ph-sheet[data-sheet=wx] .wx-head strong'), wg = e.target.closest('.ph-wxw:not(.ph-wxghost)');
+    if (nm && BD) { const c = BD.cities[bdSel]; if (!c) return; wp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { const ev = wp && wp.e; wclr(); if (ev) phWxwDrag(c.name, ev, phStack.find(x => x.key === 'wx')); }, 450), e }; return; }
+    if (wg && !e.target.closest('.ph-wxx')) wp = { x: e.clientX, y: e.clientY, t: setTimeout(() => { const ev = wp && wp.e; wclr(); if (ev) phWxwDrag(wg.dataset.city, ev, null); }, 380), e };
+  }, true);
+  document.addEventListener('pointermove', e => { if (wp && Math.hypot(e.clientX - wp.x, e.clientY - wp.y) > 10) wclr(); }, true);
+  document.addEventListener('pointerup', wclr, true); document.addEventListener('pointercancel', wclr, true);
+  document.addEventListener('click', e => {
+    const w = e.target.closest('.ph-wxw:not(.ph-wxghost)'); if (!w || !BD) return; const L = lauState();
+    if (e.target.closest('.ph-wxx')) { delete L.wx[w.dataset.city]; bdSave(); phGridRender(); return; }
+    const i = BD.cities.findIndex(c => c.name === w.dataset.city); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; phWeather(w); }
+  });
+  document.addEventListener('contextmenu', e => { if (e.target.closest('.ph-wxw, .wx-head strong')) e.preventDefault(); });
+}
 /* ---- écran d'applis : ordre, dossiers, masquage, couleurs (comme un lanceur Android) ---- */
 let phEdit = false, phDrag = null, phPress = null, phQn = 0, phNoClick = 0;
 const phApp = id => PH_APPS.find(a => a.id === id);
@@ -6365,7 +6485,7 @@ const PH_SIZES = DESK ? [Object.assign(dkCols(104), { i: 54, r: 96 }), Object.as
 const phKey = it => typeof it === 'string' ? it : it.f;
 function lauState() {
   const u = BD.ui, LK = DESK ? 'dlau' : 'lau'; let L = u[LK]; if (!L || !Array.isArray(L.items)) L = u[LK] = { items: [], hid: [], col: {}, solid: false };
-  L.hid = L.hid || []; L.col = L.col || {}; L.slot = L.slot || {}; if (typeof L.size !== 'number') L.size = 1; const known = new Set(PH_APPS.map(a => a.id)), seen = new Set();
+  L.hid = L.hid || []; L.col = L.col || {}; L.slot = L.slot || {}; L.wx = L.wx || {}; if (typeof L.size !== 'number') L.size = 1; const known = new Set(PH_APPS.map(a => a.id)), seen = new Set();
   L.items = L.items.filter(it => { if (typeof it === 'string') { if (!known.has(it) || seen.has(it)) return false; seen.add(it); return true; } it.a = (it.a || []).filter(x => known.has(x) && !seen.has(x) && seen.add(x)); return it.a.length > 0; });
   L.items = L.items.map(it => { if (typeof it !== 'string' && it.a.length === 1) { const k = it.a[0]; if (L.slot[it.f] != null) L.slot[k] = L.slot[it.f]; delete L.slot[it.f]; return k; } return it; });
   L.hid = L.hid.filter(x => known.has(x) && !seen.has(x) && seen.add(x)); PH_APPS.forEach(a => { if (!seen.has(a.id)) { if (a.id === 'wx') L.items.unshift(a.id); else L.items.push(a.id); } });
@@ -6387,15 +6507,20 @@ let phRowH = 0;
 function phGeom() { const L = lauState(), z = PH_SIZES[L.size] || PH_SIZES[1]; return { C: z.c, ic: z.i, rh: phRowH || z.r }; }
 function phGridRender() {
   const g = $('#ph-grid'), dk = $('#ph-dock'); if (!g || !BD) return; const L = lauState(), G = phGeom(), root = document.documentElement.style;
-  const z0 = PH_SIZES[L.size] || PH_SIZES[1], avail = g.clientHeight; let rows = avail > 60 ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail > 60 ? Math.max(z0.r * .8, avail / rows) : z0.r; G.rh = phRowH;
+  const z0 = PH_SIZES[L.size] || PH_SIZES[1], avail = g.clientHeight; if (avail <= 60 && g.children.length) return;   /* bureau caché : on ne touche à rien (sinon les rangements étaient réinitialisés) */
+   let rows = avail > 60 ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail > 60 ? Math.max(z0.r * .8, avail / rows) : z0.r; G.rh = phRowH;
   root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C); g.style.gridTemplateRows = 'repeat(' + rows + ',' + G.rh + 'px)'; g.dataset.rows = rows; g.classList.toggle('solid', !!L.solid); if (dk) { dk.classList.toggle('solid', !!L.solid); dk.style.height = G.rh + 'px'; }
-  const cap = rows * G.C; L.items.forEach(it => { const k = phKey(it); if (L.slot[k] < 1000 && L.slot[k] >= cap) { const used = new Set(Object.values(L.slot)); let n = 0; while (used.has(n) && n < cap) n++; if (n < cap) L.slot[k] = n; } });
+  const cap = rows * G.C, SL = Object.assign({}, L.slot); L.items.forEach(it => { const k = phKey(it); if (SL[k] < 1000 && SL[k] >= cap) { const used = new Set(Object.values(SL)); let n = 0; while (used.has(n) && n < cap) n++; if (n < cap) SL[k] = n; } });   /* copie d'affichage : le rangement enregistré n'est jamais modifié ici */
+  const WXC = new Set(), WXL = !DESK ? Object.keys(L.wx).filter(n => BD.cities.some(c => c.name === n)) : []; WXL.forEach(n => { const w = L.wx[n]; for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) WXC.add((w.r + dr) * G.C + w.c + dc); });
+  if (WXC.size) L.items.forEach(it => { const k = phKey(it); if (SL[k] < 1000 && WXC.has(SL[k])) { const used = new Set(Object.values(SL)); let n = 0; while ((used.has(n) || WXC.has(n)) && n < cap) n++; if (n < cap) SL[k] = n; } });
   const html = (it, i) => typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i), put = (h, col, row) => { const pos = 'grid-column:' + col + ';grid-row:' + row + ';'; const e = h.indexOf('>'), t = h.slice(0, e); return (t.indexOf('style="') >= 0 ? t.replace('style="', 'style="' + pos) : t + ' style="' + pos + '"') + h.slice(e); };
-  g.innerHTML = L.items.map((it, i) => { const sl = L.slot[phKey(it)]; return sl < 1000 && sl < cap ? put(html(it, i), sl % G.C + 1, Math.floor(sl / G.C) + 1) : ''; }).join('');
+  g.innerHTML = L.items.map((it, i) => { const sl = SL[phKey(it)]; return sl < 1000 && sl < cap ? put(html(it, i), sl % G.C + 1, Math.floor(sl / G.C) + 1) : ''; }).join('');
+  WXL.forEach(n => { const w = L.wx[n]; if (w.c + 2 > G.C || w.r + 2 > rows) return; g.insertAdjacentHTML('beforeend', '<div class="ph-wxw" data-city="' + esc(n) + '" style="grid-column:' + (w.c + 1) + '/span 2;grid-row:' + (w.r + 1) + '/span 2"><button type="button" class="ph-wxx" aria-label="Retirer le widget">×</button><div class="ph-wxc"></div></div>'); });
+  phWxwFill();
   if (dk) dk.innerHTML = L.items.map((it, i) => ({ it, i, sl: L.slot[phKey(it)] })).filter(o => o.sl >= 1000).sort((a, b) => a.sl - b.sl).map(o => html(o.it, o.i)).join('');
   try { phLightIcon(BD.cities[bdSel], new Date()); phWxLabel(); } catch (_) { /* rien */ }
 }
-function phWxLabel() { try { dkWidgets(); } catch (_) { /* rien */ } const n = document.querySelector('#phi-wx'); if (!n || !BD) return; const c = BD.cities[bdSel], t = c && c._d && c._d.current; n.parentNode.querySelector('.ph-app-n').textContent = t ? Math.round(t.temperature_2m) + '° ' + c.name : 'Météo'; }
+function phWxLabel() { try { dkWidgets(); phWxwFill(); } catch (_) { /* rien */ } const n = document.querySelector('#phi-wx'); if (!n || !BD) return; const c = BD.cities[bdSel], t = c && c._d && c._d.current; n.parentNode.querySelector('.ph-app-n').textContent = t ? Math.round(t.temperature_2m) + '° ' + c.name : 'Météo'; }
 function phCellAt(x, y) {
   const G = phGeom(), g = $('#ph-grid'), dk = $('#ph-dock'), dr = dk.getBoundingClientRect();
   if (y > dr.top - 6) { const cw = dr.width / 4; let c = Math.max(0, Math.min(3, Math.floor((x - dr.left) / cw))); return { dock: true, idx: 1000 + c, x: dr.left + (c + .5) * cw, y: dr.top + dr.height / 2, cw, rh: dr.height, left: dr.left + c * cw, top: dr.top }; }
@@ -6986,7 +7111,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-16.96';
+const ENC_VERSION = '2026-12-16.97';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
