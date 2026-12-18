@@ -980,19 +980,12 @@ path.dot-in{animation:dotIn .45s ease both}
 #tree-lines line{stroke:var(--line);stroke-width:1;stroke-dasharray:2 5;opacity:.8}
 #tree-edges path{fill:none;stroke:color-mix(in srgb,var(--c) 85%,var(--ink));stroke-width:2.4;stroke-linecap:round;opacity:1;transition:opacity .3s}
 .tn{cursor:pointer}
-.tn .card{fill:var(--white);stroke:color-mix(in srgb,var(--c) 55%,var(--line));stroke-width:1.6;transition:stroke .2s}
-.tn:hover .card{stroke:var(--c);stroke-width:2.4}
-.tn .lay{fill:color-mix(in srgb,var(--c) 38%,var(--white));stroke:color-mix(in srgb,var(--c) 55%,var(--line));stroke-width:1.2}
-.tn .nopic{fill:color-mix(in srgb,var(--c) 22%,var(--white))}
-.tn .q{fill:#d08a3c;font:600 30px var(--ui);text-anchor:middle;pointer-events:none}
-.tn .nm{fill:var(--ink);font:700 12.5px var(--ui);text-anchor:middle;pointer-events:none}
-.tn .ct{fill:var(--ink2);font:600 10.5px var(--ui);text-anchor:middle;pointer-events:none}
-.tn .tg{fill:var(--c);stroke:var(--white);stroke-width:2}
-.tn .tg2{stroke:#fff;stroke-width:1.8;stroke-linecap:round;fill:none}
-.tn.pop,.tl.pop{animation:treePop .5s cubic-bezier(.2,.9,.3,1) both;transform-box:fill-box;transform-origin:50% 0}
-#tree-edges path.pop{animation:treeFade .45s ease both}
-@keyframes treePop{from{opacity:0;transform:translateY(-22px) scale(.88)}to{opacity:1;transform:none}}
-@keyframes treeFade{from{opacity:0}to{opacity:1}}
+.tn rect{fill:var(--white);stroke:color-mix(in srgb,var(--c) 80%,var(--ink));stroke-width:2.2;transition:fill .2s}
+.tn:hover rect{fill:color-mix(in srgb,var(--c) 14%,var(--white))}
+.tn.col rect{fill:color-mix(in srgb,var(--c) 20%,var(--white))}
+.tn text{fill:var(--ink);font:600 13.5px var(--ui);pointer-events:none}
+.tn .tg{fill:var(--c);stroke:none}
+.tn .tg2{stroke:var(--white);stroke-width:1.8;stroke-linecap:round;fill:none}
 .tl{cursor:pointer}
 .tl .hit{fill:transparent}
 .tl .dotc{fill:var(--c);transition:r .2s}
@@ -4656,7 +4649,6 @@ function closeLightbox() { S.lbTok = (S.lbTok || 0) + 1; $$('.lb-nav').forEach(b
 const TREE_RANKS = ['Règne', 'Embranchement', 'Sous-embranchement', 'Classe', 'Ordre', 'Famille', 'Genre'];
 const TREE_LEAF = TREE_RANKS.length;
 const TREE_ROWS = TREE_RANKS.concat(['Espèce']);
-const TREE_CH = 100, TREE_PIC = 58;   /* carte d'un groupe : photo en haut, nom et effectif dessous */
 let TREE_GUTTER = 164; const TREE_G0 = 164, TREE_NEUTRAL = '#a7b3b7', TREE_FONT = '600 13.5px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 let treeCtx = null;
 function treeText(s) {
@@ -4687,13 +4679,6 @@ function treeBuild() {
 }
 const treeColor = n => n.colors.size === 1 ? Array.from(n.colors)[0] : TREE_NEUTRAL;
 
-/* photos d'un groupe : jusqu'à 3 couvertures distinctes tirées de ses espèces (les plus observées d'abord), comme les piles de l'onglet Espèces */
-function treeCovs(n) {
-  if (n._cv) return n._cv; const out = [], seen = new Set(), ls = [];
-  const walk = x => { if (x.leaf) ls.push(x); else x.kids.forEach(walk); }; walk(n);
-  ls.sort((a, b) => b.obs - a.obs).forEach(l => { if (out.length >= 3) return; const cv = coverFor(l.sp); if (cv && cv.url && !seen.has(cv.url)) { seen.add(cv.url); out.push({ url: cv.url, color: groupColor(l.sp.group) }); } });
-  return (n._cv = out);
-}
 function treeLayout() {
   const T = S.tree, vis = n => (n.leaf || T.collapsed.has(n.key)) ? [] : n.kids;
   const need = Array(TREE_LEAF + 1).fill(0);
@@ -4703,7 +4688,7 @@ function treeLayout() {
     if (kids.length > 1) { const lm = Math.min.apply(null, kids.map(k => k.level)); need[lm] = Math.max(need[lm], 96 + 8 * Math.min(kids.length, 14) - (lm === TREE_LEAF ? 7 : 0)); }
     if (n.leaf) { const cv = coverFor(n.sp); n.cov = cv ? cv.url : null; n.covP = cv ? cv.p : null; n.r = cv ? 17 : 6; n.short = shortName(n.name); n.lw = treeText(n.short); nLeaves++; n.w = n.lw + 22; return; }
     n.label = T.collapsed.has(n.key) ? n.name + ' · ' + n.leaves : n.name;
-    n.pw = Math.max(98, treeText(n.name) + 28);
+    n.pw = treeText(n.label) + 40;
     n.w = Math.max(n.pw + 14, kids.reduce((s, k) => s + k.w, 0));
   };
   const roots = T.root.kids; roots.forEach(measure);
@@ -4714,8 +4699,8 @@ function treeLayout() {
   };
   let x = 24; roots.forEach(r => { place(r, x); x += r.w; });
   T.W = x + 24;
-  T.y = []; let y = 62;
-  for (let l = 0; l <= TREE_LEAF; l++) { if (l) y += (need[l] ? Math.max(l === TREE_LEAF ? 96 : 120, need[l]) : (l === TREE_LEAF ? 68 : 58)) + (l === TREE_LEAF ? 34 : 66); T.y.push(y); }
+  T.y = []; let y = 34;
+  for (let l = 0; l <= TREE_LEAF; l++) { if (l) y += need[l] ? Math.max(l === TREE_LEAF ? 96 : 120, need[l]) : (l === TREE_LEAF ? 68 : 58); T.y.push(y); }
   T.H = T.y[TREE_LEAF] + 74;
   T.nLeaves = nLeaves; T.vis = vis;
 }
@@ -4732,7 +4717,7 @@ function treeDraw() {
   for (let l = 0; l <= TREE_LEAF; l++) lines += '<line x1="-5000" x2="' + (T.W + 5000) + '" y1="' + Y[l] + '" y2="' + Y[l] + '"/>';
   const edgesFor = p => {
     const kids = T.vis(p), k = kids.length; if (!k) return;
-    const y1 = Y[p.level] + TREE_CH / 2, s = k > 1 ? Math.max(4.6, Math.min(7, (p.pw - 16) / (k - 1))) : 0;
+    const y1 = Y[p.level] + 13, s = k > 1 ? Math.max(4.6, Math.min(7, (p.pw - 16) / (k - 1))) : 0;
     /* sorties : une branche située sous le nœud part droit vers le bas depuis sa propre position ; les autres s'écartent de part et d'autre */
     const hw = Math.min(p.pw / 2 - 10, 16), snap = kids.map(c => Math.abs(c.cx - p.cx) <= hw), ex = new Array(k);
     if (snap.some(Boolean)) {
@@ -4742,7 +4727,7 @@ function treeDraw() {
       li.forEach((i, n) => { ex[i] = xl - s * (li.length - n); }); ri.forEach((i, n) => { ex[i] = xr + s * (n + 1); });
       for (let i = 0; i < k; i++) if (ex[i] === undefined) ex[i] = kids[i].cx;
     } else kids.forEach((c, i) => { ex[i] = p.cx + (i - (k - 1) / 2) * s; });
-    const y2s = kids.map(c => Y[c.level] - (c.leaf ? c.r + 3 : TREE_CH / 2 + (T.collapsed.has(c.key) ? 10 : 0) + 2)), zone = Math.min.apply(null, y2s) - y1;
+    const y2s = kids.map(c => Y[c.level] - (c.leaf ? c.r + 3 : 13)), zone = Math.min.apply(null, y2s) - y1;
     const yb = y1 + zone, m = zone * 0.5, KK = 0.5523, ss = s || 1;
     const L = [], R = [];
     kids.forEach((c, i) => { const dx = c.cx - ex[i]; if (dx < -1.5) L.push(i); else if (dx > 1.5) R.push(i); });
@@ -4770,7 +4755,7 @@ function treeDraw() {
           'H' + (x2 - sg * r2) + 'C' + (x2 - sg * (r2 - KK * r2)) + ' ' + by + ' ' + x2 + ' ' + (by + r2 - KK * r2) + ' ' + x2 + ' ' + (by + r2) + (y2s[i] > by + r2 ? 'V' + y2s[i] : '');
       } else d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (yb - m) + ' ' + x2 + ' ' + yb + (y2s[i] > yb ? 'V' + y2s[i] : '');
       const ew = Math.min(1.6 + Math.min(1.5, Math.log10(Math.max(1, c.obs)) * 0.8), k > 1 ? Math.max(1.4, s - 1.6) : 9).toFixed(2);
-      edges += '<path class="' + (T.hl && T.hl.has(c.key) ? 'hl' : '') + (T.enterKey && p.key === T.enterKey ? ' pop' : '') + '" style="--c:' + treeColor(c) + ';stroke-width:' + ew + 'px" d="' + d + '"/>';
+      edges += '<path class="' + (T.hl && T.hl.has(c.key) ? 'hl' : '') + '" style="--c:' + treeColor(c) + ';stroke-width:' + ew + 'px" d="' + d + '"/>';
     });
   };
   const walk = n => {
@@ -4780,21 +4765,15 @@ function treeDraw() {
       const art = n.cov ? '<clipPath id="' + id + '"><circle cx="' + n.cx + '" cy="' + y + '" r="' + r + '"/></clipPath><circle class="ring" cx="' + n.cx + '" cy="' + y + '" r="' + (r + 2) + '"/>' +
         '<image data-raw="' + n.cov + '" data-pid="' + esc(n.covP ? n.covP.key : '') + '" data-cx="' + n.cx + '" data-cy="' + y + '" data-r="' + r + '" href="' + (S.cropV.get(n.cov) || n.cov) + '" x="' + (n.cx - r) + '" y="' + (y - r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + id + ')"/>' :
         '<circle class="dotc" cx="' + n.cx + '" cy="' + y + '" r="' + r + '"/>';
-      nodes += '<g class="tl' + hl + (T.enterKey && n.parent && n.parent.key === T.enterKey ? ' pop' : '') + '" style="--c:' + col + '" data-id="' + esc(n.sp.id) + '">' +
+      nodes += '<g class="tl' + hl + '" style="--c:' + col + '" data-id="' + esc(n.sp.id) + '">' +
         '<rect class="hit" x="' + (n.cx - n.w / 2) + '" y="' + (y - r - 4) + '" width="' + n.w + '" height="' + (2 * r + 34) + '"/>' + art +
         '<text x="' + n.cx + '" y="' + (y + 36) + '">' + esc(n.short) + '</text></g>';
     } else {
-      const col_ = T.collapsed.has(n.key), W = n.pw, H = TREE_CH, x = n.cx - W / 2, y0 = y - H / 2, pic = TREE_PIC, covs = treeCovs(n), cid = 'nc' + (li++), pop = T.enterKey && n.parent && n.parent.key === T.enterKey;
-      let lay = ''; if (col_ && n.leaves > 1) for (let i = 2; i >= 1; i--) lay += '<rect class="lay" x="' + (x + i * 7) + '" y="' + (y0 - i * 5) + '" width="' + (W - 14 * i) + '" height="' + H + '" rx="16" style="--c:' + (covs[i] ? covs[i].color : col) + '"/>';
-      const pr = 'M' + x + ' ' + (y0 + pic) + 'V' + (y0 + 16) + 'Q' + x + ' ' + y0 + ' ' + (x + 16) + ' ' + y0 + 'H' + (x + W - 16) + 'Q' + (x + W) + ' ' + y0 + ' ' + (x + W) + ' ' + (y0 + 16) + 'V' + (y0 + pic) + 'Z';
-      const img = covs[0] ? '<image href="' + (S.cropV.get(covs[0].url) || covs[0].url) + '" x="' + x + '" y="' + y0 + '" width="' + W + '" height="' + pic + '" preserveAspectRatio="xMidYMid slice"/>' : '<path class="nopic" d="' + pr + '"/><text class="q" x="' + n.cx + '" y="' + (y0 + pic / 2 + 12) + '">?</text>';
-      const by = y0 + H, bx = n.cx;
-      nodes += '<g class="tn' + (col_ ? ' col' : '') + (T.hl && T.hl.has(n.key) ? ' hl' : '') + (pop ? ' pop' : '') + '" style="--c:' + col + '" data-key="' + esc(n.key) + '">' + lay +
-        '<clipPath id="' + cid + '"><path d="' + pr + '"/></clipPath>' +
-        '<rect class="card" x="' + x + '" y="' + y0 + '" width="' + W + '" height="' + H + '" rx="16"/>' +
-        '<g clip-path="url(#' + cid + ')">' + img + '</g>' +
-        '<text class="nm" x="' + n.cx + '" y="' + (y0 + pic + 17) + '">' + esc(n.name) + '</text><text class="ct" x="' + n.cx + '" y="' + (y0 + pic + 31) + '">' + esc(plural(n.leaves, 'espèce', 'espèces')) + '</text>' +
-        '<circle class="tg" cx="' + bx + '" cy="' + by + '" r="10"/><path class="tg2" d="M' + (bx - 4) + ' ' + by + 'H' + (bx + 4) + (col_ ? 'M' + bx + ' ' + (by - 4) + 'V' + (by + 4) : '') + '"/></g>';
+      const col_ = T.collapsed.has(n.key), x = n.cx - n.pw / 2, tx = x + n.pw - 15;
+      nodes += '<g class="tn' + (col_ ? ' col' : '') + (T.hl && T.hl.has(n.key) ? ' hl' : '') + '" style="--c:' + col + '" data-key="' + esc(n.key) + '">' +
+        '<rect x="' + x + '" y="' + (y - 13) + '" width="' + n.pw + '" height="26" rx="5"/>' +
+        '<text x="' + (x + 12) + '" y="' + (y + 4.2) + '">' + esc(n.label) + '</text>' +
+        '<circle class="tg" cx="' + tx + '" cy="' + y + '" r="7"/><path class="tg2" d="M' + (tx - 3) + ' ' + y + 'H' + (tx + 3) + (col_ ? 'M' + tx + ' ' + (y - 3) + 'V' + (y + 3) : '') + '"/></g>';
     }
     edgesFor(n); T.vis(n).forEach(walk);
   };
@@ -4880,7 +4859,7 @@ function renderTree(keepView) {
   if (!S.tree || S.tree.data !== S.data) S.tree = { data: S.data, root: treeBuild(), collapsed: new Set(), k: 1, tx: 0, ty: 0, fresh: true, idx: new Map(), leafBy: new Map() };
     const walkI = n => { S.tree.idx.set(n.key, n); if (n.leaf) S.tree.leafBy.set(n.sp.id, n); else n.kids.forEach(walkI); }; S.tree.root.kids.forEach(walkI);
   if (S.tree.autoLv === undefined) {   // beaucoup d'espèces : on part d'un niveau de détail plus synthétique pour rester lisible
-    const nn = S.tree.root.kids.reduce((q, k) => q + k.leaves, 0), lv = nn > 30 ? (PHONE ? 3 : 4) : 0;
+    const nn = S.tree.root.kids.reduce((q, k) => q + k.leaves, 0), lv = nn > 400 ? 4 : nn > 150 ? 5 : nn > 60 ? 6 : 0;
     S.tree.autoLv = lv; if (lv) { treeCollapseTo(lv); const sel = $('#tree-detail'); if (sel) sel.value = String(lv); }
   }
   const T = S.tree, empty = !T.root.kids.length;
@@ -4913,7 +4892,7 @@ function treeToggle(key) {
   const sx = T.tx + T.k * node.cx, sy = T.ty + T.k * T.y[node.level];
   if (T.collapsed.has(key)) T.collapsed.delete(key); else T.collapsed.add(key);
   $('#tree-detail').value = '';
-  treeLayout(); T.enterKey = T.collapsed.has(key) ? null : key; treeDraw(); T.enterKey = null;
+  treeLayout(); treeDraw();
   T.tx = sx - T.k * node.cx; T.ty = sy - T.k * T.y[node.level]; treeClamp(); treeApply();
 }
 let treeBound = false;
@@ -7132,7 +7111,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-18.98';
+const ENC_VERSION = '2026-12-18.99';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
