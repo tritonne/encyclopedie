@@ -2902,6 +2902,33 @@ html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-i{width:clamp(86px,24v
 html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-i svg{width:42%!important;height:42%!important}
 html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-n{font-size:1rem;font-weight:500}
 html.phone .ph-sheet[data-sheet=folder] .ph-fren{display:block!important;margin:6px auto 16px;color:color-mix(in srgb,var(--ink) 62%,transparent);font-size:1.02rem}
+
+/* ===== v101 : fond d'accueil du PC aussi sur téléphone ; post-it et widget météo comme sur PC ===== */
+html.phone #home{background:radial-gradient(ellipse 120% 70% at 50% 38%,color-mix(in srgb,var(--teal) 16%,var(--frame)),var(--frame) 78%)!important}
+html.phone #home .home-art,html.phone #home .blob,html.phone #home .home-bg,html.phone #home .home-rip{display:none!important}
+html.phone #home::before{display:none!important}
+html.phone #dk-wxw{display:none;z-index:1190}
+html.phone body[data-view=bureau] #dk-wxw{display:block}
+html.phone .dk-w{width:164px;touch-action:none}
+html.phone .dk-wx{opacity:.7}
+html.phone .board .pi{touch-action:none}
+html.phone .board .pi textarea,html.phone .board .pi input{touch-action:auto}
+html.phone #view-bureau .board{z-index:1180}
+.ph-pia{color:#d8b13a}
+html.desk .ph-pia{display:none}
+html.phone .ph-bar{justify-content:flex-start;gap:8px}
+html.phone .ph-bar .ph-pia{margin-right:auto}
+.wx-tip{font-size:.8rem;color:var(--ink2);margin:6px 2px 0}
+
+/* rognage depuis la galerie de la fiche espèce */
+.shot .cad-pen{display:none}
+#modal .shot .thumb .cad-pen{display:grid;right:6px;bottom:6px;width:28px;height:28px;opacity:.85}
+.shot .thumb.cad-edit .cad-pen{display:none!important}
+.shot .thumb.cad-edit img{cursor:grab;touch-action:none;transition:none!important;opacity:.85}
+.shot .thumb.cad-drag img{cursor:grabbing}
+.shot .thumb.cad-edit{outline:2px solid var(--teal);outline-offset:-3px;background:#6f7274;transform:none!important;z-index:5}
+.shot:hover .thumb.cad-edit{transform:none}
+.shot .thumb .cad-tools.cad-inpop .cad-btn{width:30px;height:30px}
 </style>
 </head>
 <body>
@@ -3517,7 +3544,7 @@ function shot(p, withCap, medal) {
   const cap = photoCaption(p);
   const mc = medal ? ' medal ' + medal : '', mt = medal ? ' title="' + ({ gold: 'Or', silver: 'Argent', bronze: 'Bronze' })[medal] + '"' : '';
   if (!u) return '<figure class="shot' + mc + '"' + mt + '><div class="thumb"><div class="missing">Photo introuvable dans le dossier : ' + esc(p.file || '(nom vide)') + '</div></div>' + (withCap ? '<figcaption>' + esc(cap) + '</figcaption>' : '') + '</figure>';
-  return '<figure class="shot' + mc + '"' + mt + '><div class="thumb"><img loading="lazy" src="' + u + '" alt="' + esc(p.obs && p.obs.spec ? p.obs.spec.fr : 'Photo') + '" data-full="' + u + '" data-pid="' + esc(p.key || '') + '" data-cap="' + esc(cap) + '"></div>' +
+  return '<figure class="shot' + mc + '"' + mt + '><div class="thumb"><img loading="lazy" src="' + u + '" alt="' + esc(p.obs && p.obs.spec ? p.obs.spec.fr : 'Photo') + '" data-full="' + u + '" data-pid="' + esc(p.key || '') + '" data-cap="' + esc(cap) + '"' + (cadOf(p) ? ' data-cad="1"' + cadAttr(p) : '') + '><button class="cad-pen" type="button" data-action="cadrer-shot" title="Rogner cette photo" aria-label="Rogner cette photo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(45 12 12)"><path d="M9.6 17.2V5.6a2.4 2.4 0 0 1 4.8 0v11.6L12 21.4z"/><path d="M9.6 8.4h4.8"/></g></svg></button></div>' +
     (withCap ? '<figcaption>' + esc(cap) + (p.type ? '<br>' + esc(p.type) : '') + (p.note ? ' ' + stars(p.note) : '') +
       ((p.mat || p.reg) ? '<br><span class="shot-tech">' + esc([p.mat, p.reg].filter(Boolean).join(' · ')) + '</span>' : '') + '</figcaption>' : '') + '</figure>';
 }
@@ -4069,6 +4096,7 @@ function photoBox(img, raw) {
 }
 function cropThumb(img) {
   if (img.dataset.cropped) return; img.dataset.cropped = '1';
+  if (img.dataset.cad) { const q = S.data && S.data.photoByKey.get(img.dataset.pid); cadApply(img, cadOf(q)); return; }
   const bx = photoBox(img); if (!bx) return;
   const { x0, y0, rw, rh, w, h } = bx, s = Math.min(rw, rh);
   const sx = x0 + (rw - s) / 2, sy = y0 + (rh - s) / 2;
@@ -4443,7 +4471,7 @@ const CAD_IC = {
 };
 const cadBtn = (act, ic, title, cls) => '<button type="button" class="cad-btn' + (cls ? ' ' + cls : '') + '" data-action="' + act + '" title="' + title + '" aria-label="' + title + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + CAD_IC[ic] + '</svg></button>';
 function cadStart(inPop) {
-  const cover = inPop ? document.querySelector('.leaflet-popup .pop-photo') : $('#modal-body .sh-cover'), img = cover && cover.querySelector('img[data-pid]'); if (!img) return;
+  const cover = inPop === true ? document.querySelector('.leaflet-popup .pop-photo') : inPop instanceof Element ? inPop : $('#modal-body .sh-cover'), img = cover && cover.querySelector('img[data-pid]'); if (!img) return;
   const p = S.data.photoByKey.get(img.dataset.pid); if (!p) return;
   if (cad) cadStop(false); cover.classList.add('cad-edit', 'mode-move');
   cad = { cover, img, p, mode: 'move', pos: (cadOf(p) || [50, 50, 1]).slice() }; if (cad.pos.length < 3) cad.pos[2] = 1;
@@ -4493,7 +4521,8 @@ function cadStop(save, reset) {
   if (reset) { cadSave(p.key, null); cadApply(img, p.cad); }
   else if (save) { txt = cadText(); const sv = [Math.round(cad.pos[0]), Math.round(cad.pos[1]), Math.round(cad.pos[2] * 100) / 100]; cadSave(p.key, sv); cadApply(img, sv); }
   else cadApply(img, cadOf(p));
-  img.style.willChange = ''; cover.classList.remove('cad-edit', 'cad-drag', 'mode-move', 'mode-zoom'); if (cad.fresh) { /* rien */ } if (cad.bar) cad.bar.remove(); if (cad.grid) cad.grid.remove(); cad = null;
+  img.style.willChange = ''; cover.classList.remove('cad-edit', 'cad-drag', 'mode-move', 'mode-zoom');
+  if (img.closest('.shot')) { const c0 = cadOf(p); if (c0) { img.dataset.cad = '1'; img.dataset.cropped = '1'; cadApply(img, c0); } else { delete img.dataset.cad; img.removeAttribute('style'); delete img.dataset.cropped; cropThumb(img); } } if (cad.bar) cad.bar.remove(); if (cad.grid) cad.grid.remove(); cad = null;
   if (vOn('especes')) renderSpecies(); if (vOn('arbre') && S.tree) treeDraw();
   if (save) {
     /* la valeur est copiée toute seule : il n'y a plus qu'à la coller dans la colonne « Cadrage » (feuille Photos) */
@@ -5523,6 +5552,7 @@ function bindUI() {
     }
     else if (act === 'cadrer') cadStart();
     else if (act === 'cadrer-pop') cadStart(true);
+    else if (act === 'cadrer-shot') { const th = a.closest('.thumb'); if (th) cadStart(th); }
     else if (act === 'cad-ok') cadStop(true);
     else if (act === 'cad-cancel') cadStop(false);
     else if (act === 'cad-reset') cadStop(false, true);
@@ -6048,13 +6078,13 @@ function renderWxDetail() {
 }
 /* PC : double-clic sur le nom de la ville → la fenêtre se réduit en petit widget sobre posé sur le bureau ; double-clic sur le widget → la fenêtre revient */
 function dkWidgets() {
-  if (!DESK || !BD) return; let box = document.getElementById('dk-wxw'); if (!box) { box = document.createElement('div'); box.id = 'dk-wxw'; document.body.appendChild(box); }
+  if (!BD) return; let box = document.getElementById('dk-wxw'); if (!box) { box = document.createElement('div'); box.id = 'dk-wxw'; document.body.appendChild(box); }
   const W = BD.ui.wxw || {}, names = Object.keys(W).filter(n => BD.cities.some(c => c.name === n));
   box.innerHTML = names.map(n => { const c = BD.cities.find(x => x.name === n), d = c._d, cur = d && d.current; let nx = ''; if (d && cur) { let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; nx = [2, 4, 6].map(o => { const j = Math.min(k + o, d.hourly.time.length - 1); return '<span><small>' + d.hourly.time[j].slice(11, 13) + ' h</small>' + wxIcon(d.hourly.weather_code[j], !!d.hourly.is_day[j], 20) + '<b>' + Math.round(d.hourly.temperature_2m[j]) + '°</b></span>'; }).join(''); }
     const p = W[n]; return '<div class="dk-w" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(n) + '</div><div class="dk-wm">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 44) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div><div class="dk-wl">' + (cur ? WX_LAB(cur.weather_code) : 'Météo indisponible') + '</div></div>'; }).join('');
 }
 function dkWxToWidget(city) {
-  BD.ui.wxw = BD.ui.wxw || {}; const n = Object.keys(BD.ui.wxw).length; if (!BD.ui.wxw[city]) BD.ui.wxw[city] = { x: Math.max(20, innerWidth - 230 - (n % 3) * 20), y: 200 + n * 170 }; bdSave(); dkWidgets();
+  BD.ui.wxw = BD.ui.wxw || {}; const n = Object.keys(BD.ui.wxw).length; if (!BD.ui.wxw[city]) BD.ui.wxw[city] = PHONE ? { x: Math.max(12, innerWidth - 178 - 14), y: 150 + n * 150 } : { x: Math.max(20, innerWidth - 230 - (n % 3) * 20), y: 200 + n * 170 }; bdSave(); dkWidgets();
   const sh = phStack.find(x => x.key === 'wx'); if (sh) phClose(false, sh);
 }
 
@@ -6144,7 +6174,7 @@ function renderBoard() {
   BD.notes.forEach(n => bdPiSeen.add(n.id)); if (typeof bdLayFit === 'function') bdLayFit();
 }
 function bdNoteAdd() {
-  const v = $('#view-bureau'), pg = v.querySelector('.page'), pw = LAU && document.querySelector('.ph-notes'), W = pw && pw.clientWidth > 100 ? pw.clientWidth : pg.clientWidth, top = DESK ? 170 + Math.random() * Math.max(40, innerHeight - 520) : LAU ? (BD.notes.length ? Math.max.apply(null, BD.notes.map(q => q.y + (q.h || 190))) + 12 : 16) : v.scrollTop + 120;
+  const v = $('#view-bureau'), pg = v.querySelector('.page'), pw = LAU && document.querySelector('.ph-notes'), W = pg.clientWidth, top = DESK ? 170 + Math.random() * Math.max(40, innerHeight - 520) : 150 + (BD.notes.length % 5) * 44;
   const c = BD_COLORS[BD.notes.length % BD_COLORS.length], n = { id: bdId(), title: '', text: '', c, x: LAU ? Math.max(0.02, Math.min(0.9, (W - 210) / 2 / W + (Math.random() * .06 - .03))) : Math.max(0.02, Math.min(0.8, (W * 0.5 - 105 + (Math.random() * 160 - 80)) / W)), y: Math.round(top + (LAU ? 0 : Math.random() * 60)), w: 210, h: 0, r: Math.round((Math.random() * 4 - 2) * 10) / 10, date: '', pin: false, z: ++bdZ };
   BD.notes.push(n); bdAskRW(); bdSave(); renderBoard(); const t = $('#bd-board .pi[data-id="' + n.id + '"] .pi-title'); if (t) t.focus();
 }
@@ -6277,14 +6307,15 @@ function inatBind() {
 const PHONE = document.documentElement.classList.contains('phone');
 const DESK = !PHONE;   /* PC : bureau à icônes + fenêtres déplaçables */
 if (DESK) { const hs = document.querySelector('#home .home-swipe span'); if (hs) hs.textContent = 'Clique ici ou fais défiler pour ouvrir ton encyclopédie'; document.getElementById('home').addEventListener('click', e => { if (S.homeOpen && !document.getElementById('home').classList.contains('wait') && !e.target.closest('button,input,a,.themebtn')) leaveHome(); }); }
-if (DESK) {
+if (true) {
   document.addEventListener('dblclick', e => {
-    const st = e.target.closest('.dk-win[data-sheet=wx] .ph-chip[data-bd=city-sel]'); if (st && BD) { const c = BD.cities[+st.dataset.i]; if (c) dkWxToWidget(c.name); return; }
+    const st = e.target.closest('.dk-win[data-sheet=wx] .ph-chip[data-bd=city-sel], .ph-sheet[data-sheet=wx] .ph-chip[data-bd=city-sel]'); if (st && BD) { const c = BD.cities[+st.dataset.i]; if (c) dkWxToWidget(c.name); return; }
     const w = e.target.closest('.dk-w'); if (w && BD && !e.target.closest('.dk-wx')) { const i = BD.cities.findIndex(c => c.name === w.dataset.n); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); phWeather(null); } }
   });
-  document.addEventListener('click', e => { const x = e.target.closest('.dk-wx'); if (x && BD) { const w = x.closest('.dk-w'); delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); } });
+  document.addEventListener('click', e => { const x = e.target.closest('.dk-wx'); if (x && BD) { const w = x.closest('.dk-w'); delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); return; }
+    if (PHONE) { const w = e.target.closest('.dk-w'); if (w && BD && !(window.__wxMoved && Date.now() - window.__wxMoved < 350)) { const i = BD.cities.findIndex(c => c.name === w.dataset.n); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; phWeather(w); } } } });
   let wd = null; document.addEventListener('pointerdown', e => { const w = e.target.closest('.dk-w'); if (!w || e.target.closest('.dk-wx') || e.button > 0) return; const r = w.getBoundingClientRect(); wd = { w, dx: e.clientX - r.left, dy: e.clientY - r.top, n: w.dataset.n }; w.setPointerCapture(e.pointerId); w.classList.add('drag'); });
-  document.addEventListener('pointermove', e => { if (!wd) return; const x = Math.max(0, Math.min(innerWidth - 150, e.clientX - wd.dx)), y = Math.max(0, Math.min(innerHeight - 90, e.clientY - wd.dy)); wd.w.style.left = x + 'px'; wd.w.style.top = y + 'px'; wd.x = x; wd.y = y; });
+  document.addEventListener('pointermove', e => { if (!wd) return; const x = Math.max(0, Math.min(innerWidth - 150, e.clientX - wd.dx)), y = Math.max(0, Math.min(innerHeight - 90, e.clientY - wd.dy)); wd.w.style.left = x + 'px'; wd.w.style.top = y + 'px'; if (wd.x == null || Math.hypot(x - wd.x, y - wd.y) > 3) window.__wxMoved = Date.now(); wd.x = x; wd.y = y; });
   const wup = () => { if (!wd) return; wd.w.classList.remove('drag'); if (wd.x != null && BD.ui.wxw && BD.ui.wxw[wd.n]) { BD.ui.wxw[wd.n] = { x: Math.round(wd.x), y: Math.round(wd.y) }; bdSave(); } wd = null; };
   document.addEventListener('pointerup', wup); document.addEventListener('pointercancel', wup);
 }
@@ -6295,7 +6326,7 @@ const PH_APPS = [
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
   { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: PHONE ? 'gear' : 'user', c: '#8a78c0' }
-].filter(a => !DESK || (a.id !== 'obs' && a.id !== 'merlin' && a.id !== 'notes'));
+].filter(a => a.id !== 'notes' && (!DESK || (a.id !== 'obs' && a.id !== 'merlin')));
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
 const PH_ICO = {
@@ -6479,9 +6510,10 @@ function phClose(now, which) {
 function phWeather(from) {
   const chips = () => BD.cities.map((c, i) => '<button type="button" class="ph-chip' + (i === bdSel ? ' on' : '') + '" data-bd="city-sel" data-i="' + i + '">' + esc(c.name) + '</button>').join('') + '<button type="button" class="ph-chip" data-bd="city-add" aria-label="Ajouter une ville">+</button>';
   if (!BD.cities.length) { phOpen('wx', 'Météo', [], { from, html: '<p class="ph-hint">Ajoute une ville pour voir la météo.</p><div class="ph-row"><button type="button" class="btn small" data-bd="city-add">+ Ajouter une ville</button></div>' }); return; }
-  const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { from, pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div>' });
+  const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { from, pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div><p class="ph-hint wx-tip">' + (PHONE ? 'Touche deux fois une ville pour la poser en widget sur l\'accueil.' : 'Double-clique sur une ville pour la poser en widget sur le bureau.') + '</p>' });
   if (!el) return; renderWxDetail();
-  el.querySelector('#ph-wx-chips').addEventListener('click', e => { if (!e.target.closest('.ph-chip')) return; setTimeout(() => { const cc = el.querySelector('#ph-wx-chips'); if (cc) cc.innerHTML = chips(); phWxLabel(); }, 0); });
+  el.querySelector('#ph-wx-chips').addEventListener('click', e => { const ch = e.target.closest('.ph-chip'); if (!ch) return;
+    if (PHONE && ch.dataset.bd === 'city-sel') { const now = Date.now(), i = +ch.dataset.i; if (window.__wxTap && window.__wxTap.i === i && now - window.__wxTap.t < 420) { window.__wxTap = null; const c = BD.cities[i]; if (c) { dkWxToWidget(c.name); return; } } window.__wxTap = { i, t: now }; } setTimeout(() => { const cc = el.querySelector('#ph-wx-chips'); if (cc) cc.innerHTML = chips(); phWxLabel(); }, 0); });
 }
 
 /* ---------- téléphone : la météo devient un widget (appui long sur le nom de la ville, on le dépose où on veut) ---------- */
@@ -6512,7 +6544,7 @@ function phWxwDrag(city, e, sheet) {
   }, up = stop(true), cn = stop(false);
   document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cn);
 }
-if (!DESK) {
+if (false) {
   let wp = null; const wclr = () => { if (wp) { clearTimeout(wp.t); wp = null; } };
   document.addEventListener('pointerdown', e => {
     if (e.button > 0) return; const nm = e.target.closest('.ph-sheet[data-sheet=wx] .wx-head strong'), wg = e.target.closest('.ph-wxw:not(.ph-wxghost)');
@@ -6562,7 +6594,7 @@ function phGridRender() {
    let rows = avail > 60 ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail > 60 ? Math.max(z0.r * .8, avail / rows) : z0.r; G.rh = phRowH;
   root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C); g.style.gridTemplateRows = 'repeat(' + rows + ',' + G.rh + 'px)'; g.dataset.rows = rows; g.classList.toggle('solid', !!L.solid); if (dk) { dk.classList.toggle('solid', !!L.solid); dk.style.height = G.rh + 'px'; }
   const cap = rows * G.C, SL = Object.assign({}, L.slot); L.items.forEach(it => { const k = phKey(it); if (SL[k] < 1000 && SL[k] >= cap) { const used = new Set(Object.values(SL)); let n = 0; while (used.has(n) && n < cap) n++; if (n < cap) SL[k] = n; } });   /* copie d'affichage : le rangement enregistré n'est jamais modifié ici */
-  const WXC = new Set(), WXL = !DESK ? Object.keys(L.wx).filter(n => BD.cities.some(c => c.name === n)) : []; WXL.forEach(n => { const w = L.wx[n]; for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) WXC.add((w.r + dr) * G.C + w.c + dc); });
+  const WXC = new Set(), WXL = []; WXL.forEach(n => { const w = L.wx[n]; for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) WXC.add((w.r + dr) * G.C + w.c + dc); });
   if (WXC.size) L.items.forEach(it => { const k = phKey(it); if (SL[k] < 1000 && WXC.has(SL[k])) { const used = new Set(Object.values(SL)); let n = 0; while ((used.has(n) || WXC.has(n)) && n < cap) n++; if (n < cap) SL[k] = n; } });
   const html = (it, i) => typeof it === 'string' ? phAppBtn(it, i) : phFolderBtn(it, i), put = (h, col, row) => { const pos = 'grid-column:' + col + ';grid-row:' + row + ';'; const e = h.indexOf('>'), t = h.slice(0, e); return (t.indexOf('style="') >= 0 ? t.replace('style="', 'style="' + pos) : t + ' style="' + pos + '"') + h.slice(e); };
   g.innerHTML = L.items.map((it, i) => { const sl = SL[phKey(it)]; return sl < 1000 && sl < cap ? put(html(it, i), sl % G.C + 1, Math.floor(sl / G.C) + 1) : ''; }).join('');
@@ -6784,7 +6816,7 @@ function phClasseur(from) {
       '<div class="ph-row ob-acts"><button type="button" class="btn small" data-ob="copy" data-f="todo">Copier celles à noter</button><button type="button" class="btn small soft" data-ob="copy" data-f="all">Tout copier</button><button type="button" class="btn small soft" data-ob="allok">Tout marquer comme noté</button></div></div>' });
   if (!el) return; obsRefresh(el); obsRestore().then(() => obsRefresh(el)); el.addEventListener('click', e => obsClick(e, el));
 }
-function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div><button type="button" class="ph-fren" data-ph="rename-start" data-f="' + f.f + '" data-keep="Modifier le nom">Modifier le nom</button>'; }
+function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
   const el = phOpen('folder', f.n, [], { from, html: phFolderHtml(f) }); if (!el) return;
@@ -7110,10 +7142,12 @@ function renderBureau() {
   if (!BD || !S.data) return; const v = $('#view-bureau'); if (!v) return;
   if (!v.dataset.built) {
     v.dataset.built = '1';
-    v.querySelector('.page').innerHTML = (LAU ? '<div class="ph-bar"><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button><button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (LAU ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"' + (LAU ? ' hidden' : '') + '></div></div></div>' +
+    v.querySelector('.page').innerHTML = (LAU ? '<div class="ph-bar"><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button><button class="ph-gear ph-pia" id="ph-pi-add" type="button" aria-label="Ajouter un post-it" title="Ajouter un post-it"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (LAU ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"' + (LAU ? ' hidden' : '') + '></div></div></div>' +
       (LAU ? '<div class="ph-grid" id="ph-grid"></div><div class="ph-dock" id="ph-dock"></div>' +
         '<div id="bd-lay" class="bd-lay" hidden></div><div id="bd-hold" hidden><div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div id="bd-cal"></div><div id="bd-outs"></div><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div><div class="board" id="bd-board"></div></div>'
         : '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>');
+    { const pa = document.getElementById('ph-pi-add'); if (pa) pa.addEventListener('click', () => { if (BD) bdNoteAdd(); }); }
+    if (!DESK) { v.querySelector('.page').appendChild($('#bd-board')); }
     if (DESK) { const pgx = v.querySelector('.page'); pgx.appendChild($('#bd-board')); if (!document.getElementById('dk-pi-add')) { const ab = document.createElement('button'); ab.id = 'dk-pi-add'; ab.type = 'button'; ab.title = 'Ajouter un post-it'; ab.setAttribute('aria-label', 'Ajouter un post-it'); ab.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'; ab.addEventListener('click', () => { if (BD) bdNoteAdd(); }); document.body.appendChild(ab); } }
     bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind(); try { syInit(); } catch (_) { /* rien */ }
   }
@@ -7163,7 +7197,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-23.100';
+const ENC_VERSION = '2026-12-23.101';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
