@@ -2257,6 +2257,19 @@ html.phone #yr-badge{display:block;position:absolute;top:10px;left:50%;transform
 html.phone #yr-badge.on{opacity:1}
 html.phone .timebar.tbf .tfold{grid-row:1}
 
+
+/* rognage d'une observation depuis la carte */
+.pop-photo .cad-pen{right:8px;bottom:8px;opacity:.8}
+.pop-photo.cad-edit .cad-pen{display:none}
+.pop-photo.cad-edit img{cursor:grab;touch-action:none;transition:none!important;opacity:.85}
+.pop-photo.cad-drag img{cursor:grabbing}
+.pop-photo.cad-edit{outline:2px solid var(--teal);outline-offset:-3px;background:#6f7274}
+.pop-photo.cad-edit img:hover{transform:none}
+.pop-photo.cad-edit::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
+.cad-tools.cad-inpop{position:absolute!important;top:auto!important;left:auto!important;right:8px!important;bottom:8px!important;flex-direction:row!important;gap:8px;padding:0!important;background:none!important;box-shadow:none!important;border:0!important;z-index:6;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0!important}
+.cad-tools.cad-inpop .cad-btn{width:36px;height:36px;background:rgba(12,22,24,.78);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.cad-tools.cad-inpop .cad-btn.ok{background:#2fa863}
+
 /* v49 : rognage au doigt (téléphone) : seulement ✕ et ✓ dans le coin de la vignette */
 html.phone .cad-tools.cad-phone{position:absolute;top:8px;right:8px;left:auto!important;bottom:auto!important;flex-direction:row;gap:8px;padding:0;background:none;box-shadow:none;border:0;z-index:6;backdrop-filter:none;-webkit-backdrop-filter:none}
 html.phone .cad-tools.cad-phone .cad-btn{width:40px;height:40px;background:rgba(12,22,24,.78);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -2395,7 +2408,7 @@ html.phone #bd-hold:not([hidden]){display:none}
 .ph-soonbox{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:8px 24px 22px;color:var(--ink2)}
 .ph-soonbox svg{width:44px;height:44px;color:#6b7fb8}.ph-soonbox b{color:var(--ink)}.ph-soonbox p{margin:0;font-size:.88rem}
 html.phone #bd-targets .out-top{display:none}
-html.phone #modal{z-index:2100}html.phone #lightbox{z-index:2200}html.phone .bd-modal{z-index:2100}html.phone #toast{z-index:99500}html.phone #ff-layer{z-index:99400}
+html.phone #modal{z-index:2100;padding-top:max(58px,calc(env(safe-area-inset-top,0px) + 40px))}html.phone #lightbox{z-index:2200}html.phone .bd-modal{z-index:2100}html.phone #toast{z-index:99500}html.phone #ff-layer{z-index:99400}
 html.phone .sheet-nav{z-index:2101}html.phone .lb-nav{z-index:2201}
 
 /* fond d'accueil : formes abstraites vert sombre, animées très lentement */
@@ -2873,7 +2886,22 @@ html.phone .ph-sheet .in-map{border-radius:22px}
 .ph-wxx:active{background:var(--tint)}
 .ph-wxhl{border-radius:26px}
 html.phone .ph-sheet[data-sheet=wx] .wx-head strong{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.lb-photo{touch-action:none}#lb-img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+.lb-photo{touch-action:none;overflow:hidden}#lb-img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+
+/* ===== v100 : dossiers comme sur le Pixel : grandes icônes qui peuvent déborder du rond, panneau ouvert large, noms dessous, « Modifier le nom » en bas ===== */
+html.phone .ph-fi{padding:0!important;gap:calc(var(--ic,58px)*.07)!important;overflow:visible!important;align-content:center!important;justify-content:center!important}
+html.phone .ph-fi i{box-shadow:0 1px 3px rgba(0,0,0,.18)}
+html.phone .ph-fi svg{width:calc(var(--ic,58px)*.27)!important;height:calc(var(--ic,58px)*.27)!important}
+html.phone .ph-folder .ph-app-i{overflow:visible!important}
+html.phone .ph-sheet[data-sheet=folder] .ph-card{width:min(88vw,440px);max-height:82%;border-radius:44px!important}
+html.phone .ph-sheet[data-sheet=folder] .ph-body{padding:30px 30px 8px}
+html.phone .ph-sheet[data-sheet=folder] .ph-fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 0;padding:0 0 6px;justify-items:center}
+html.phone .ph-sheet[data-sheet=folder] .ph-fcell{width:100%;display:flex;justify-content:center}
+html.phone .ph-sheet[data-sheet=folder] .ph-app{gap:11px}
+html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-i{width:clamp(86px,24vw,112px)!important;height:clamp(86px,24vw,112px)!important}
+html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-i svg{width:42%!important;height:42%!important}
+html.phone .ph-sheet[data-sheet=folder] .ph-fgrid .ph-app-n{font-size:1rem;font-weight:500}
+html.phone .ph-sheet[data-sheet=folder] .ph-fren{display:block!important;margin:6px auto 16px;color:color-mix(in srgb,var(--ink) 62%,transparent);font-size:1.02rem}
 </style>
 </head>
 <body>
@@ -3865,15 +3893,16 @@ function openObsPopup(o, list, idx) {
         bt.addEventListener('click', ev => { ev.stopPropagation(); stepPop(d === 'prev' ? -1 : 1); });
         w.appendChild(bt);
       });
-      let sx = null, sy = 0; w.addEventListener('pointerdown', e => { if (e.target.closest('button,a,input')) return; sx = e.clientX; sy = e.clientY; });   /* glisser le doigt : observation suivante / précédente */
-      w.addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) stepPop(dx < 0 ? 1 : -1); });
+      let sx = null, sy = 0; w.addEventListener('pointerdown', e => { if (cad || e.target.closest('button,a,input')) return; sx = e.clientX; sy = e.clientY; });   /* glisser le doigt : observation suivante / précédente */
+      w.addEventListener('pointerup', e => { if (sx === null || cad) { sx = null; return; } const dx = e.clientX - sx, dy = e.clientY - sy; sx = null; if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) stepPop(dx < 0 ? 1 : -1); });
       w.addEventListener('pointercancel', () => { sx = null; });
     });
   }
+  pop.on('remove', () => { if (cad && cad.cover && cad.cover.closest('.leaflet-popup')) cadStop(false); });
   S.curPop = pop; pop.openOn(S.map);
 }
 function stepPop(d) {
-  if (!S.popList || !S.curPop) return;
+  if (!S.popList || !S.curPop) return; if (cad) cadStop(false);
   const n = S.popList.length; S.popIdx = (S.popIdx + d + n) % n;
   const o = S.popList[S.popIdx];
   S.curPop.setLatLng([o.lat, o.lon]).setContent(popupHtml(o));
@@ -3944,7 +3973,7 @@ function popupHtml(o) {
   const same = o.date && o.lat != null ? S.data.obs.filter(q => q !== o && q.date === o.date && q.lat != null).length : 0;
   const p = o.photos.find(q => photoURL(q.file)), u = p ? photoURL(p.file) : '';
   return '<div class="pop">' +
-    (u ? '<div class="pop-photo">' + cropImg(u, 'alt="" data-full="' + u + '" data-pid="' + esc(p.key || '') + '" data-cap="' + esc(photoCaption(p)) + '"' + cadAttr(p)) + '</div>' : '') +
+    (u ? '<div class="pop-photo">' + cropImg(u, 'alt="" data-full="' + u + '" data-pid="' + esc(p.key || '') + '" data-cap="' + esc(photoCaption(p)) + '"' + cadAttr(p)) + '<button class="cad-pen" type="button" data-action="cadrer-pop" title="Rogner cette photo" aria-label="Rogner cette photo"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><g transform="rotate(45 12 12)"><path d="M9.6 17.2V5.6a2.4 2.4 0 0 1 4.8 0v11.6L12 21.4z"/><path d="M9.6 8.4h4.8"/></g></svg></button></div>' : '') +
     '<div class="pop-name">' + esc(sp ? sp.fr : o.spId || 'Espèce inconnue') + '</div>' +
     '<div class="pop-date">' + esc(fmtDate(o.date)) + (S.popList ? '<span class="pop-count">' + (S.popIdx + 1) + ' / ' + S.popList.length + '</span>' : '') + '</div>' +
     '<div class="pop-btns">' + (sp ? '<button class="btn small" data-action="open-species" data-id="' + esc(sp.id) + '" type="button">Ouvrir la fiche</button>' : '') +
@@ -4413,14 +4442,15 @@ const CAD_IC = {
   x: '<path d="M6 6l12 12M18 6L6 18"/>'
 };
 const cadBtn = (act, ic, title, cls) => '<button type="button" class="cad-btn' + (cls ? ' ' + cls : '') + '" data-action="' + act + '" title="' + title + '" aria-label="' + title + '"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + CAD_IC[ic] + '</svg></button>';
-function cadStart() {
-  const cover = $('#modal-body .sh-cover'), img = cover && cover.querySelector('img[data-pid]'); if (!img) return;
+function cadStart(inPop) {
+  const cover = inPop ? document.querySelector('.leaflet-popup .pop-photo') : $('#modal-body .sh-cover'), img = cover && cover.querySelector('img[data-pid]'); if (!img) return;
   const p = S.data.photoByKey.get(img.dataset.pid); if (!p) return;
   if (cad) cadStop(false); cover.classList.add('cad-edit', 'mode-move');
   cad = { cover, img, p, mode: 'move', pos: (cadOf(p) || [50, 50, 1]).slice() }; if (cad.pos.length < 3) cad.pos[2] = 1;
   const bar = document.createElement('div'); bar.className = 'cad-tools';
   bar.innerHTML = cadBtn('cad-move', 'move', 'Déplacer la photo', 'on') + cadBtn('cad-zoom', 'zoom', 'Zoomer autour du point cliqué (glisse vers la droite ou le haut pour agrandir, vers la gauche ou le bas pour réduire ; ou molette)') + '<i class="cad-sep"></i>' + cadBtn('cad-reset', 'reset', 'Revenir au cadrage automatique', 'small') + cadBtn('cad-ok', 'ok', 'Terminer et enregistrer', 'small ok');
-  if (document.documentElement.classList.contains('phone')) { bar.className = 'cad-tools cad-phone'; bar.innerHTML = cadBtn('cad-cancel', 'x', 'Annuler le rognage') + cadBtn('cad-ok', 'ok', 'Valider le rognage', 'ok'); cover.appendChild(bar); }
+  if (inPop) { bar.className = 'cad-tools cad-phone cad-inpop'; bar.innerHTML = cadBtn('cad-cancel', 'x', 'Annuler le rognage') + cadBtn('cad-ok', 'ok', 'Valider le rognage', 'ok'); cover.appendChild(bar); }
+  else if (document.documentElement.classList.contains('phone')) { bar.className = 'cad-tools cad-phone'; bar.innerHTML = cadBtn('cad-cancel', 'x', 'Annuler le rognage') + cadBtn('cad-ok', 'ok', 'Valider le rognage', 'ok'); cover.appendChild(bar); }
   else document.body.appendChild(bar);
   cad.bar = bar;
   const grid = document.createElement('div'); grid.className = 'cad-grid'; grid.setAttribute('aria-hidden', 'true'); grid.innerHTML = '<i></i><i></i><i></i><i></i>'; cover.appendChild(grid); cad.grid = grid;   // règle des tiers
@@ -4463,7 +4493,7 @@ function cadStop(save, reset) {
   if (reset) { cadSave(p.key, null); cadApply(img, p.cad); }
   else if (save) { txt = cadText(); const sv = [Math.round(cad.pos[0]), Math.round(cad.pos[1]), Math.round(cad.pos[2] * 100) / 100]; cadSave(p.key, sv); cadApply(img, sv); }
   else cadApply(img, cadOf(p));
-  img.style.willChange = ''; cover.classList.remove('cad-edit', 'cad-drag', 'mode-move', 'mode-zoom'); if (cad.bar) cad.bar.remove(); if (cad.grid) cad.grid.remove(); cad = null;
+  img.style.willChange = ''; cover.classList.remove('cad-edit', 'cad-drag', 'mode-move', 'mode-zoom'); if (cad.fresh) { /* rien */ } if (cad.bar) cad.bar.remove(); if (cad.grid) cad.grid.remove(); cad = null;
   if (vOn('especes')) renderSpecies(); if (vOn('arbre') && S.tree) treeDraw();
   if (save) {
     /* la valeur est copiée toute seule : il n'y a plus qu'à la coller dans la colonne « Cadrage » (feuille Photos) */
@@ -4633,13 +4663,32 @@ function lbStep(d) { const n = (S.lbList || []).length; if (n < 2 || $('#lightbo
 /* glisser le doigt sur la photo : photo suivante / précédente (la photo suit le doigt) */
 (function () {
   const ph = document, im = { get style() { return document.getElementById('lb-img').style; } };
-  let st = null;
+  let st = null; S.lbCancel = () => { st = null; im.style.transition = ''; im.style.opacity = ''; };
   ph.addEventListener('pointerdown', e => { if (!e.target.closest('.lb-photo')) return; if ((S.lbList || []).length < 2 || e.button > 0) return; st = { x: e.clientX, y: e.clientY, dx: 0, lock: false }; });
   ph.addEventListener('pointermove', e => { if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y; if (!st.lock) { if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.3) { st.lock = true; try { e.target.setPointerCapture(e.pointerId); } catch (_) { } } else if (Math.abs(dy) > 14) { st = null; return; } } if (st.lock) { st.dx = dx; im.style.transition = 'none'; im.style.transform = 'translate3d(' + dx + 'px,0,0)'; im.style.opacity = String(Math.max(.35, 1 - Math.abs(dx) / 500)); } });
   const end = () => { if (!st) return; const s_ = st; st = null; if (!s_.lock) return; im.style.opacity = ''; if (Math.abs(s_.dx) > 60) { S.lbSwiped = Date.now(); lbStep(s_.dx < 0 ? 1 : -1); } else { im.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; im.style.transform = ''; setTimeout(() => { im.style.transition = ''; }, 260); } };
   ph.addEventListener('dragstart', e => { if (e.target.id === 'lb-img') e.preventDefault(); });
   ph.addEventListener('pointerup', end); ph.addEventListener('pointercancel', end);
   ph.addEventListener('click', e => { if (e.target.closest('.lb-photo') && S.lbSwiped && Date.now() - S.lbSwiped < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+/* pincer sur la photo : zoom momentané (au relâchement, la photo revient à sa taille) */
+(function () {
+  const P = new Map(); let z = null;
+  const img = () => document.getElementById('lb-img');
+  const mid = () => { const a = [...P.values()]; return { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2, d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1 }; };
+  document.addEventListener('pointerdown', e => {
+    const lp = e.target.closest && e.target.closest('.lb-photo'); if (!lp || e.pointerType === 'mouse') return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (P.size === 2) { const im = img(), r = im.getBoundingClientRect(), m = mid(); if (S.lbCancel) S.lbCancel(); im.getAnimations().forEach(an => an.cancel()); im.style.transition = 'none'; im.style.transform = ''; const r0 = im.getBoundingClientRect(); z = { d0: m.d, m0: m, cx: r0.left + r0.width / 2, cy: r0.top + r0.height / 2, k: 1 }; im.style.willChange = 'transform'; }
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!z || P.size < 2) return;
+    const m = mid(), k = Math.max(1, Math.min(6, m.d / z.d0)), tx = m.x - z.cx - k * (z.m0.x - z.cx), ty = m.y - z.cy - k * (z.m0.y - z.cy); z.k = k; img().style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + k + ')'; e.preventDefault();
+  }, { passive: false });
+  const up = e => {
+    if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
+    if (z && P.size < 2) { const im = img(); z = null; S.lbSwiped = Date.now(); im.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1)'; im.style.transform = ''; setTimeout(() => { im.style.transition = ''; im.style.willChange = ''; }, 320); }
+  };
+  document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
 })();
 function closeLightbox() { S.lbTok = (S.lbTok || 0) + 1; $$('.lb-nav').forEach(b => { b.hidden = true; }); hideOverlay($('#lightbox'), () => { $('#lb-img').removeAttribute('src'); if ($('#modal').hidden) document.body.classList.remove('noscroll'); }); }
 
@@ -4736,22 +4785,23 @@ function treeDraw() {
     /* Priorité à la forme : chaque côté est un faisceau de coudes concentriques, donc parallèles (rayon R0 + rang × écart), avec le même rayon aux deux coins.
        Le rayon n'est réduit que si la place manque (hauteur ou distance horizontale), jamais pour aligner les noms. */
     const dxOf = i => Math.abs(kids[i].cx - ex[i]), Lb = L.filter(i => dxOf(i) >= 7.6), Rb = R.filter(i => dxOf(i) >= 7.6);   // les trop proches restent de simples courbes
-    const m2 = Math.max(Lb.length, Rb.length), R0 = Math.max(9, Math.min(20, zone * 0.28));
-    let q = m2 ? Math.min(1, (zone / 2 - 0.5) / (R0 + (m2 - 1) * ss)) : 1; q = Math.max(q, Math.min(1, 3.4 / ss));
+    /* Chaque branche d'un faisceau a son propre palier horizontal (jamais deux au même niveau, jamais collé au nœud) : palier = départ + rang × écart.
+       Les coins sont arrondis au mieux de la place disponible ; seul l'écart entre paliers se resserre si la hauteur manque. */
+    const m2 = Math.max(Lb.length, Rb.length), L0 = Math.max(12, Math.min(22, zone * 0.2));
+    const sp = m2 > 1 ? Math.max(2.4, Math.min(ss, (zone * 0.62 - L0) / (m2 - 1))) : ss, BY = new Array(k).fill(0);
     [Lb, Rb].forEach(list => {
-      let next = Infinity;                          // du plus proche au plus lointain : un rayon toujours plus petit que celui de la branche voisine intérieure
-      for (let j = list.length - 1; j >= 0; j--) {
-        const i = list[j], r = Math.max(3.5, Math.min(q * (R0 + j * ss), dxOf(i) / 2 - 0.3, zone / 2 - 0.3, next - 3)); next = r;
-        elbow[i] = j; R1[i] = r; R2[i] = r;
-      }
+      list.forEach((i, j) => {
+        const lvl = L0 + j * sp, by = y1 + lvl, r = Math.max(2.5, Math.min(lvl, dxOf(i) / 2 - 0.3, y2s[i] - by - 1, 22));
+        elbow[i] = j; R1[i] = r; R2[i] = r; BY[i] = by;
+      });
     });
     kids.forEach((c, i) => {
       const x1 = ex[i], x2 = c.cx, dx = x2 - x1, sg = Math.sign(dx);
       let d;
       if (Math.abs(dx) <= 1.5) d = 'M' + x2 + ' ' + y1 + 'V' + y2s[i];
       else if (elbow[i] >= 0) {
-        const r1 = R1[i], by = y1 + r1, r2 = R2[i];
-        d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + KK * r1) + ' ' + (x1 + sg * (r1 - KK * r1)) + ' ' + by + ' ' + (x1 + sg * r1) + ' ' + by +
+        const r1 = R1[i], by = BY[i], r2 = R2[i];
+        d = 'M' + x1 + ' ' + y1 + (by - r1 > y1 + 0.2 ? 'V' + (by - r1) : '') + 'C' + x1 + ' ' + (by - r1 + KK * r1) + ' ' + (x1 + sg * (r1 - KK * r1)) + ' ' + by + ' ' + (x1 + sg * r1) + ' ' + by +
           'H' + (x2 - sg * r2) + 'C' + (x2 - sg * (r2 - KK * r2)) + ' ' + by + ' ' + x2 + ' ' + (by + r2 - KK * r2) + ' ' + x2 + ' ' + (by + r2) + (y2s[i] > by + r2 ? 'V' + y2s[i] : '');
       } else d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + m) + ' ' + x2 + ' ' + (yb - m) + ' ' + x2 + ' ' + yb + (y2s[i] > yb ? 'V' + y2s[i] : '');
       const ew = Math.min(1.6 + Math.min(1.5, Math.log10(Math.max(1, c.obs)) * 0.8), k > 1 ? Math.max(1.4, s - 1.6) : 9).toFixed(2);
@@ -5472,6 +5522,7 @@ function bindUI() {
       setTimeout(() => { if (!treeFocusGroup(g)) toast('Aucune espèce « ' + g + ' » dans l\'arbre (il faut au moins une observation).'); }, 120);
     }
     else if (act === 'cadrer') cadStart();
+    else if (act === 'cadrer-pop') cadStart(true);
     else if (act === 'cad-ok') cadStop(true);
     else if (act === 'cad-cancel') cadStop(false);
     else if (act === 'cad-reset') cadStop(false, true);
@@ -6093,8 +6144,8 @@ function renderBoard() {
   BD.notes.forEach(n => bdPiSeen.add(n.id)); if (typeof bdLayFit === 'function') bdLayFit();
 }
 function bdNoteAdd() {
-  const v = $('#view-bureau'), pg = v.querySelector('.page'), W = pg.clientWidth, top = DESK ? 170 + Math.random() * Math.max(40, innerHeight - 520) : LAU ? (BD.notes.length ? Math.max.apply(null, BD.notes.map(q => q.y + (q.h || 190))) - 120 + 12 : 40 - 120 + v.scrollTop - v.scrollTop) : v.scrollTop + 120;
-  const c = BD_COLORS[BD.notes.length % BD_COLORS.length], n = { id: bdId(), title: '', text: '', c, x: Math.max(0.02, Math.min(0.8, (W * 0.5 - 105 + (Math.random() * 160 - 80)) / W)), y: Math.round(top + Math.random() * 60), w: 210, h: 0, r: Math.round((Math.random() * 4 - 2) * 10) / 10, date: '', pin: false, z: ++bdZ };
+  const v = $('#view-bureau'), pg = v.querySelector('.page'), pw = LAU && document.querySelector('.ph-notes'), W = pw && pw.clientWidth > 100 ? pw.clientWidth : pg.clientWidth, top = DESK ? 170 + Math.random() * Math.max(40, innerHeight - 520) : LAU ? (BD.notes.length ? Math.max.apply(null, BD.notes.map(q => q.y + (q.h || 190))) + 12 : 16) : v.scrollTop + 120;
+  const c = BD_COLORS[BD.notes.length % BD_COLORS.length], n = { id: bdId(), title: '', text: '', c, x: LAU ? Math.max(0.02, Math.min(0.9, (W - 210) / 2 / W + (Math.random() * .06 - .03))) : Math.max(0.02, Math.min(0.8, (W * 0.5 - 105 + (Math.random() * 160 - 80)) / W)), y: Math.round(top + (LAU ? 0 : Math.random() * 60)), w: 210, h: 0, r: Math.round((Math.random() * 4 - 2) * 10) / 10, date: '', pin: false, z: ++bdZ };
   BD.notes.push(n); bdAskRW(); bdSave(); renderBoard(); const t = $('#bd-board .pi[data-id="' + n.id + '"] .pi-title'); if (t) t.focus();
 }
 function bdBoardBind() {
@@ -6242,7 +6293,7 @@ const LAU = true;   /* PC et téléphone partagent le même lanceur */
 const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
-  { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'outs', n: 'Sorties', ico: 'pin', c: '#c9684e' }, { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
+  { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
   { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: PHONE ? 'gear' : 'user', c: '#8a78c0' }
 ].filter(a => !DESK || (a.id !== 'obs' && a.id !== 'merlin' && a.id !== 'notes'));
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
@@ -6260,7 +6311,7 @@ const PH_ICO = {
   moon: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M20.2 14.6A8.4 8.4 0 0 1 9.4 3.8a8.6 8.6 0 1 0 10.8 10.8z"/></svg>',
   leaf: '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15"/><path d="M5 19c3-5 6-8 10-10"/></svg>',
   cloud: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19h10a4 4 0 0 0 .6-7.950A5.500 5.500 0 0 0 7.200 9.800 4.600 4.600 0 0 0 7 19z"/><path d="M16.500 4.500l.8-1.400M20 8l1.400-.8M13 3.500v-1.600" opacity=".7"/></svg>',
-  gear: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.200"/><path d="M12 2.800v2.400M12 18.800v2.400M2.800 12h2.400M18.800 12h2.400M5.500 5.500l1.700 1.700M16.800 16.800l1.700 1.700M18.500 5.500l-1.700 1.700M7.200 16.800l-1.700 1.700"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
   info: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.500"/><circle cx="12" cy="7.600" r=".6" fill="currentColor"/></svg>',
   trash: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7M10 11v5M14 11v5"/></svg>',
   pen: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.500 4.500a2.100 2.100 0 0 1 3 3L8 19z"/></svg>',
@@ -6733,11 +6784,12 @@ function phClasseur(from) {
       '<div class="ph-row ob-acts"><button type="button" class="btn small" data-ob="copy" data-f="todo">Copier celles à noter</button><button type="button" class="btn small soft" data-ob="copy" data-f="all">Tout copier</button><button type="button" class="btn small soft" data-ob="allok">Tout marquer comme noté</button></div></div>' });
   if (!el) return; obsRefresh(el); obsRestore().then(() => obsRefresh(el)); el.addEventListener('click', e => obsClick(e, el));
 }
-function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
+function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div><button type="button" class="ph-fren" data-ph="rename-start" data-f="' + f.f + '" data-keep="Modifier le nom">Modifier le nom</button>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
   const el = phOpen('folder', f.n, [], { from, html: phFolderHtml(f) }); if (!el) return;
   phFolderDrag(el, f.f);
+  if (ren) { const b = el.querySelector('.ph-fren'); if (b) setTimeout(() => phRenameStart(b), 380); }
 }
 function phRenameStart(h) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === h.dataset.f); if (!f || !h.parentNode) return;
@@ -7111,7 +7163,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-18.99';
+const ENC_VERSION = '2026-12-23.100';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
