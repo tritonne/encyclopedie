@@ -2929,6 +2929,16 @@ html.phone .ph-bar .ph-pia{margin-right:auto}
 .shot .thumb.cad-edit{outline:2px solid var(--teal);outline-offset:-3px;background:#6f7274;transform:none!important;z-index:5}
 .shot:hover .thumb.cad-edit{transform:none}
 .shot .thumb .cad-tools.cad-inpop .cad-btn{width:30px;height:30px}
+
+/* galerie de la fiche (téléphone) : 1 très grande, 1 moyenne + 2 petites, puis des petites */
+.gal-mos{display:flex!important;flex-direction:column;gap:10px}
+.gal-mos .gm-2{display:flex;gap:10px;align-items:stretch}
+.gal-mos .gm-2>.shot{flex:2;min-width:0}
+.gal-mos .gm-c{flex:1;min-width:0;display:grid;grid-template-rows:1fr 1fr;gap:10px}
+.gal-mos .gm-c .shot{display:flex;flex-direction:column;min-height:0}
+.gal-mos .gm-c .shot .thumb{aspect-ratio:auto;flex:1;min-height:0}
+.gal-mos .gm-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gal-mos .gm-s .shot .thumb{border-radius:10px}
 </style>
 </head>
 <body>
@@ -4609,7 +4619,11 @@ function openSpecies(id) {
     fiche +
     accHtml('quete', 'Quête', '<div class="acc-body">' + quest + '</div>', { meta: sp.stepsDone + ' sur 3' }) +
     accHtml('obs', 'Mes observations', '<div class="acc-body">' + (sp.obs.length ? '<div style="overflow:auto"><table class="t"><thead><tr><th>Date</th><th>Heure</th><th>Lieu</th><th>Mode</th><th>Comportement</th><th>Photos</th></tr></thead><tbody>' + obsRows + '</tbody></table></div>' : '<p class="note" style="color:var(--ink2)">Pas encore d\'observation pour cette espèce.</p>') + '</div>', { meta: String(sp.obs.length) }) +
-    (phs.length ? accHtml('photos', 'Photos', '<div class="acc-body"><div class="gallery">' + phs.map((p, i) => shot(p, false, i < 3 && p.note > 0 ? MEDALS[i] : '')).join('') + '</div></div>', { meta: String(phs.length) }) : '');
+    (phs.length ? accHtml('photos', 'Photos', '<div class="acc-body">' + (() => {
+      const its = phs.map((p, i) => shot(p, false, i < 3 && p.note > 0 ? MEDALS[i] : ''));
+      /* téléphone, 3 photos ou plus : la 1re très grande, la 2e moyenne (avec les 3e et 4e petites à côté), les suivantes petites */
+      if (PHONE && its.length > 2) return '<div class="gallery gal-mos"><div class="gm-1">' + its[0] + '</div><div class="gm-2">' + its[1] + '<div class="gm-c">' + its.slice(2, 4).join('') + '</div></div>' + (its.length > 4 ? '<div class="gm-s">' + its.slice(4).join('') + '</div>' : '') + '</div>';
+      return '<div class="gallery">' + its.join('') + '</div>'; })() + '</div>', { meta: String(phs.length) }) : '');
   $$('#modal .shot img').forEach(im => { if (im.complete) cropAny(im); });
   settleCrops($('#modal'));
   showOverlay($('#modal')); document.body.classList.add('noscroll');
@@ -7006,7 +7020,8 @@ function phBind() {
   });
   ['modal', 'lightbox', 'bd-modal'].forEach(id => { const el = document.getElementById(id); if (el && !el._zo) { el._zo = 1; new MutationObserver(() => { if (!el.hidden) el.style.zIndex = zTop(); }).observe(el, { attributes: true, attributeFilter: ['hidden'] }); } });
   const hb = document.getElementById('ph-home'); if (hb && !hb._h) { hb._h = 1; hb.addEventListener('click', () => { phSelClear(); S.appFrom = null; showView('bureau'); }); }
-  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (S.view === 'bureau' && !phDrag) phGridRender(); }, 250); });
+  let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { const ae = document.activeElement; if (ae && ae.closest && ae.closest('#bd-board')) return;   /* clavier ouvert pour écrire un post-it : on ne réorganise pas les icônes */
+    if (S.view === 'bureau' && !phDrag) phGridRender(); }, 250); });
   document.addEventListener('pointerdown', e => { if (!phSel) return; if (e.target.closest && (e.target.closest('.ph-bub') || phSel.contains(e.target))) return; phSelClear(); phNoClick = Date.now(); }, true);
   const zones = [g, $('#ph-dock')];
   zones.forEach(z => {
@@ -7197,7 +7212,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-23.101';
+const ENC_VERSION = '2026-12-23.102';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
