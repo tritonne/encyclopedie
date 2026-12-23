@@ -2931,14 +2931,27 @@ html.phone .ph-bar .ph-pia{margin-right:auto}
 .shot .thumb .cad-tools.cad-inpop .cad-btn{width:30px;height:30px}
 
 /* galerie de la fiche (téléphone) : 1 très grande, 1 moyenne + 2 petites, puis des petites */
-.gal-mos{display:flex!important;flex-direction:column;gap:10px}
-.gal-mos .gm-2{display:flex;gap:10px;align-items:stretch}
+.gal-mos{display:flex!important;flex-direction:column;gap:22px;padding:24px 22px 26px!important}
+.gal-mos .gm-2{display:flex;gap:22px;align-items:stretch}
 .gal-mos .gm-2>.shot{flex:2;min-width:0}
-.gal-mos .gm-c{flex:1;min-width:0;display:grid;grid-template-rows:1fr 1fr;gap:10px}
+.gal-mos .gm-c{flex:1;min-width:0;display:grid;grid-template-rows:1fr 1fr;gap:22px}
 .gal-mos .gm-c .shot{display:flex;flex-direction:column;min-height:0}
 .gal-mos .gm-c .shot .thumb{aspect-ratio:auto;flex:1;min-height:0}
-.gal-mos .gm-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gal-mos .gm-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
 .gal-mos .gm-s .shot .thumb{border-radius:10px}
+
+/* mâle / femelle / juvénile : cliquables quand il y a des observations */
+.dim-go{cursor:pointer;position:relative;padding-right:40px;transition:background .2s}
+.dim-go:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.dim-go::after{content:"";position:absolute;right:16px;top:20px;width:8px;height:8px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);transition:transform .2s}
+.dim-go.open::after{transform:rotate(-135deg);top:24px}
+.dim-n{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--teal) 22%,transparent);color:var(--ink);font:600 .74rem var(--ui);font-style:normal}
+.dim-list{display:grid;gap:10px;margin:-2px 0 4px 14px;padding-left:12px;border-left:2px solid var(--line)}
+.dim-list[hidden]{display:none}
+.dim-o{display:flex;align-items:center;gap:12px}
+.dim-o img,.dim-nop{flex:none;width:54px;height:54px;border-radius:12px;object-fit:cover;background:var(--tint);cursor:zoom-in}
+.dim-o>div{display:grid;gap:2px;min-width:0}.dim-o b{font-size:.9rem}.dim-o span{font-size:.82rem;color:var(--ink2);overflow-wrap:anywhere}
+.ph-chips .ph-chip{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 </style>
 </head>
 <body>
@@ -4445,11 +4458,19 @@ function factVal(sp, label) { const f = FACT[label]; const v = sp.v.apply(sp, f[
 function dimorphHtml(sp) {
   const v = factVal(sp, 'Dimorphisme sexuel').trim(); if (!v) return '';
   if (/^(oui|non|oui\/non)$/i.test(v)) return '<dl class="facts one"><div><dt>Dimorphisme sexuel</dt><dd>' + esc(v) + '</dd></div></dl>';
-  const re = /^\s*[-•*–]?\s*(m[aâ]les?|femelles?|juv[ée]niles?|immatures?|jeunes?|adultes?|poussins?|[a-zéèêàç' -]{3,28})\s*:\s*(.+)$/i;
-  const rows = v.split(/\r?\n+/).map(s => s.trim()).filter(Boolean).map(line => {
+  const re = /^\s*[-•*–]?\s*(m[aâ]les?|femelles?|juv[ée]niles?|immatures?|jeunes?|adultes?|poussins?|[a-zéèêàç' -]{3,28})\s*[:=]\s*(.+)$/i;
+  const v2 = v.replace(/([.;!?])\s+(?=(?:m[aâ]les?|femelles?|juv[ée]niles?|immatures?)\s*[=:])/gi, '$1\n');
+  const kind = l => /^m[aâ]le/i.test(l) ? 'male' : /^femelle/i.test(l) ? 'female' : /^(juv|immat|jeune|poussin)/i.test(l) ? 'juv' : '';
+  const match = k => sp.obs.filter(o => k === 'male' ? /^m[aâ]le/i.test((o.sexe || '').trim()) : k === 'female' ? /^femelle/i.test((o.sexe || '').trim()) : /(juv|immat|jeune|poussin)/i.test(o.age || '')).slice().reverse();
+  const rows = v2.split(/\r?\n+/).map(s => s.trim()).filter(Boolean).map(line => {
     const m = re.exec(line); if (!m) return '<p class="dim-p">' + esc(line.replace(/^[-•*–]\s*/, '')) + '</p>';
     const k = /^m[aâ]le/i.test(m[1]) ? ' male' : /^femelle/i.test(m[1]) ? ' female' : '';
-    return '<div class="dim-r' + k + '"><b>' + esc(m[1].charAt(0).toUpperCase() + m[1].slice(1)) + '</b><span>' + esc(m[2]) + '</span></div>';
+    const kd = kind(m[1]), list = kd ? match(kd) : [];
+    const head = '<b>' + esc(m[1].charAt(0).toUpperCase() + m[1].slice(1)) + (list.length ? '<em class="dim-n">' + list.length + '</em>' : '') + '</b><span>' + esc(m[2]) + '</span>';
+    if (!list.length) return '<div class="dim-r' + k + '">' + head + '</div>';
+    const items = list.map(o => { const p = o.photos.find(q => photoURL(q.file)), u = p ? photoURL(p.file) : '';
+      return '<div class="dim-o">' + (u ? '<img loading="lazy" src="' + u + '" alt="" data-full="' + u + '" data-pid="' + esc(p.key || '') + '" data-cap="' + esc(photoCaption(p)) + '">' : '<i class="dim-nop"></i>') + '<div><b>' + esc(fmtDate(o.date)) + (o.min != null ? ' · ' + esc(fmtTime(o.min)) : '') + '</b><span>' + esc(placeName(o)) + '</span></div></div>'; }).join('');
+    return '<div class="dim-r dim-go' + k + '" data-action="dim-toggle" role="button" tabindex="0" aria-expanded="false">' + head + '</div><div class="dim-list" hidden>' + items + '</div>';
   });
   return '<div class="dim">' + rows.join('') + '</div>';
 }
@@ -5578,6 +5599,7 @@ function bindUI() {
     else if (act === 'focus-obs') focusObs(+a.dataset.i);
     else if (act === 'map-species') { closeModal(); S.f = defaultFilters(); S.f.sp = id; syncFilterUI(); showView('carte'); refreshMap(true); }
     else if (act === 'trip') showTrip();
+    else if (act === 'dim-toggle') { const l = a.nextElementSibling; if (l && l.classList.contains('dim-list')) { const o = l.hidden; l.hidden = !o; a.setAttribute('aria-expanded', o ? 'true' : 'false'); a.classList.toggle('open', o); if (o && l.animate) l.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'ease-out' }); } }
     else if (act === 'pop-obs') { const o = S.cellObs[+a.dataset.k]; if (o) openObsPopup(o); }
     else if (act === 'zoom-cell') { S.map.closePopup(); S.map.flyTo(S.cellLL, Math.min(S.map.getZoom() + 3, 17), { duration: 0.8 }); }
   });
@@ -6334,6 +6356,37 @@ if (true) {
   document.addEventListener('pointerup', wup); document.addEventListener('pointercancel', wup);
 }
 if (DESK) { let tt = 0; const go = () => { clearTimeout(tt); tt = setTimeout(dkTheme, 60); }; new MutationObserver(go).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] }); addEventListener('load', go); setTimeout(go, 400); }
+
+/* téléphone : appui long sur une ville de la météo = un widget naît sous le doigt, on le déplace, on relâche pour le poser sur l'accueil */
+if (PHONE) {
+  let lp = null; const clr = () => { if (lp) { clearTimeout(lp.t); lp = null; } };
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0 || !BD) return; const ch = e.target.closest('.ph-sheet[data-sheet=wx] .ph-chip[data-bd=city-sel]'); if (!ch) return;
+    const c = BD.cities[+ch.dataset.i]; if (!c) return;
+    lp = { x: e.clientX, y: e.clientY, id: e.pointerId, ch, c, t: setTimeout(() => start(), 420) };
+  }, true);
+  document.addEventListener('pointermove', e => { if (lp && !lp.on && Math.hypot(e.clientX - lp.x, e.clientY - lp.y) > 10) clr(); }, true);
+  document.addEventListener('pointerup', () => { if (lp && !lp.on) clr(); }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest('.ph-sheet[data-sheet=wx] .ph-chip, .dk-w')) e.preventDefault(); });
+  function start() {
+    const st = lp; if (!st) return; st.on = true; const city = st.c.name, sheet = phStack.find(x => x.key === 'wx'); BD.ui.wxw = BD.ui.wxw || {};
+    const had = !!BD.ui.wxw[city], old = had ? Object.assign({}, BD.ui.wxw[city]) : null, W = 164, H = 112;
+    BD.ui.wxw[city] = { x: Math.round(st.x - W / 2), y: Math.round(st.y - H / 2) }; dkWidgets();
+    const w = document.querySelector('#dk-wxw .dk-w[data-n="' + CSS.escape(city) + '"]'); if (!w) { clr(); return; }
+    w.classList.add('drag'); w.style.pointerEvents = 'none'; w.style.zIndex = 5;
+    if (sheet) { sheet.el.style.transition = 'opacity .16s'; sheet.el.style.opacity = '0'; sheet.el.style.pointerEvents = 'none'; }
+    try { navigator.vibrate && navigator.vibrate(14); } catch (_) { /* rien */ }
+    try { st.ch.setPointerCapture(st.id); } catch (_) { /* rien */ }
+    let px = st.x, py = st.y;
+    const mv = e => { if (e.pointerId !== st.id) return; px = e.clientX; py = e.clientY; const x = Math.max(0, Math.min(innerWidth - W, px - W / 2)), y = Math.max(0, Math.min(innerHeight - 90, py - H / 2)); w.style.left = x + 'px'; w.style.top = y + 'px'; e.preventDefault(); };
+    const fin = ok => e => { if (e && e.pointerId !== st.id) return; document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', cn); document.removeEventListener('touchmove', tm);
+      try { st.ch.releasePointerCapture(st.id); } catch (_) { /* rien */ } lp = null;
+      if (ok) { BD.ui.wxw[city] = { x: Math.round(parseFloat(w.style.left) || 0), y: Math.round(parseFloat(w.style.top) || 0) }; bdSave(); if (sheet) phClose(true, sheet); dkWidgets(); const nw = document.querySelector('#dk-wxw .dk-w[data-n="' + CSS.escape(city) + '"]'); if (nw && nw.animate) nw.animate([{ transform: 'scale(.88)', opacity: .5 }, { transform: 'scale(1)', opacity: 1 }], { duration: 360, easing: 'cubic-bezier(.2,1.3,.3,1)' }); window.__wxMoved = Date.now(); }
+      else { if (had) BD.ui.wxw[city] = old; else delete BD.ui.wxw[city]; dkWidgets(); if (sheet) { sheet.el.style.opacity = ''; sheet.el.style.pointerEvents = ''; } } };
+    const up = fin(true), cn = fin(false), tm = e => e.preventDefault();
+    document.addEventListener('pointermove', mv, { passive: false }); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', cn); document.addEventListener('touchmove', tm, { passive: false });
+  }
+}
 const LAU = true;   /* PC et téléphone partagent le même lanceur */
 const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
@@ -6524,7 +6577,7 @@ function phClose(now, which) {
 function phWeather(from) {
   const chips = () => BD.cities.map((c, i) => '<button type="button" class="ph-chip' + (i === bdSel ? ' on' : '') + '" data-bd="city-sel" data-i="' + i + '">' + esc(c.name) + '</button>').join('') + '<button type="button" class="ph-chip" data-bd="city-add" aria-label="Ajouter une ville">+</button>';
   if (!BD.cities.length) { phOpen('wx', 'Météo', [], { from, html: '<p class="ph-hint">Ajoute une ville pour voir la météo.</p><div class="ph-row"><button type="button" class="btn small" data-bd="city-add">+ Ajouter une ville</button></div>' }); return; }
-  const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { from, pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div><p class="ph-hint wx-tip">' + (PHONE ? 'Touche deux fois une ville pour la poser en widget sur l\'accueil.' : 'Double-clique sur une ville pour la poser en widget sur le bureau.') + '</p>' });
+  const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { from, pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div><p class="ph-hint wx-tip">' + (PHONE ? 'Reste appuyé sur une ville, déplace-la où tu veux sur l\'accueil, puis relâche : le widget est posé.' : 'Double-clique sur une ville pour la poser en widget sur le bureau.') + '</p>' });
   if (!el) return; renderWxDetail();
   el.querySelector('#ph-wx-chips').addEventListener('click', e => { const ch = e.target.closest('.ph-chip'); if (!ch) return;
     if (PHONE && ch.dataset.bd === 'city-sel') { const now = Date.now(), i = +ch.dataset.i; if (window.__wxTap && window.__wxTap.i === i && now - window.__wxTap.t < 420) { window.__wxTap = null; const c = BD.cities[i]; if (c) { dkWxToWidget(c.name); return; } } window.__wxTap = { i, t: now }; } setTimeout(() => { const cc = el.querySelector('#ph-wx-chips'); if (cc) cc.innerHTML = chips(); phWxLabel(); }, 0); });
@@ -7212,7 +7265,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-23.102';
+const ENC_VERSION = '2026-12-23.103';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
