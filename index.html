@@ -2554,6 +2554,11 @@ html.phone header.top{background:#050807!important}
 .mr-go.on{background:#c0584a;animation:mrPulse 1.4s ease-in-out infinite}
 @keyframes mrPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,88,74,.45)}50%{box-shadow:0 0 0 14px rgba(192,88,74,0)}}
 .mr-msg{text-align:center;margin:6px 0 4px}
+.mr-d{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:rgba(128,128,128,.12);border:0;border-radius:14px;padding:10px 12px;margin:0 0 8px;color:inherit;font:inherit}
+.mr-d>span:first-child{flex:1;min-width:0;display:flex;flex-direction:column}.mr-d b{font-weight:600}.mr-d i{font-size:.8rem;color:var(--ink2)}
+.mr-dbar{display:block;height:5px;border-radius:3px;background:rgba(128,128,128,.22);margin-top:6px;overflow:hidden}.mr-dbar u{display:block;height:100%;background:#6b7fb8;border-radius:3px;transition:width .4s}
+.mr-d em{font-style:normal;font-weight:600;min-width:46px;text-align:right}.mr-d.in{box-shadow:inset 3px 0 0 #5aa17a}.mr-d.in::after{content:'›';font-size:1.3rem;color:var(--ink2)}
+.mr-cr{font-size:.72rem;color:var(--ink2);margin:10px 0 0}
 .mr-rec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .mr-rec>div{flex:1;display:flex;flex-direction:column}.mr-rec small{color:var(--ink2)}
 .mr-rec audio{width:100%;margin-top:4px}
@@ -2939,6 +2944,8 @@ html.phone .ph-bar .ph-pia{margin-right:auto}
 .gal-mos .gm-c .shot .thumb{aspect-ratio:auto;flex:1;min-height:0}
 .gal-mos .gm-s{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
 .gal-mos .gm-s .shot .thumb{border-radius:10px}
+.gal-mos .shot.medal .thumb{margin:7px}
+.gal-mos .shot.medal .cadrer-shot{margin:7px}
 
 /* mâle / femelle / juvénile : cliquables quand il y a des observations */
 .dim-go{cursor:pointer;position:relative;padding-right:40px;transition:background .2s}
@@ -6727,16 +6734,99 @@ function phLaunch(id, a) {
   else if (id === 'classeur') phClasseur(a);
 }
 /* ---- Écoute : micro, spectrogramme en direct et enregistrements (identification des chants : étape suivante) ---- */
-const REC = { stream: null, ctx: null, an: null, raf: 0, mr: null, chunks: [], t0: 0, on: false, last: 0 };
+const REC = { stream: null, ctx: null, an: null, raf: 0, mr: null, chunks: [], t0: 0, on: false, last: 0, det: new Map(), sp: null, z: null };
+/* ---- Identification des chants : BirdNET (Cornell Lab / TU Chemnitz) exécuté sur le téléphone, rien n'est envoyé ---- */
+const BN = { base: 'birdnet/', ses: null, loading: null, err: '', labels: null, fb: null, busy: false, ms: [1.2110004425048828, 1.4465874433517456] };
+async function bnGet(name) {
+  const url = new URL(BN.base + name, location.href).href; let c = null; try { c = await caches.open('enc-birdnet'); } catch (_) { /* rien */ }
+  let r = c ? await c.match(url) : null;
+  if (!r) { r = await fetch(url); if (!r.ok) throw new Error('absent : ' + name); if (c) { try { await c.put(url, r.clone()); } catch (_) { /* rien */ } } }
+  return r;
+}
+function bnLoad(el) {
+  if (BN.ses) return Promise.resolve(); if (BN.loading) return BN.loading;
+  const info = t => { const d = document.querySelector('#mr-det'); if (d && !REC.det.size) d.innerHTML = '<p class="ph-hint">' + t + '</p>'; };
+  BN.loading = (async () => {
+    try {
+      info('Préparation de l\'identification… (la première fois, environ 70 Mo à télécharger : mieux vaut être en Wi-Fi)');
+      if (!window.ort) await new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = BN.base + 'ort.wasm.min.js'; sc.onload = ok; sc.onerror = () => ko(new Error('absent : ort')); document.head.appendChild(sc); });
+      const wp = []; for (let i = 0; i < 2; i++) { info('Téléchargement du moteur… ' + (i + 1) + ' / 2'); wp.push(new Uint8Array(await (await bnGet('ort-wasm-' + i + '.bin')).arrayBuffer())); }
+      const wb = new Uint8Array(wp[0].length + wp[1].length); wb.set(wp[0], 0); wb.set(wp[1], wp[0].length); ort.env.wasm.wasmBinary = wb;
+      ort.env.wasm.wasmPaths = new URL(BN.base, location.href).href; ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false;
+      const txt = await (await bnGet('bn-labels.txt')).text(); BN.labels = txt.split('\n').map(l => { const p = l.split('|'); return p.length > 1 ? { sci: p[0], fr: p[1] } : null; });
+      const fb = new Float32Array(await (await bnGet('bn-fb.bin')).arrayBuffer()); BN.fb = [fb.subarray(0, 1025 * 96), fb.subarray(1025 * 96)];
+      const parts = []; let tot = 0; for (let i = 0; i < 6; i++) { info('Téléchargement du modèle… ' + (i + 1) + ' / 6'); const b = new Uint8Array(await (await bnGet('bn-model-' + i + '.bin')).arrayBuffer()); parts.push(b); tot += b.length; }
+      const all = new Uint8Array(tot); let o = 0; parts.forEach(b => { all.set(b, o); o += b.length; });
+      BN.ses = await ort.InferenceSession.create(all, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+      BN.init(); info('Prêt : j\'identifie les chants toutes les 3 secondes.');
+    } catch (e) { BN.err = String(e && e.message || e); BN.loading = null; info(/absent/.test(BN.err) ? 'Le modèle d\'identification n\'est pas encore installé (dossier « birdnet » à ajouter sur GitHub). L\'enregistrement fonctionne quand même.' : 'L\'identification n\'a pas pu démarrer (' + esc(BN.err) + '). L\'enregistrement fonctionne quand même.'); }
+  })();
+  return BN.loading;
+}
+BN.init = () => {
+  const mk = (N, step) => { const cs = new Float32Array(N / 2), sn = new Float32Array(N / 2), win = new Float32Array(N), rev = new Uint16Array(N); for (let i = 0; i < N / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / N); sn[i] = -Math.sin(2 * Math.PI * i / N); } for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N); const bits = Math.log2(N); for (let i = 0; i < N; i++) { let r = 0; for (let b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b); rev[i] = r; } return { N, step, cs, sn, win, rev, re: new Float32Array(N), im: new Float32Array(N), T: new Float32Array(N), U: new Float32Array(N) }; };
+  BN.f = [mk(2048, 278), mk(1024, 280)];
+  BN.rng = BN.fb.map((fb, k) => { const K = BN.f[k].N / 2 + 1, r = []; for (let m = 0; m < 96; m++) { let lo = -1, hi = -1; for (let j = 0; j < K; j++) if (fb[j * 96 + m] !== 0) { if (lo < 0) lo = j; hi = j; } r.push([lo, hi]); } return r; });
+};
+function bnFft(f) {
+  const { N, cs, sn, rev, re, im, T, U } = f;
+  for (let i = 0; i < N; i++) { T[rev[i]] = re[i]; U[rev[i]] = im[i]; } re.set(T); im.set(U);
+  for (let size = 2; size <= N; size <<= 1) { const half = size >> 1, st = N / size; for (let i = 0; i < N; i += size) for (let j = 0, k = 0; j < half; j++, k += st) { const a = i + j, b = a + half, tr = re[b] * cs[k] - im[b] * sn[k], ti = re[b] * sn[k] + im[b] * cs[k]; re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; } }
+}
+function bnSpec(x) {
+  let mn = Infinity, mx = -Infinity; for (let i = 0; i < x.length; i++) { const v = x[i]; if (v < mn) mn = v; if (v > mx) mx = v; }
+  const sc = 1 / ((mx - mn) + 1e-6), y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = ((x[i] - mn) * sc - 0.5) * 2;
+  const NF = 511, out = new Float32Array(96 * NF * 2);
+  for (let c = 0; c < 2; c++) {
+    const f = BN.f[c], fb = BN.fb[c], rg = BN.rng[c], pw = 2 / (1 + Math.exp(BN.ms[c])), mel = new Float32Array(96);
+    for (let t = 0; t < NF; t++) {
+      const o = t * f.step; for (let i = 0; i < f.N; i++) { f.re[i] = y[o + i] * f.win[i]; f.im[i] = 0; } bnFft(f);
+      for (let m = 0; m < 96; m++) { const r = rg[m]; let a = 0; if (r[0] >= 0) for (let j = r[0]; j <= r[1]; j++) a += f.re[j] * fb[j * 96 + m]; mel[m] = Math.pow(Math.abs(a), pw); }
+      for (let m = 0; m < 96; m++) out[((95 - m) * NF + t) * 2 + c] = mel[m];
+    }
+  }
+  return out;
+}
+function bnResample(x, sr) { const n = 144000, o = new Float32Array(n), k = sr / 48000; for (let i = 0; i < n; i++) { const p = i * k, a = Math.floor(p), f = p - a, v0 = x[a] || 0, v1 = x[a + 1] === undefined ? v0 : x[a + 1]; o[i] = v0 + (v1 - v0) * f; } return o; }
+async function bnRun(x) { const t = new ort.Tensor('float32', bnSpec(x), [1, 96, 511, 2]); const r = await BN.ses.run({ [BN.ses.inputNames[0]]: t }); return r[BN.ses.outputNames[0]].data; }
+function bnAttach(src) {
+  const ctx = REC.ctx, sr = ctx.sampleRate, need = Math.round(144000 * sr / 48000);
+  if (!ctx.createScriptProcessor) return;
+  const sp = ctx.createScriptProcessor(4096, 1, 1), z = ctx.createGain(); z.gain.value = 0; let buf = new Float32Array(need), n = 0;
+  sp.onaudioprocess = e => {
+    if (!REC.on) return; const d = e.inputBuffer.getChannelData(0);
+    for (let i = 0; i < d.length;) { const k = Math.min(d.length - i, need - n); buf.set(d.subarray(i, i + k), n); n += k; i += k; if (n >= need) { const w = buf; buf = new Float32Array(need); n = 0; bnQueue(w, sr); } }
+  };
+  src.connect(sp); sp.connect(z); z.connect(ctx.destination); REC.sp = sp; REC.z = z;
+}
+async function bnQueue(w, sr) {
+  if (!BN.ses || BN.busy || document.hidden) return; BN.busy = true;
+  try { const p = await bnRun(sr === 48000 ? w : bnResample(w, sr)); bnAdd(p); bnShow(); } catch (e) { /* fenêtre ignorée */ } finally { BN.busy = false; }
+}
+function bnAdd(p) {
+  const now = Date.now(); let any = false;
+  for (let i = 0; i < p.length; i++) { const c = p[i]; if (c < 0.25 || !BN.labels[i]) continue; any = true; const e = REC.det.get(i) || { i, max: 0, n: 0 }; e.n++; if (c > e.max) e.max = c; e.t = now; REC.det.set(i, e); }
+  const m = document.querySelector('.mr-msg'); if (m && REC.on && !any && !REC.det.size) m.textContent = 'J\'écoute… rapproche-toi du chant.';
+}
+function bnList(min) { return [...REC.det.values()].filter(e => e.max >= (min || 0.25)).sort((a, b) => b.max - a.max); }
+function bnMine(sci) { const k = (sci || '').toLowerCase(); return S.data && S.data.species.find(x => x.sci && x.sci.toLowerCase() === k); }
+function bnShow() {
+  const box = document.querySelector('#mr-det'); if (!box) return; const l = bnList().slice(0, 8);
+  box.innerHTML = l.length ? l.map(e => { const lb = BN.labels[e.i], mine = bnMine(lb.sci), pc = Math.round(e.max * 100); return '<button type="button" class="mr-d' + (mine ? ' in' : '') + '"' + (mine ? ' data-spid="' + esc(mine.id) + '"' : '') + '><span><b>' + esc(lb.fr) + '</b><i>' + esc(lb.sci) + '</i><span class="mr-dbar"><u style="width:' + pc + '%"></u></span></span><em>' + pc + ' %</em></button>'; }).join('') + '<p class="mr-cr">Identification : BirdNET (Cornell Lab of Ornithology et TU Chemnitz). Un résultat sous 50 % reste incertain.</p>' : '<p class="ph-hint">Aucun chant reconnu pour l\'instant.</p>';
+  const top = l[0], m = document.querySelector('.mr-msg'); if (top && m && REC.on) m.textContent = 'J\'entends : ' + BN.labels[top.i].fr + ' (' + Math.round(top.max * 100) + ' %)';
+}
+
 function recDb() { return new Promise((res, rej) => { const q = indexedDB.open('enc-rec', 1); q.onupgradeneeded = () => q.result.createObjectStore('r', { keyPath: 'id' }); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
 async function recAll() { try { const db = await recDb(); return await new Promise(res => { const r = db.transaction('r').objectStore('r').getAll(); r.onsuccess = () => res((r.result || []).sort((a, b) => b.id - a.id)); r.onerror = () => res([]); }); } catch (_) { return []; } }
 async function recPut(o) { try { const db = await recDb(); db.transaction('r', 'readwrite').objectStore('r').put(o); } catch (_) { /* rien */ } }
 async function recDel(id) { try { const db = await recDb(); db.transaction('r', 'readwrite').objectStore('r').delete(id); } catch (_) { /* rien */ } }
 function recStop(save) {
   cancelAnimationFrame(REC.raf); REC.raf = 0; const mr = REC.mr, st = REC.stream, ctx = REC.ctx, dur = (Date.now() - REC.t0) / 1000;
+  try { if (REC.sp) { REC.sp.onaudioprocess = null; REC.sp.disconnect(); REC.z && REC.z.disconnect(); } } catch (_) { /* rien */ } REC.sp = null; REC.z = null;
+  const det = BN.labels ? bnList(0.3).slice(0, 8).map(e => ({ fr: BN.labels[e.i].fr, sci: BN.labels[e.i].sci, c: Math.round(e.max * 100) })) : [];
   REC.on = false; REC.mr = null; REC.stream = null; REC.ctx = null; REC.an = null;
   const fin = () => { try { st && st.getTracks().forEach(t => t.stop()); } catch (_) { /* rien */ } try { ctx && ctx.close(); } catch (_) { /* rien */ } };
-  if (mr && mr.state !== 'inactive') { mr.onstop = async () => { fin(); if (save && REC.chunks.length && dur > 1) { const blob = new Blob(REC.chunks, { type: mr.mimeType || 'audio/webm' }); await recPut({ id: Date.now(), dur, blob, type: blob.type }); } REC.chunks = []; phMerlinList(); }; try { mr.stop(); } catch (_) { fin(); } } else fin();
+  if (mr && mr.state !== 'inactive') { mr.onstop = async () => { fin(); if (save && REC.chunks.length && dur > 1) { const blob = new Blob(REC.chunks, { type: mr.mimeType || 'audio/webm' }); await recPut({ id: Date.now(), dur, blob, type: blob.type, det }); } REC.chunks = []; phMerlinList(); }; try { mr.stop(); } catch (_) { fin(); } } else fin();
 }
 async function phMerlinStart(el) {
   const msg = el.querySelector('.mr-msg'), cv = el.querySelector('canvas'), btn = el.querySelector('.mr-go'), tm = el.querySelector('.mr-time');
@@ -6744,7 +6834,7 @@ async function phMerlinStart(el) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'Le micro n\'est pas disponible ici.'; return; }
   try { REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
   catch (e) { msg.textContent = 'Micro refusé : autorise-le dans les réglages du téléphone.'; return; }
-  const AC = window.AudioContext || window.webkitAudioContext; REC.ctx = new AC(); const src = REC.ctx.createMediaStreamSource(REC.stream), an = REC.an = REC.ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.2; src.connect(an);
+  const AC = window.AudioContext || window.webkitAudioContext; try { REC.ctx = new AC({ sampleRate: 48000 }); } catch (_) { REC.ctx = new AC(); } const src = REC.ctx.createMediaStreamSource(REC.stream), an = REC.an = REC.ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.2; src.connect(an); REC.det = new Map(); bnAttach(src); bnLoad(el);
   REC.chunks = []; try { REC.mr = new MediaRecorder(REC.stream); REC.mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); }; REC.mr.start(1000); } catch (_) { REC.mr = null; }
   REC.on = true; REC.t0 = Date.now(); btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); msg.textContent = 'J\'écoute… rapproche-toi du chant.';
   const w = cv.width = Math.round(cv.clientWidth * (devicePixelRatio > 2 ? 2 : devicePixelRatio || 1)), h = cv.height = Math.round(cv.clientHeight * (devicePixelRatio > 2 ? 2 : devicePixelRatio || 1)), g = cv.getContext('2d'), bins = new Uint8Array(an.frequencyBinCount);
@@ -6764,13 +6854,13 @@ function phMerlinToggle(el) {
 }
 async function phMerlinList() {
   const box = document.querySelector('#mr-list'); if (!box) return; const all = await recAll();
-  box.innerHTML = all.length ? all.map(r => '<div class="mr-rec" data-id="' + r.id + '"><div><b>' + new Date(r.id).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + new Date(r.id).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</b><small>' + Math.round(r.dur) + ' s</small></div><button type="button" class="btn small soft" data-mr="play">Écouter</button><button type="button" class="btn small soft" data-mr="del" aria-label="Supprimer">✕</button></div>').join('') : '<p class="ph-hint">Aucun enregistrement pour l\'instant.</p>';
+  box.innerHTML = all.length ? all.map(r => '<div class="mr-rec" data-id="' + r.id + '"><div><b>' + new Date(r.id).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' · ' + new Date(r.id).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '</b><small>' + Math.round(r.dur) + ' s</small>' + (r.det && r.det.length ? '<small>' + r.det.map(d => esc(d.fr)).join(', ') + '</small>' : '') + '</div><button type="button" class="btn small soft" data-mr="play">Écouter</button><button type="button" class="btn small soft" data-mr="del" aria-label="Supprimer">✕</button></div>').join('') : '<p class="ph-hint">Aucun enregistrement pour l\'instant.</p>';
 }
 function phMerlin(from) {
   const el = phOpen('merlin', 'Écoute', [], { from, tall: true, onClose: () => { if (REC.on) recStop(true); document.querySelectorAll('.mr-audio').forEach(a => { try { a.pause(); URL.revokeObjectURL(a.src); } catch (_) { /* rien */ } }); },
-    html: '<div class="mr"><canvas class="mr-cv" aria-label="Spectrogramme en direct"></canvas><div class="mr-bar"><span class="mr-time">0:00</span><button type="button" class="mr-go" aria-pressed="false" aria-label="Écouter / arrêter">' + PH_ICO.mic + '</button><span class="mr-hz">0,5 – 9 kHz</span></div><p class="mr-msg ph-hint">Touche le micro pour écouter les chants autour de toi.</p><div class="ph-sec">Identification</div><p class="ph-hint">La reconnaissance automatique des oiseaux arrive dans une prochaine mise à jour. Pour l\'instant tu vois le chant en direct et tu peux le garder.</p><div class="ph-sec">Mes écoutes</div><div id="mr-list"></div></div>' });
+    html: '<div class="mr"><canvas class="mr-cv" aria-label="Spectrogramme en direct"></canvas><div class="mr-bar"><span class="mr-time">0:00</span><button type="button" class="mr-go" aria-pressed="false" aria-label="Écouter / arrêter">' + PH_ICO.mic + '</button><span class="mr-hz">0,5 – 9 kHz</span></div><p class="mr-msg ph-hint">Touche le micro pour écouter les chants autour de toi.</p><div class="ph-sec">Identification</div><div id="mr-det"><p class="ph-hint">Touche le micro : les chants sont reconnus automatiquement, directement sur ton téléphone.</p></div><div class="ph-sec">Mes écoutes</div><div id="mr-list"></div></div>' });
   if (!el) return; el.querySelector('.mr-go').addEventListener('click', () => phMerlinToggle(el));
-  el.addEventListener('click', e => { const b = e.target.closest('[data-mr]'); if (!b) return; const row = b.closest('.mr-rec'), id = +row.dataset.id; if (b.dataset.mr === 'del') { recDel(id).then(phMerlinList); return; }
+  el.addEventListener('click', e => { const d = e.target.closest('.mr-d[data-spid]'); if (d) { openSpecies(d.dataset.spid); return; } const b = e.target.closest('[data-mr]'); if (!b) return; const row = b.closest('.mr-rec'), id = +row.dataset.id; if (b.dataset.mr === 'del') { recDel(id).then(phMerlinList); return; }
     recAll().then(all => { const r = all.find(x => x.id === id); if (!r) return; let a = row.querySelector('audio'); if (a) { a.paused ? a.play() : a.pause(); return; } a = document.createElement('audio'); a.className = 'mr-audio'; a.controls = true; a.src = URL.createObjectURL(r.blob); row.appendChild(a); a.play().catch(() => { /* rien */ }); }); });
   phMerlinList();
 }
@@ -6896,7 +6986,7 @@ function phRenameStart(h) {
   let done = false; const fin = () => { if (done) return; done = true; f.n = inp.value.trim() || 'Dossier'; bdSave(); h.textContent = h.dataset.keep || f.n; if (inp.parentNode) inp.replaceWith(h); phGridRender(); };
   inp.addEventListener('blur', fin); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
 }
-const PH_INFO = { classeur: 'Toutes tes observations à noter, gardées jusqu\'à ce que tu les effaces.', obs: 'Dis à voix haute ce que tu viens de voir : l\'appli note l\'espèce, l\'heure et l\'endroit.', wx: 'La météo des villes que tu as ajoutées, heure par heure.', carte: 'Toutes tes observations sur une carte, à filtrer par année, groupe et lieu.', especes: 'Ton encyclopédie : les espèces rangées par groupe, avec leurs fiches et leurs photos.', arbre: 'L\'arbre du vivant : tes espèces classées par famille, à explorer en zoomant.', cal: 'Tes sorties et tes post-it datés, jour par jour.', light: 'Lever et coucher du soleil, heures dorées et phase de la lune.', quest: 'Les espèces dont il te manque encore des étapes de quête.', outs: 'Tes prochaines sorties sur le terrain.', notes: 'Tes post-it, à placer et à colorer.', inat: 'Les espèces vues autour de toi par la communauté iNaturalist.', merlin: 'Bientôt : reconnaître les chants d\'oiseaux au micro.', profil: 'Ta photo de profil, les couleurs du thème et les réglages.' };
+const PH_INFO = { classeur: 'Toutes tes observations à noter, gardées jusqu\'à ce que tu les effaces.', obs: 'Dis à voix haute ce que tu viens de voir : l\'appli note l\'espèce, l\'heure et l\'endroit.', wx: 'La météo des villes que tu as ajoutées, heure par heure.', carte: 'Toutes tes observations sur une carte, à filtrer par année, groupe et lieu.', especes: 'Ton encyclopédie : les espèces rangées par groupe, avec leurs fiches et leurs photos.', arbre: 'L\'arbre du vivant : tes espèces classées par famille, à explorer en zoomant.', cal: 'Tes sorties et tes post-it datés, jour par jour.', light: 'Lever et coucher du soleil, heures dorées et phase de la lune.', quest: 'Les espèces dont il te manque encore des étapes de quête.', outs: 'Tes prochaines sorties sur le terrain.', notes: 'Tes post-it, à placer et à colorer.', inat: 'Les espèces vues autour de toi par la communauté iNaturalist.', merlin: 'Reconnaître les chants d\'oiseaux au micro, sans rien envoyer en ligne.', profil: 'Ta photo de profil, les couleurs du thème et les réglages.' };
 const phSwatches = (cur, id) => PH_PALETTE.map(c => '<button type="button" class="ph-sw' + (c === cur ? ' on' : '') + '" data-ph="setcol" data-id="' + id + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('');
 function phInfo(id) {
   const a = phApp(id); if (!a) return;
@@ -7265,7 +7355,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-23.103';
+const ENC_VERSION = '2026-12-25.106';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
