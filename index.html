@@ -1709,7 +1709,7 @@ body.has-banner #view-bureau{padding-top:58px}
 .wx-add:hover{background:var(--tint);color:var(--ink)}
 .wx-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 10px}
 .wx-head strong{display:block;font-size:1.05rem}.wx-head span{color:var(--ink2);font-size:.88rem}
-.wx-head .tseg button{white-space:nowrap}
+.wx-head .tseg button{white-space:nowrap}.wx-head .tseg{max-width:100%;overflow-x:auto;scrollbar-width:none}.wx-head .tseg::-webkit-scrollbar{display:none}.wx-head .tseg button{flex:none}
 .wx-hours{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
 .wx-h{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;background:var(--tint);font-size:.8rem;color:var(--ink2)}
 .wx-h.now{background:var(--teal);color:#fff}.wx-h.now .t,.wx-h.now b{color:#fff}
@@ -1816,7 +1816,7 @@ body.has-banner #view-bureau{padding-top:58px}
 .upd button{border:none;border-radius:999px;background:#fff;color:#13313a;font:inherit;font-weight:700;padding:7px 16px;cursor:pointer}
 
 /* ================= CADRE, BARRE DU HAUT, TIROIR ================= */
-:root{--frame:hsl(var(--h) calc(34% * var(--sf)) 7%)}
+:root{--frame:hsl(var(--h) calc(34% * var(--sf)) 10.5%)}
 header.top{background:var(--frame)!important;transition:transform .35s var(--ease-pop),opacity .25s,background-color .5s}
 header.top .brand h1{color:#f1f5f6}
 /* trois barres */
@@ -2559,6 +2559,51 @@ html.phone header.top{background:#050807!important}
 .mr-dbar{display:block;height:5px;border-radius:3px;background:rgba(128,128,128,.22);margin-top:6px;overflow:hidden}.mr-dbar u{display:block;height:100%;background:#6b7fb8;border-radius:3px;transition:width .4s}
 .mr-d em{font-style:normal;font-weight:600;min-width:46px;text-align:right}.mr-d.in{box-shadow:inset 3px 0 0 #5aa17a}.mr-d.in::after{content:'›';font-size:1.3rem;color:var(--ink2)}
 .mr-cr{font-size:.72rem;color:var(--ink2);margin:10px 0 0}
+.ph-pen{flex:none;margin:0 auto 0 6px;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:var(--ink2);display:grid;place-items:center;padding:0;transition:background .2s,color .2s}
+.ph-pen.on{background:var(--teal);color:#fff}
+.wx-edit .ph-chips .ph-chip[data-bd=city-sel]::after{content:'×';margin-left:7px;font-weight:700;opacity:.7}
+.wx-edit .ph-chips .ph-chip[data-bd=city-add]{opacity:.35;pointer-events:none}
+
+.out-d.rg b{font-size:.9rem;white-space:nowrap}.cal-d.rng{box-shadow:inset 0 -3px 0 var(--teal)}.cal-up{margin-top:14px}
+.of-seg{display:flex;gap:6px;margin:4px 0 10px}.of-seg button{flex:1;border:0;border-radius:12px;padding:9px 10px;background:rgba(128,128,128,.14);color:inherit;font:inherit;font-size:.88rem}.of-seg button.on{background:var(--teal);color:#fff}
+.of-loc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:.8rem;color:var(--ink2)}.of-loc>span{flex:1;min-width:140px}.of-clr{border:0;background:none;color:inherit;font-size:1.1rem;padding:0 4px}
+.out-pick-l{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+#out-pick{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--paper);color:var(--ink)}
+.op-bar{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px}.op-bar strong{font-weight:600}
+.op-search{position:relative;padding:0 12px 8px}.op-search input{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:rgba(128,128,128,.14);border:0;border-radius:12px;padding:10px 12px;outline:0}
+.op-res{list-style:none;margin:4px 0 0;padding:0;position:absolute;left:12px;right:12px;z-index:5;background:var(--paper);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25)}.op-res:empty{display:none}
+.op-res li button{display:flex;flex-direction:column;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 12px}.op-res li button span,.op-res .none{font-size:.78rem;color:var(--ink2)}.op-res .none{padding:9px 12px}
+#op-map{flex:1;min-height:0}.op-foot{display:flex;align-items:center;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));font-size:.8rem;color:var(--ink2)}.op-foot .op-t{flex:1}
+.ev{padding:2px 4px 16px;display:flex;flex-direction:column;gap:12px}.ev-cd{align-self:flex-start;background:var(--teal);color:#fff;border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:600}
+.ev-row{display:flex;gap:12px;align-items:flex-start}.ev-row svg{flex:none;margin-top:2px;color:var(--ink2)}.ev-row span{display:flex;flex-direction:column}.ev-row small{color:var(--ink2);font-size:.82rem}
+.ev-sec{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:4px}.ev-n{margin:0;line-height:1.45}
+.ev-prep{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:#c98a4b;color:#fff;font:inherit}.ev-prep small{opacity:.9;font-size:.8rem}
+.ev-acts{display:flex;gap:8px;flex-wrap:wrap}
+.dk-e .dk-et{font-weight:600;font-size:.98rem;line-height:1.2;margin:4px 0 5px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.dk-ep{margin-top:2px}.dk-e{cursor:pointer}
+html.phone .dk-e{width:152px}
+.mr-d.low{opacity:.65}.mr-st{font-size:.78rem;margin:2px 0 8px;min-height:1.1em}
+.shp-add{display:flex;gap:8px;margin:2px 0 12px}.shp-add input{flex:1;min-width:0}
+.shp-add button{flex:none;width:46px;border-radius:14px;border:0;background:#c98a4b;color:#fff;font-size:1.6rem;line-height:1;padding:0}
+.shp input[type=text],.shp textarea{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:rgba(128,128,128,.12);border:1px solid transparent;border-radius:12px;padding:10px 12px;outline:0}
+.shp input:focus,.shp textarea:focus{border-color:#c98a4b}
+.shp-flt,.shp-cats{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;scrollbar-width:none}.shp-flt::-webkit-scrollbar,.shp-cats::-webkit-scrollbar{display:none}
+.shp-flt button,.shp-cats button,.shp-seg button{flex:none;border:0;border-radius:999px;padding:7px 13px;background:rgba(128,128,128,.12);color:inherit;font:inherit;font-size:.86rem}
+.shp-flt button.on,.shp-cats button.on,.shp-seg button.on{background:#c98a4b;color:#fff}.shp-cats:empty{display:none}
+.shp-it{border-radius:16px;background:rgba(128,128,128,.1);margin:0 0 8px;overflow:hidden;transition:opacity .22s,transform .22s}
+.shp-it.bye{opacity:0;transform:translateX(24px)}
+.shp-r{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.shp-ck{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid rgba(128,128,128,.5);background:transparent;color:transparent;display:grid;place-items:center;padding:0}
+.shp-it.done .shp-ck{background:#5aa17a;border-color:#5aa17a;color:#fff}
+.shp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}.shp-main b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shp-main small{color:var(--ink2);font-size:.78rem}.shp-it.done .shp-main b{text-decoration:line-through;opacity:.6}
+.shp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}.shp-pr{flex:none;font-weight:600;font-size:.92rem}
+.shp-ed{padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px}.shp-ed label,.shp-bud label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--ink2)}
+.shp-2{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}.shp-seg{display:flex;gap:6px;flex-wrap:wrap}.shp-acts{display:flex;gap:8px;flex-wrap:wrap}
+.shp-tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 10px}.shp-tot>div{background:rgba(128,128,128,.1);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column}
+.shp-tot b{font-size:1.15rem}.shp-tot small,.shp-bud small{color:var(--ink2);font-size:.78rem}
+.shp-bud{display:flex;flex-direction:column;gap:6px;padding-bottom:14px}.shp-bar{height:8px;border-radius:4px;background:rgba(128,128,128,.22);overflow:hidden}.shp-bar u{display:block;height:100%;background:#5aa17a;border-radius:4px;transition:width .4s}.shp-bar.over u{background:#d0584a}
+.shp-empty{text-align:center;padding:18px 0}
+
 .mr-rec{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--line)}
 .mr-rec>div{flex:1;display:flex;flex-direction:column}.mr-rec small{color:var(--ink2)}
 .mr-rec audio{width:100%;margin-top:4px}
@@ -2914,7 +2959,7 @@ html.phone #home .home-art,html.phone #home .blob,html.phone #home .home-bg,html
 html.phone #home::before{display:none!important}
 html.phone #dk-wxw{display:none;z-index:1190}
 html.phone body[data-view=bureau] #dk-wxw{display:block}
-html.phone .dk-w{width:164px;touch-action:none}
+html.phone .dk-w{width:128px;padding:12px 13px 10px;border-radius:24px;touch-action:none}
 html.phone .dk-wx{opacity:.7}
 html.phone .board .pi{touch-action:none}
 html.phone .board .pi textarea,html.phone .board .pi input{touch-action:auto}
@@ -6039,7 +6084,7 @@ const WX_CACHE = {};
 let wxStore = {}; try { wxStore = JSON.parse(localStorage.getItem(WX_KEY) || '{}') || {}; } catch (_) { wxStore = {}; }
 async function wxGet(c) {
   const key = c.lat + ',' + c.lon, hit = WX_CACHE[key]; if (hit && Date.now() - hit.t < 600000) return hit.d;
-  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=3&wind_speed_unit=kmh';
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=7&wind_speed_unit=kmh';
   try {
     const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); const d = await r.json();
     WX_CACHE[key] = { t: Date.now(), d }; wxStore[key] = { t: Date.now(), d }; try { localStorage.setItem(WX_KEY, JSON.stringify(wxStore)); } catch (_) { /* rien */ }
@@ -6105,7 +6150,7 @@ function renderWxDetail() {
   const nowK = Math.max(0, d.hourly.time.findIndex(t => t.slice(0, 13) === nowH)), lastK = d.hourly.time.length - 1;
   if (bdWxK != null && d.hourly.time[bdWxK] && d.hourly.time[bdWxK].slice(0, 10) !== day) bdWxK = null;   /* on a changé de jour avec les onglets */
   const sel = DESK ? (bdWxK != null ? bdWxK : (bdWxDay === 0 ? nowK : Math.max(0, d.hourly.time.findIndex(t => t.slice(0, 10) === day && t.slice(11, 13) === '12')))) : -1;
-  const tabs = days.map((x, i) => '<button type="button" class="' + (i === bdWxDay ? 'on' : '') + '" data-bd="wx-day" data-i="' + i + '">' + (i === 0 ? 'Aujourd\'hui' : i === 1 ? 'Demain' : capFirst(bdFmt(x, { weekday: 'long' }))) + '</button>').join('');
+  const tabs = days.map((x, i) => '<button type="button" class="' + (i === bdWxDay ? 'on' : '') + '" data-bd="wx-day" data-i="' + i + '">' + (i === 0 ? 'Aujourd\'hui' : i === 1 ? 'Demain' : capFirst(bdFmt(x, { weekday: 'short' }).replace('.', '')) + ' ' + +x.slice(8, 10)) + '</button>').join('');
   const i = days.indexOf(day), lab = k => capFirst(bdFmt(d.hourly.time[k].slice(0, 10), { weekday: 'long' })) + ' · ' + d.hourly.time[k].slice(11, 13) + ' h';
   const dFirst = d.hourly.time.findIndex(t => t.slice(0, 10) === day), dLast = d.hourly.time.map(t => t.slice(0, 10)).lastIndexOf(day), sMin = bdWxDay === 0 ? nowK : dFirst;
   const slider = DESK ? '<div class="wx-slide"><span class="wx-sl-a">' + (bdWxDay === 0 ? 'Maintenant' : d.hourly.time[sMin].slice(11, 13) + ' h') + '</span><input type="range" id="wx-sl" min="' + sMin + '" max="' + dLast + '" value="' + Math.max(sMin, Math.min(dLast, sel)) + '" step="1" aria-label="Faire défiler la journée"><span class="wx-sl-b" id="wx-sl-l">' + lab(Math.max(sMin, Math.min(dLast, sel))) + '</span></div>' : '';
@@ -6122,9 +6167,13 @@ function renderWxDetail() {
 /* PC : double-clic sur le nom de la ville → la fenêtre se réduit en petit widget sobre posé sur le bureau ; double-clic sur le widget → la fenêtre revient */
 function dkWidgets() {
   if (!BD) return; let box = document.getElementById('dk-wxw'); if (!box) { box = document.createElement('div'); box.id = 'dk-wxw'; document.body.appendChild(box); }
-  const W = BD.ui.wxw || {}, names = Object.keys(W).filter(n => BD.cities.some(c => c.name === n));
-  box.innerHTML = names.map(n => { const c = BD.cities.find(x => x.name === n), d = c._d, cur = d && d.current; let nx = ''; if (d && cur) { let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; nx = [2, 4, 6].map(o => { const j = Math.min(k + o, d.hourly.time.length - 1); return '<span><small>' + d.hourly.time[j].slice(11, 13) + ' h</small>' + wxIcon(d.hourly.weather_code[j], !!d.hourly.is_day[j], 20) + '<b>' + Math.round(d.hourly.temperature_2m[j]) + '°</b></span>'; }).join(''); }
+  const W = BD.ui.wxw || {}, names = Object.keys(W).filter(n => n.indexOf('ev:') === 0 ? BD.outings.some(o => o.id === n.slice(3)) : BD.cities.some(c => c.name === n));
+  box.innerHTML = names.map(n => { if (n.indexOf('ev:') === 0) return dkEvHtml(n, W[n]); const c = BD.cities.find(x => x.name === n), d = c._d, cur = d && d.current; let nx = ''; if (d && cur) { let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; nx = [2, 4, 6].map(o => { const j = Math.min(k + o, d.hourly.time.length - 1); return '<span><small>' + d.hourly.time[j].slice(11, 13) + ' h</small>' + wxIcon(d.hourly.weather_code[j], !!d.hourly.is_day[j], 20) + '<b>' + Math.round(d.hourly.temperature_2m[j]) + '°</b></span>'; }).join(''); }
     const p = W[n]; return '<div class="dk-w" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(n) + '</div><div class="dk-wm">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 44) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div><div class="dk-wl">' + (cur ? WX_LAB(cur.weather_code) : 'Météo indisponible') + '</div></div>'; }).join('');
+}
+function dkEvHtml(n, p) {
+  const o = BD.outings.find(x => x.id === n.slice(3)), nd = outNDays(o), when = nd > 1 ? bdFmt(o.date, { day: 'numeric', month: 'short' }) + ' → ' + bdFmt(outLast(o), { day: 'numeric', month: 'short' }) : (o.date ? capFirst(bdFmt(o.date, { weekday: 'short', day: 'numeric', month: 'short' })) + (o.time ? ' · ' + outHm(o.time) : '') : '');
+  return '<div class="dk-w dk-e" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(outCountdown(o) || 'Sortie') + '</div><div class="dk-et">' + esc(o.title || 'Sortie') + '</div><div class="dk-wl">' + esc(when) + '</div>' + (o.place ? '<div class="dk-wl dk-ep">' + esc(o.place) + '</div>' : '') + '</div>';
 }
 function dkWxToWidget(city) {
   BD.ui.wxw = BD.ui.wxw || {}; const n = Object.keys(BD.ui.wxw).length; if (!BD.ui.wxw[city]) BD.ui.wxw[city] = PHONE ? { x: Math.max(12, innerWidth - 178 - 14), y: 150 + n * 150 } : { x: Math.max(20, innerWidth - 230 - (n % 3) * 20), y: 200 + n * 170 }; bdSave(); dkWidgets();
@@ -6165,14 +6214,14 @@ function renderCalendar() {
   const box = $('#bd-cal'); if (!box || !BD) return; if (!bdMonth) { const t = new Date(); bdMonth = { y: t.getFullYear(), m: t.getMonth() }; }
   const { y, m } = bdMonth, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, nd = new Date(y, m + 1, 0).getDate(), today = bdToday();
   const by = new Map(), add = (d, k) => { by.set(d, (by.get(d) || []).concat(k)); };
-  BD.outings.forEach(o => o.date && add(o.date, 'o')); BD.notes.forEach(n => n.date && add(n.date, 'n'));
+  const multi = new Set(); BD.outings.forEach(o => { if (!o.date) return; const nn = Math.min(outNDays(o), 62), a = o.date.split('-').map(Number); for (let k = 0; k < nn; k++) { const dd = new Date(a[0], a[1] - 1, a[2] + k), iso = dd.getFullYear() + '-' + String(dd.getMonth() + 1).padStart(2, '0') + '-' + String(dd.getDate()).padStart(2, '0'); add(iso, 'o'); if (nn > 1) multi.add(iso); } }); BD.notes.forEach(n => n.date && add(n.date, 'n'));
   let cells = '';
   for (let i = 0; i < lead; i++) cells += '<span class="cal-e"></span>';
   for (let d = 1; d <= nd; d++) {
     const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), ev = by.get(iso) || [];
-    cells += '<button type="button" class="cal-d' + (iso === today ? ' today' : '') + (ev.length ? ' has' : '') + '" data-bd="day" data-d="' + iso + '"><b>' + d + '</b><span class="dots">' + (ev.includes('o') ? '<i class="o"></i>' : '') + (ev.includes('n') ? '<i class="n"></i>' : '') + '</span></button>';
+    cells += '<button type="button" class="cal-d' + (iso === today ? ' today' : '') + (ev.length ? ' has' : '') + (multi.has(iso) ? ' rng' : '') + '" data-bd="day" data-d="' + iso + '"><b>' + d + '</b><span class="dots">' + (ev.includes('o') ? '<i class="o"></i>' : '') + (ev.includes('n') ? '<i class="n"></i>' : '') + '</span></button>';
   }
-  box.innerHTML = '<div class="cal-head"><button type="button" class="cal-nav" data-bd="cal-prev" aria-label="Mois précédent">‹</button><strong>' + capFirst(MONTHS_LONG[m]) + ' ' + y + '</strong><button type="button" class="cal-nav" data-bd="cal-next" aria-label="Mois suivant">›</button></div><div class="cal-w"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-g">' + cells + '</div><div class="cal-leg"><span><i class="o"></i>Sortie</span><span><i class="n"></i>Note datée</span></div>';
+  box.innerHTML = '<div class="cal-head"><button type="button" class="cal-nav" data-bd="cal-prev" aria-label="Mois précédent">‹</button><strong>' + capFirst(MONTHS_LONG[m]) + ' ' + y + '</strong><button type="button" class="cal-nav" data-bd="cal-next" aria-label="Mois suivant">›</button></div><div class="cal-w"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-g">' + cells + '</div><div class="cal-leg"><span><i class="o"></i>Sortie</span><span><i class="n"></i>Note datée</span></div><div class="cal-up"><div class="out-sub">Sorties à venir</div>' + (outUpcoming().length ? outUpcoming().slice(0, 6).map(outRow).join('') : '<div class="bd-empty sm">Aucune sortie prévue. Touche un jour du calendrier pour en créer une.</div>') + '<div class="out-top end"><button class="btn small" type="button" data-bd="out-new">+ Nouvelle sortie</button></div></div>';
 }
 function renderOutings() {
   const box = $('#bd-outs'); if (!box || !BD) return; const today = bdToday();
@@ -6187,22 +6236,118 @@ function bdModal(html, onReady) {
   if (onReady) onReady(m);
 }
 function bdClose() { const m = $('#bd-modal'); m.classList.remove('on'); setTimeout(() => { m.hidden = true; m.innerHTML = ''; }, 200); }
+/* ---- Sorties : une ou plusieurs journées, lieu choisi sur la carte, fiche, widget d'accueil, « Comment se préparer » (iNaturalist à 10 km) ---- */
+const outLast = o => (o.end && o.date && o.end > o.date) ? o.end : o.date;
+const outNDays = o => { if (!o.date) return 1; const a = o.date.split('-').map(Number), b = outLast(o).split('-').map(Number); return Math.round((new Date(b[0], b[1] - 1, b[2]) - new Date(a[0], a[1] - 1, a[2])) / 864e5) + 1; };
+const outCovers = (o, iso) => !!o.date && o.date <= iso && iso <= outLast(o);
+const outHm = t => { if (!t) return ''; const [h, m] = t.split(':'); return +h + ' h' + (m && m !== '00' ? m : ''); };
+function outWhen(o) {
+  if (!o.date) return 'Date à choisir';
+  const n = outNDays(o); if (n > 1) return 'Du ' + bdFmt(o.date, { weekday: 'short', day: 'numeric', month: 'short' }) + ' au ' + bdFmt(outLast(o), { weekday: 'short', day: 'numeric', month: 'short' });
+  return capFirst(bdFmt(o.date, { weekday: 'long', day: 'numeric', month: 'long' }));
+}
+function outDuration(o) {
+  const n = outNDays(o); if (n > 1) return n + ' jours';
+  if (o.time && o.time2) { const a = o.time.split(':').map(Number), b = o.time2.split(':').map(Number); let m = (b[0] * 60 + b[1]) - (a[0] * 60 + a[1]); if (m > 0) return outHm(o.time) + ' – ' + outHm(o.time2) + ' (' + (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? String(m % 60).padStart(2, '0') : '') : m + ' min') + ')'; }
+  return o.time ? 'À partir de ' + outHm(o.time) : 'Une journée';
+}
+function outCountdown(o) {
+  if (o.done) return 'Terminée'; if (!o.date) return ''; const a = bdDays(o.date), z = bdDays(outLast(o));
+  return z < 0 ? 'Passée' : a > 1 ? 'Dans ' + a + ' jours' : a === 1 ? 'Demain' : 'Aujourd\'hui' + (outNDays(o) > 1 ? ' · jour ' + (1 - a) + ' sur ' + outNDays(o) : '');
+}
+function outRow(o) {
+  const n = outNDays(o), sp = (o.species || []).map(id => S.data && S.data.species.find(s => s.id === id)).filter(Boolean).slice(0, 3).map(s => '<span class="chip">' + esc(s.fr) + '</span>').join('');
+  return '<button type="button" class="out" data-bd="out-open" data-id="' + o.id + '"><span class="out-d' + (n > 1 ? ' rg' : '') + '"><b>' + (o.date ? bdFmt(o.date, { day: 'numeric' }) + (n > 1 ? '–' + bdFmt(outLast(o), { day: 'numeric' }) : '') : '–') + '</b><small>' + (o.date ? bdFmt(o.date, { month: 'short' }) : '') + '</small></span><span class="out-b"><strong>' + esc(o.title || 'Sortie') + '</strong><span>' + [outCountdown(o), n > 1 ? n + ' jours' : (o.time ? outHm(o.time) : ''), o.place].filter(Boolean).map(esc).join(' · ') + '</span>' + (sp ? '<span class="chips">' + sp + '</span>' : '') + '</span></button>';
+}
+function outUpcoming() {
+  const t = bdToday(); return BD.outings.filter(o => o.date && outLast(o) >= t && !o.done).sort((a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || ''));
+}
+function outDay(iso) {
+  const l = BD.outings.filter(o => outCovers(o, iso)).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  if (!l.length) { outForm({ date: iso }); return; } if (l.length === 1) { outOpen(l[0].id); return; }
+  bdModal('<h3>' + capFirst(bdFmt(iso, { weekday: 'long', day: 'numeric', month: 'long' })) + '</h3><div class="out-pick-l">' + l.map(outRow).join('') + '</div><div class="bd-actions"><span></span><button class="btn small soft" type="button" id="od-c">Fermer</button><button class="btn small primary" type="button" id="od-n">+ Nouvelle sortie</button></div>', m => {
+    $('#od-c').onclick = bdClose; $('#od-n').onclick = () => { bdClose(); setTimeout(() => outForm({ date: iso }), 220); };
+    m.querySelector('.out-pick-l').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (b) { bdClose(); setTimeout(() => outOpen(b.dataset.id), 220); } });
+  });
+}
+/* ---- choisir le lieu sur une carte : on touche, on obtient les coordonnées ---- */
+function outPick(o, done) {
+  if (typeof L === 'undefined') { toast('La carte n\'est pas disponible pour le moment.'); return; }
+  const wrap = document.createElement('div'); wrap.id = 'out-pick'; wrap.style.zIndex = 99600;
+  wrap.innerHTML = '<div class="op-bar"><button type="button" class="btn small soft" data-op="no">Annuler</button><strong>Où vas-tu ?</strong><button type="button" class="btn small primary" data-op="ok" disabled>Valider</button></div><div class="op-search"><input type="search" id="op-q" placeholder="Chercher une commune, un lieu-dit…" autocomplete="off" aria-label="Chercher un lieu"><ul class="op-res"></ul></div><div id="op-map"></div><div class="op-foot"><span class="op-t">Touche la carte pour placer ton point. Le cercle montre les 10 km autour.</span><button type="button" class="btn small soft" data-op="me">Ma position</button></div>';
+  document.body.appendChild(wrap); if (wrap.animate) wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+  const c0 = BD.cities[bdSel], start = o.lat != null ? [o.lat, o.lon] : c0 ? [c0.lat, c0.lon] : [46.6, 2.4], map = L.map('op-map', { minZoom: 3, maxZoom: 17, zoomSnap: 1 }); try { mapDevDrag(map); } catch (_) { /* rien */ }
+  new PadTile(BASES[0].url, BASES[0].opt).addTo(map); new PadTile('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 17, opacity: 0.95 }).addTo(map);
+  map.setView(start, o.lat != null ? 11 : (c0 ? 9 : 6)); let pt = null, ring = null, dot = null; const okb = wrap.querySelector('[data-op=ok]'), tip = wrap.querySelector('.op-t');
+  const set = ll => { pt = { lat: Math.round(ll.lat * 10000) / 10000, lon: Math.round(ll.lng * 10000) / 10000 }; if (!dot) { dot = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#d0584a', fillOpacity: 1 }).addTo(map); ring = L.circle(ll, { radius: 10000, color: '#2f7f8f', weight: 1.5, dashArray: '5 5', fillColor: '#2f7f8f', fillOpacity: 0.08, interactive: false }).addTo(map); } else { dot.setLatLng(ll); ring.setLatLng(ll); } okb.disabled = false; tip.textContent = 'Point placé : ' + pt.lat.toFixed(3) + ', ' + pt.lon.toFixed(3) + '. Touche ailleurs pour le déplacer.'; };
+  map.on('click', e => set(e.latlng)); if (o.lat != null) set(L.latLng(o.lat, o.lon));
+  setTimeout(() => map.invalidateSize(), 60);
+  const close = () => { try { map.remove(); } catch (_) { /* rien */ } if (wrap.animate) { const a = wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); a.onfinish = () => wrap.remove(); } else wrap.remove(); };
+  const q = wrap.querySelector('#op-q'), res = wrap.querySelector('.op-res'); let tm = null;
+  q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(async () => { const v = q.value.trim(); if (v.length < 2) { res.innerHTML = ''; return; } res.innerHTML = '<li class="none">Recherche…</li>';
+    try { const r = await wxSearch(v); res.innerHTML = r.length ? r.map((x, i) => '<li><button type="button" data-i="' + i + '"><b>' + esc(x.name) + '</b><span>' + esc(x.sub) + '</span></button></li>').join('') : '<li class="none">Aucun résultat.</li>'; res._r = r; } catch (_) { res.innerHTML = '<li class="none">Recherche impossible (pas de connexion ?).</li>'; } }, 350); });
+  res.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (!b || !res._r) return; const x = res._r[+b.dataset.i]; res.innerHTML = ''; q.value = x.name; map.setView([x.lat, x.lon], 11); set(L.latLng(x.lat, x.lon)); wrap._name = x.name; });
+  wrap.addEventListener('click', e => { const b = e.target.closest('[data-op]'); if (!b) return; const k = b.dataset.op;
+    if (k === 'no') close(); else if (k === 'ok' && pt) { const r = Object.assign({}, pt, { name: wrap._name || '' }); close(); done(r); }
+    else if (k === 'me') { if (!navigator.geolocation) { toast('La position n\'est pas disponible ici.'); return; } tip.textContent = 'Recherche de ta position…'; navigator.geolocation.getCurrentPosition(p => { const ll = L.latLng(p.coords.latitude, p.coords.longitude); map.setView(ll, 12); set(ll); }, () => { tip.textContent = 'Position refusée : touche la carte pour placer ton point.'; }, { enableHighAccuracy: false, timeout: 12000 }); } });
+}
 function outForm(o) {
-  const isNew = !o.id, sp = (o.species || []).slice();
+  const isNew = !o.id, sp = (o.species || []).slice(), st = { multi: !!(o.end && o.date && o.end > o.date), lat: o.lat != null ? o.lat : null, lon: o.lon != null ? o.lon : null };
   const chips = () => sp.map(id => { const s = S.data.species.find(x => x.id === id); return s ? '<span class="chip pick">' + esc(s.fr) + '<button type="button" data-rm="' + esc(id) + '" aria-label="Retirer">×</button></span>' : ''; }).join('');
-  bdModal('<h3>' + (isNew ? 'Nouvelle sortie' : 'Modifier la sortie') + '</h3><label>Titre<input id="of-t" value="' + esc(o.title || '') + '" placeholder="Ex. Affût renards, étang du matin"></label><div class="two"><label>Date<input id="of-d" type="date" value="' + esc(o.date || '') + '"></label><label>Heure<input id="of-h" type="time" value="' + esc(o.time || '') + '"></label></div><label>Lieu (reste sur ton ordinateur)<input id="of-p" value="' + esc(o.place || '') + '" placeholder="Nom libre, tu choisis le niveau de précision"></label><label>Espèces visées<input id="of-s" list="of-sl" placeholder="Tape un nom puis Entrée"><datalist id="of-sl">' + S.data.species.map(s => '<option value="' + esc(s.fr) + '">').join('') + '</datalist></label><div id="of-chips" class="chips">' + chips() + '</div><label>Matériel, notes<textarea id="of-n" rows="3" placeholder="Objectifs, batteries, affût, tenue…">' + esc(o.note || '') + '</textarea></label><label class="chk"><input id="of-x" type="checkbox"' + (o.done ? ' checked' : '') + '> Sortie terminée</label><div class="bd-actions">' + (isNew ? '' : '<button class="btn small danger" type="button" id="of-del">Supprimer</button>') + '<span></span><button class="btn small soft" type="button" id="of-c">Annuler</button><button class="btn small primary" type="button" id="of-ok">Enregistrer</button></div>', m => {
-    const redraw = () => { $('#of-chips').innerHTML = chips(); }, inp = $('#of-s');
+  bdModal('<h3>' + (isNew ? 'Nouvelle sortie' : 'Modifier la sortie') + '</h3><label>Titre<input id="of-t" value="' + esc(o.title || '') + '" placeholder="Ex. Affût renards, étang du matin"></label>' +
+    '<div class="of-seg" role="group" aria-label="Durée"><button type="button" data-m="0">Une journée</button><button type="button" data-m="1">Plusieurs jours</button></div>' +
+    '<div class="two"><label>Date<input id="of-d" type="date" value="' + esc(o.date || '') + '"></label><label id="of-el">Jusqu\'au<input id="of-e" type="date" value="' + esc(o.end || '') + '"></label></div>' +
+    '<div class="two" id="of-hh"><label>Début<input id="of-h" type="time" value="' + esc(o.time || '') + '"></label><label>Fin<input id="of-h2" type="time" value="' + esc(o.time2 || '') + '"></label></div>' +
+    '<label>Lieu<input id="of-p" value="' + esc(o.place || '') + '" placeholder="Nom libre, tu choisis le niveau de précision"></label><div class="of-loc"><button type="button" class="btn small soft" id="of-map">Choisir sur la carte</button><span id="of-ll"></span></div>' +
+    '<label>Espèces visées<input id="of-s" list="of-sl" placeholder="Tape un nom puis Entrée"><datalist id="of-sl">' + S.data.species.map(s => '<option value="' + esc(s.fr) + '">').join('') + '</datalist></label><div id="of-chips" class="chips">' + chips() + '</div><label>Matériel, notes<textarea id="of-n" rows="3" placeholder="Objectifs, batteries, affût, tenue…">' + esc(o.note || '') + '</textarea></label><label class="chk"><input id="of-x" type="checkbox"' + (o.done ? ' checked' : '') + '> Sortie terminée</label><div class="bd-actions">' + (isNew ? '' : '<button class="btn small danger" type="button" id="of-del">Supprimer</button>') + '<span></span><button class="btn small soft" type="button" id="of-c">Annuler</button><button class="btn small primary" type="button" id="of-ok">Enregistrer</button></div>', m => {
+    const redraw = () => { $('#of-chips').innerHTML = chips(); }, inp = $('#of-s'), seg = m.querySelectorAll('.of-seg button');
+    const mode = () => { seg.forEach(b => b.classList.toggle('on', (+b.dataset.m === 1) === st.multi)); $('#of-el').hidden = !st.multi; $('#of-hh').hidden = st.multi; };
+    const ll = () => { $('#of-ll').innerHTML = st.lat != null ? '📍 Point choisi (' + st.lat.toFixed(3) + ', ' + st.lon.toFixed(3) + ') <button type="button" class="of-clr" aria-label="Retirer le point">×</button>' : 'Aucun point choisi : « Comment se préparer » aura besoin d\'un lieu sur la carte.'; $('#of-map').textContent = st.lat != null ? 'Changer le point' : 'Choisir sur la carte'; };
+    mode(); ll(); seg.forEach(b => { b.onclick = () => { st.multi = b.dataset.m === '1'; if (st.multi && !$('#of-e').value && $('#of-d').value) { const d = $('#of-d').value.split('-').map(Number), n = new Date(d[0], d[1] - 1, d[2] + 1); $('#of-e').value = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); } mode(); }; });
+    $('#of-d').addEventListener('change', () => { const e = $('#of-e'); if (e.value && e.value < $('#of-d').value) e.value = $('#of-d').value; });
+    $('#of-map').onclick = () => { const cur = { lat: st.lat, lon: st.lon }; outPick(cur, r => { st.lat = r.lat; st.lon = r.lon; if (r.name && !$('#of-p').value.trim()) $('#of-p').value = r.name; ll(); }); };
+    $('#of-ll').addEventListener('click', e => { if (e.target.closest('.of-clr')) { st.lat = st.lon = null; ll(); } });
     const addSp = () => { const v = inp.value.trim().toLowerCase(), s = S.data.species.find(x => x.fr.toLowerCase() === v); if (s && !sp.includes(s.id)) { sp.push(s.id); redraw(); } inp.value = ''; };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addSp(); } }); inp.addEventListener('change', addSp);
     $('#of-chips').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (b) { sp.splice(sp.indexOf(b.dataset.rm), 1); redraw(); } });
     $('#of-c').onclick = bdClose;
     $('#of-ok').onclick = () => { const t = $('#of-t').value.trim(); if (!t && !$('#of-d').value) { $('#of-t').focus(); return; }
-      Object.assign(o, { title: t, date: $('#of-d').value, time: $('#of-h').value, place: $('#of-p').value.trim(), note: $('#of-n').value.trim(), done: $('#of-x').checked, species: sp });
-      if (isNew) { o.id = bdId(); BD.outings.push(o); } bdAskRW(); bdSave(); bdClose(); renderCalendar(); renderOutings(); renderTargets(); };
-    const del = $('#of-del'); if (del) del.onclick = () => { BD.outings = BD.outings.filter(x => x.id !== o.id); bdSave(); bdClose(); renderCalendar(); renderOutings(); };
+      const d = $('#of-d').value; let e = st.multi ? $('#of-e').value : ''; if (e && d && e < d) e = d; if (e === d) e = '';
+      Object.assign(o, { title: t, date: d, end: e, time: $('#of-h').value, time2: st.multi ? '' : $('#of-h2').value, place: $('#of-p').value.trim(), lat: st.lat, lon: st.lon, note: $('#of-n').value.trim(), done: $('#of-x').checked, species: sp });
+      if (isNew) { o.id = bdId(); BD.outings.push(o); } bdAskRW(); bdSave(); bdClose(); renderCalendar(); renderOutings(); renderTargets(); dkWidgets(); const s = phStack.find(x => x.key === 'evt'); if (s && !isNew) { phClose(true, s); setTimeout(() => outOpen(o.id), 30); } };
+    const del = $('#of-del'); if (del) del.onclick = () => { BD.outings = BD.outings.filter(x => x.id !== o.id); if (BD.ui.wxw) delete BD.ui.wxw['ev:' + o.id]; bdSave(); bdClose(); const s = phStack.find(x => x.key === 'evt'); if (s) phClose(true, s); renderCalendar(); renderOutings(); dkWidgets(); };
     setTimeout(() => $('#of-t').focus(), 60);
   });
 }
+/* ---- fiche d'une sortie ---- */
+function outOpenHtml(o) {
+  const sp = (o.species || []).map(id => S.data && S.data.species.find(s => s.id === id)).filter(Boolean).map(s => '<span class="chip">' + esc(s.fr) + '</span>').join(''), onHome = !!(BD.ui.wxw && BD.ui.wxw['ev:' + o.id]);
+  const ico = p => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>';
+  return '<div class="ev" data-id="' + o.id + '"><div class="ev-cd">' + esc(outCountdown(o)) + '</div>' +
+    '<div class="ev-row">' + ico('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/>') + '<span><b>' + esc(outWhen(o)) + '</b><small>' + esc(outDuration(o)) + '</small></span></div>' +
+    '<div class="ev-row">' + ico('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>') + '<span><b>' + esc(o.place || (o.lat != null ? 'Point choisi sur la carte' : 'Lieu non précisé')) + '</b><small>' + (o.lat != null ? 'Position enregistrée sur ton appareil' : 'Ajoute un point sur la carte pour préparer ta sortie') + '</small></span></div>' +
+    (sp ? '<div class="ev-sec">Espèces visées</div><div class="chips">' + sp + '</div>' : '') + (o.note ? '<div class="ev-sec">Notes</div><p class="ev-n">' + esc(o.note).replace(/\n/g, '<br>') + '</p>' : '') +
+    '<button type="button" class="ev-prep" data-ev="prep"><b>Comment se préparer</b><small>' + (o.lat != null ? 'Les animaux observés à 10 km autour de ce lieu (iNaturalist)' : 'Choisis d\'abord le lieu sur la carte') + '</small></button>' +
+    '<div class="ev-acts"><button type="button" class="btn small soft" data-ev="widget">' + (onHome ? 'Retirer de l\'accueil' : 'Poser sur l\'accueil') + '</button><button type="button" class="btn small soft" data-ev="done">' + (o.done ? 'Rouvrir' : 'Marquer terminée') + '</button><button type="button" class="btn small soft" data-ev="edit">Modifier</button></div></div>';
+}
+function outOpen(id, from) {
+  const o = BD.outings.find(x => x.id === id); if (!o) return;
+  const el = phOpen('evt', o.title || 'Sortie', [], { from, tall: false, html: outOpenHtml(o) }); if (!el) { const s = phStack.find(x => x.key === 'evt'); if (s) { s.el.querySelector('.ph-body').innerHTML = outOpenHtml(o); s.el.querySelector('h3').textContent = o.title || 'Sortie'; } return; }
+  el.addEventListener('click', e => { const b = e.target.closest('[data-ev]'); if (!b) return; const k = b.dataset.ev, cur = BD.outings.find(x => x.id === id); if (!cur) return;
+    if (k === 'edit') outForm(cur);
+    else if (k === 'done') { cur.done = !cur.done; bdSave(); renderCalendar(); renderOutings(); dkWidgets(); el.querySelector('.ph-body').innerHTML = outOpenHtml(cur); }
+    else if (k === 'widget') { BD.ui.wxw = BD.ui.wxw || {}; const key = 'ev:' + id; if (BD.ui.wxw[key]) { delete BD.ui.wxw[key]; toast('Widget retiré de l\'accueil.', true); } else { const n = Object.keys(BD.ui.wxw).length; BD.ui.wxw[key] = PHONE ? { x: Math.max(12, innerWidth - 150 - 14), y: 150 + (n % 5) * 124 } : { x: Math.max(20, innerWidth - 250 - (n % 3) * 20), y: 200 + (n % 4) * 150 }; toast('Widget posé sur l\'accueil : tu peux le déplacer.', true); } bdSave(); dkWidgets(); el.querySelector('.ph-body').innerHTML = outOpenHtml(cur); }
+    else if (k === 'prep') { if (cur.lat == null) { toast('Choisis d\'abord le lieu sur la carte (bouton « Modifier »).', true); outForm(cur); return; } outPrep(cur); } });
+}
+/* iNaturalist autour du lieu de la sortie : rayon 10 km, mois de la sortie. Le point envoyé est arrondi (≈ 2 km) pour ne jamais donner le lieu exact. */
+let inatOv = null, inatKeep = false;
+function outMonths(o) { const a = o.date ? +o.date.slice(5, 7) : new Date().getMonth() + 1, b = o.date ? +outLast(o).slice(5, 7) : a, r = [a]; for (let m = a; r.length < 3 && m !== b;) { m = m % 12 + 1; r.push(m); } return r; }
+function outPrep(o) {
+  const rd = x => Math.round(x * 50) / 50; inatOv = { name: o.place || o.title || 'Lieu de la sortie', lat: rd(o.lat), lon: rd(o.lon), radius: 10, months: outMonths(o) };
+  const sh = phStack.find(x => x.key === 'inat'); inatKeep = true;
+  if (sh) { inatKeep = false; inatSync(); renderInat(); sh.el.style.zIndex = zTop(); phSheet = sh; phStack.push(phStack.splice(phStack.indexOf(sh), 1)[0]); } else phLaunch('inat', null);
+}
+
 
 /* ---------- post-it : libres sur toute la page du Bureau ---------- */
 let bdPiMenu = null; const bdPiSeen = new Set();
@@ -6267,7 +6412,7 @@ let inatCache = {}; try { inatCache = JSON.parse(localStorage.getItem(INAT_KEY) 
 let inatMore = 12, inatT = null, inatMap = null, inatCircle = null, inatPts = null, inatSel = null, inatMapT = null, inatPtsCache = new Map(), inatPtsSeq = 0, inatKey = '', inatCityMk = null;
 async function inatGet(c, o) {
   const m0 = new Date().getMonth(), per = o.per || 'cur', n = per === 'cur' || per === 'next' ? 1 : +per, st = per === 'next' ? m0 + 1 : m0;
-  const months = per === '12' ? '' : Array.from({ length: n }, (_, i) => (st + i) % 12 + 1).join(',');
+  const months = o.months ? o.months.join(',') : per === '12' ? '' : Array.from({ length: n }, (_, i) => (st + i) % 12 + 1).join(',');
   const q = 'lat=' + c.lat + '&lng=' + c.lon + '&radius=' + o.radius + (months ? '&month=' + months : '') + '&quality_grade=research&locale=fr&per_page=60' + (o.taxon ? '&iconic_taxa=' + o.taxon : ''), hit = inatCache[q];
   if (hit && Date.now() - hit.t < 864e5) return hit.d;
   try {
@@ -6289,8 +6434,8 @@ function inatShell() {
 }
 function inatSync() {   /* remet les réglages dans les contrôles */
   const o = BD.inat, b = $('#bd-inat'); if (!b) return;
-  b.querySelector('[data-in="per"]').value = o.per || (o.next ? 'next' : 'cur'); const cs = $('#in-city'); cs.innerHTML = BD.cities.map((c, i) => '<option value="' + i + '"' + (i === bdSel ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '<option value="+">+ Ajouter une ville…</option>'; b.querySelector('[data-in="taxon"]').value = o.taxon || ''; b.querySelector('[data-in="all"]').checked = !!o.all;
-  $('#in-range').value = +o.radius || 25; $('#in-km').textContent = (+o.radius || 25) + ' km';
+  const pe = b.querySelector('[data-in="per"]'); [...pe.querySelectorAll('option[value=ev]')].forEach(x => x.remove()); if (inatOv && inatOv.months) pe.insertAdjacentHTML('afterbegin', '<option value="ev">Mois de la sortie</option>'); pe.value = inatOv && inatOv.months ? 'ev' : (o.per || (o.next ? 'next' : 'cur')); const cs = $('#in-city'); cs.innerHTML = (inatOv ? '<option value="ev" selected>Sortie : ' + esc(inatOv.name) + '</option>' : '') + BD.cities.map((c, i) => '<option value="' + i + '"' + (i === bdSel && !inatOv ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '<option value="+">+ Ajouter une ville…</option>'; b.querySelector('[data-in="taxon"]').value = o.taxon || ''; b.querySelector('[data-in="all"]').checked = !!o.all;
+  const rk = inatOv ? inatOv.radius : (+o.radius || 25); $('#in-range').value = rk; $('#in-km').textContent = rk + ' km';
 }
 function inatMapEnsure(c) {
   if (typeof L === 'undefined' || !$('#in-map')) return;
@@ -6299,7 +6444,7 @@ function inatMapEnsure(c) {
     const tl = new PadTile(BASES[0].url, BASES[0].opt).addTo(inatMap); new PadTile('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 16, opacity: 0.95 }).addTo(inatMap); let ok = 0, er = 0; tl.on('tileload', () => { ok++; }); tl.on('tileerror', () => { er++; if (!ok && er === 4) $('#in-mapnote').textContent = 'Le fond de carte ne charge pas (pas de connexion ?).'; });
     inatMap.setView([c.lat, c.lon], 9); inatPts = L.layerGroup().addTo(inatMap); inatMap.on('moveend', () => { clearTimeout(inatMapT); inatMapT = setTimeout(inatLoadPts, 550); });
   }
-  const km = +BD.inat.radius || 25, key = c.lat + ',' + c.lon;
+  const km = inatOv ? inatOv.radius : (+BD.inat.radius || 25), key = c.lat + ',' + c.lon;
   if (!inatCircle) inatCircle = L.circle([c.lat, c.lon], { radius: km * 1000, color: '#2f7f8f', weight: 1.5, dashArray: '5 5', fillColor: '#2f7f8f', fillOpacity: 0.07, interactive: false }).addTo(inatMap);
   inatCircle.setLatLng([c.lat, c.lon]).setRadius(km * 1000);
   if (!inatCityMk) inatCityMk = L.circleMarker([c.lat, c.lon], { radius: 7, color: '#fff', weight: 2.5, fillColor: '#173b45', fillOpacity: 1 }).bindTooltip(c.name, { permanent: true, direction: 'top', offset: [0, -8], className: 'in-city-tip' }).addTo(inatMap);
@@ -6329,11 +6474,11 @@ function inatPick(id) {
 }
 async function renderInat() {
   const box = $('#bd-inat'); if (!box || !BD || !S.data) return; if (LAU && !phStack.some(x => x.key === 'inat')) return;   /* téléphone : on ne contacte iNaturalist que fenêtre ouverte (batterie) */ inatShell(); inatSync();
-  const c = BD.cities[bdSel], o = BD.inat, list = $('#in-list'); $('#in-sub').textContent = ' · observations de la communauté iNaturalist' + (c ? ' autour de ' + c.name : '');
+  const c = inatOv || BD.cities[bdSel], o = BD.inat, list = $('#in-list'); $('#in-sub').textContent = ' · observations de la communauté iNaturalist' + (c ? ' autour de ' + c.name : '');
   if (!c) { list.innerHTML = '<div class="bd-empty sm">Ajoute d\'abord une ville dans la météo : iNaturalist cherchera autour d\'elle.</div>'; return; }
   inatMapEnsure(c); list.innerHTML = '<div class="bd-note">Chargement…</div>';
   try {
-    const res = await inatGet(c, { radius: +o.radius || 25, per: o.per || (o.next ? 'next' : 'cur'), taxon: o.taxon || '' }), mine = new Map(S.data.species.filter(s => (s.sci || '').trim()).map(s => [(s.sci || '').trim().toLowerCase(), s]));
+    const res = await inatGet(c, { radius: inatOv ? inatOv.radius : (+o.radius || 25), per: o.per || (o.next ? 'next' : 'cur'), months: inatOv && inatOv.months, taxon: o.taxon || '' }), mine = new Map(S.data.species.filter(s => (s.sci || '').trim()).map(s => [(s.sci || '').trim().toLowerCase(), s]));
     const shown = res.filter(x => { const m = mine.get(x.sci.toLowerCase()); return o.all || !m || m.stepsDone < 3; }), tiles = shown.slice(0, inatMore).map(x => { const mm = mine.get(x.sci.toLowerCase()), has = !!mm, q = mm ? Math.min(3, mm.stepsDone || 0) : 0, medal = ['', 'bronze', 'argent', 'or'][q];
       return '<button type="button" class="in-t' + (has ? ' has' : '') + (q ? ' medal m' + q : '') + (inatSel && inatSel.id === x.id ? ' sel' : '') + '" data-in="sp" data-sp="' + x.id + '" data-name="' + esc(x.fr || x.sci) + '" data-sci="' + esc(x.sci) + '" title="Voir où elle a été observée"><span class="in-p">' + (x.ph ? '<img loading="lazy" alt="" src="' + esc(x.ph) + '">' : '') + '</span><span class="in-b"><strong>' + esc(x.fr || x.sci) + '</strong><i>' + esc(x.sci) + '</i><small>' + x.n + ' obs.' + (has ? ' · dans ton Pokédex' + (q ? ' · contour ' + medal + ' (' + q + '/3 quêtes)' : '') : '') + '</small></span></button>'; }).join('');
     list.innerHTML = (tiles || '<div class="bd-empty sm">Rien de nouveau à signaler avec ces réglages.</div>') + (shown.length > inatMore ? '<button class="btn small in-more" type="button" data-in="more">Voir plus (' + (shown.length - inatMore) + ')</button>' : '') + (res._old ? '<div class="bd-note">Pas de connexion : données du ' + new Date(res._old).toLocaleString('fr-FR') + '.</div>' : '') + '<div class="bd-note">Source : iNaturalist (observations de qualité « recherche »). Photos © leurs auteurs. Seules les coordonnées arrondies de ta ville et la zone visible de la carte sont envoyées.</div>';
@@ -6343,7 +6488,7 @@ function inatBind() {
   const b = $('#bd-inat'); if (!b) return;
   b.addEventListener('input', e => { if (e.target.dataset.in !== 'radius') return; const km = +e.target.value; $('#in-km').textContent = km + ' km'; if (inatCircle) inatCircle.setRadius(km * 1000); });
   b.addEventListener('change', e => { const k = e.target.dataset.in; if (!k) return; const o = BD.inat;
-    if (k === 'radius') { o.radius = +e.target.value; inatFit(); } else if (k === 'per') { o.per = e.target.value; o.next = false; } else if (k === 'city') { if (e.target.value === '+') { inatSync(); cityForm(); return; } bdSel = +e.target.value; bdWxDay = 0; bdSave(); renderWeather(); return; } else if (k === 'taxon') o.taxon = e.target.value; else if (k === 'all') o.all = e.target.checked; inatMore = 12; bdSave(); renderInat(); });
+    if (k === 'radius') { (inatOv || o).radius = +e.target.value; inatFit(); } else if (k === 'per') { if (inatOv) inatOv.months = null; o.per = e.target.value; o.next = false; } else if (k === 'city') { if (e.target.value === 'ev') return; if (e.target.value === '+') { inatSync(); cityForm(); return; } inatOv = null; bdSel = +e.target.value; bdWxDay = 0; bdSave(); renderWeather(); return; } else if (k === 'taxon') o.taxon = e.target.value; else if (k === 'all') o.all = e.target.checked; inatMore = 12; bdSave(); renderInat(); });
   b.addEventListener('click', e => { if (e.target.closest('[data-in="more"]')) { inatMore += 12; renderInat(); return; } const t = e.target.closest('[data-in="sp"]'); if (t) inatPick(t.dataset.sp); });
 }
 
@@ -6356,6 +6501,7 @@ if (true) {
     const w = e.target.closest('.dk-w'); if (w && BD && !e.target.closest('.dk-wx')) { const i = BD.cities.findIndex(c => c.name === w.dataset.n); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); phWeather(null); } }
   });
   document.addEventListener('click', e => { const x = e.target.closest('.dk-wx'); if (x && BD) { const w = x.closest('.dk-w'); delete BD.ui.wxw[w.dataset.n]; bdSave(); dkWidgets(); return; }
+    const ew = e.target.closest('.dk-w.dk-e'); if (ew && BD) { if (!(window.__wxMoved && Date.now() - window.__wxMoved < 350)) outOpen(ew.dataset.n.slice(3), ew); return; }
     if (PHONE) { const w = e.target.closest('.dk-w'); if (w && BD && !(window.__wxMoved && Date.now() - window.__wxMoved < 350)) { const i = BD.cities.findIndex(c => c.name === w.dataset.n); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; phWeather(w); } } } });
   let wd = null; document.addEventListener('pointerdown', e => { const w = e.target.closest('.dk-w'); if (!w || e.target.closest('.dk-wx') || e.button > 0) return; const r = w.getBoundingClientRect(); wd = { w, dx: e.clientX - r.left, dy: e.clientY - r.top, n: w.dataset.n }; w.setPointerCapture(e.pointerId); w.classList.add('drag'); });
   document.addEventListener('pointermove', e => { if (!wd) return; const x = Math.max(0, Math.min(innerWidth - 150, e.clientX - wd.dx)), y = Math.max(0, Math.min(innerHeight - 90, e.clientY - wd.dy)); wd.w.style.left = x + 'px'; wd.w.style.top = y + 'px'; if (wd.x == null || Math.hypot(x - wd.x, y - wd.y) > 3) window.__wxMoved = Date.now(); wd.x = x; wd.y = y; });
@@ -6377,7 +6523,7 @@ if (PHONE) {
   document.addEventListener('contextmenu', e => { if (e.target.closest('.ph-sheet[data-sheet=wx] .ph-chip, .dk-w')) e.preventDefault(); });
   function start() {
     const st = lp; if (!st) return; st.on = true; const city = st.c.name, sheet = phStack.find(x => x.key === 'wx'); BD.ui.wxw = BD.ui.wxw || {};
-    const had = !!BD.ui.wxw[city], old = had ? Object.assign({}, BD.ui.wxw[city]) : null, W = 164, H = 112;
+    const had = !!BD.ui.wxw[city], old = had ? Object.assign({}, BD.ui.wxw[city]) : null, W = 128, H = 108;
     BD.ui.wxw[city] = { x: Math.round(st.x - W / 2), y: Math.round(st.y - H / 2) }; dkWidgets();
     const w = document.querySelector('#dk-wxw .dk-w[data-n="' + CSS.escape(city) + '"]'); if (!w) { clr(); return; }
     w.classList.add('drag'); w.style.pointerEvents = 'none'; w.style.zIndex = 5;
@@ -6399,11 +6545,12 @@ const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
-  { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'profil', n: 'Profil', ico: PHONE ? 'gear' : 'user', c: '#8a78c0' }
+  { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'shop', n: 'Shop', ico: 'shop', c: '#c98a4b' }, { id: 'profil', n: 'Profil', ico: PHONE ? 'gear' : 'user', c: '#8a78c0' }
 ].filter(a => a.id !== 'notes' && (!DESK || (a.id !== 'obs' && a.id !== 'merlin')));
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
 const PH_ICO = {
+  shop: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor"/><circle cx="12" cy="14.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor"/></svg>',
   pin: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
   note: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11l3 3V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V6A1.5 1.5 0 0 1 5.500 4.500z"/><path d="M8 10h8M8 14h5"/></svg>',
@@ -6476,7 +6623,7 @@ function phOpen(key, title, nodes, o) {
 }
 document.addEventListener('keydown', e => { if (DESK && e.key === 'Escape' && phStack.length && !e.defaultPrevented) { const bm = document.getElementById('bd-modal'), lb = document.getElementById('lightbox'), md = document.getElementById('modal'); if ((bm && !bm.hidden) || (lb && !lb.hidden) || (md && !md.hidden) || /input|textarea/i.test((e.target.tagName || ''))) return; phClose(); } });
 /* PC : fenêtre flottante déplaçable / redimensionnable (même contenu que sur le téléphone) */
-const DK_SIZE = { wx: [560, 640], cal: [470, 560], light: [440, 460], outs: [500, 560], notes: [760, 620], inat: [760, 700], quest: [480, 560], prof: [520, 680], classeur: [560, 680], inmap: [820, 640], carte: [1040, 660], especes: [940, 660], arbre: [940, 660] };
+const DK_SIZE = { evt: [460, 640], shop: [520, 700], wx: [560, 640], cal: [470, 560], light: [440, 460], outs: [500, 560], notes: [760, 620], inat: [760, 700], quest: [480, 560], prof: [520, 680], classeur: [560, 680], inmap: [820, 640], carte: [1040, 660], especes: [940, 660], arbre: [940, 660] };
 let dkN = 0;
 const DK_TITLE = { carte: 'Carte', especes: 'Espèces', arbre: 'Arbre' };
 function dkView(id) {   /* Carte, Espèces, Arbre : la vue entière vit dans une fenêtre */
@@ -6577,8 +6724,7 @@ function phClose(now, which) {
   const s = which || phSheet; if (!s || phStack.indexOf(s) < 0) return; phStack.splice(phStack.indexOf(s), 1); if (phSheet === s) phSheet = phStack[phStack.length - 1] || null;
   const done = () => { if (s.mo) s.mo.disconnect(); const bdx = $('#bd-board'); if (bdx) { bdx.style.top = ''; bdx.style.height = ''; } s.moved.forEach(({ n, ph }) => { if (ph.parentNode) { ph.parentNode.insertBefore(n, ph); ph.remove(); } }); s.el.remove(); if (!phStack.length) document.documentElement.classList.remove('ph-open'); if (s.onClose) s.onClose(); dkTray(); };
   const card = s.el.querySelector('.ph-card'), back = s.el.querySelector('.ph-back');
-  if (!now && card && s.el.classList.contains('dk-win') && !s.min && card.animate && !dkCalm()) { s.el.style.pointerEvents = 'none'; dkGenie(card, dkTarget(s, s.from), 'out', done); }
-  else if (!now && card && card.animate && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); const f = phFrom(card, s.from && document.body.contains(s.from) ? s.from : null); card.animate([{ opacity: 1, transform: 'translate3d(0,0,0) scale(1)' }, { opacity: 1, offset: .55 }, { opacity: 0, transform: f }], { duration: 340, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' }).onfinish = done; }
+  if (!now && card && card.animate && !s.min && !matchMedia('(prefers-reduced-motion:reduce)').matches) { s.el.style.pointerEvents = 'none'; back.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' }); card.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.985)' }], { duration: 260, easing: 'ease-out', fill: 'forwards' }).onfinish = done; }
   else done();
 }
 function phWeather(from) {
@@ -6586,6 +6732,11 @@ function phWeather(from) {
   if (!BD.cities.length) { phOpen('wx', 'Météo', [], { from, html: '<p class="ph-hint">Ajoute une ville pour voir la météo.</p><div class="ph-row"><button type="button" class="btn small" data-bd="city-add">+ Ajouter une ville</button></div>' }); return; }
   const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { from, pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div><p class="ph-hint wx-tip">' + (PHONE ? 'Reste appuyé sur une ville, déplace-la où tu veux sur l\'accueil, puis relâche : le widget est posé.' : 'Double-clique sur une ville pour la poser en widget sur le bureau.') + '</p>' });
   if (!el) return; renderWxDetail();
+  { const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ph-pen'; pb.setAttribute('aria-label', 'Modifier la liste des villes'); pb.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'; el.querySelector('.ph-head h3').after(pb);
+    pb.addEventListener('click', () => { const on = el.classList.toggle('wx-edit'); pb.classList.toggle('on', on); const t = el.querySelector('.wx-tip'); if (t) { if (!t.dataset.keep) t.dataset.keep = t.textContent; t.textContent = on ? 'Touche une ville pour la retirer de la liste.' : t.dataset.keep; } });
+    el.querySelector('#ph-wx-chips').addEventListener('click', e => { const ch = e.target.closest('.ph-chip[data-bd=city-sel]'); if (!ch || !el.classList.contains('wx-edit')) return; e.stopPropagation(); e.preventDefault();
+      const i = +ch.dataset.i, c = BD.cities[i]; if (!c) return; BD.cities.splice(i, 1); if (BD.ui.wxw) delete BD.ui.wxw[c.name]; bdSel = 0; bdSave(); dkWidgets(); renderWeather(); phWxLabel();
+      if (!BD.cities.length) { phClose(false, phStack.find(x => x.key === 'wx')); return; } el.querySelector('#ph-wx-chips').innerHTML = chips(); renderWxDetail(); }, true); }
   el.querySelector('#ph-wx-chips').addEventListener('click', e => { const ch = e.target.closest('.ph-chip'); if (!ch) return;
     if (PHONE && ch.dataset.bd === 'city-sel') { const now = Date.now(), i = +ch.dataset.i; if (window.__wxTap && window.__wxTap.i === i && now - window.__wxTap.t < 420) { window.__wxTap = null; const c = BD.cities[i]; if (c) { dkWxToWidget(c.name); return; } } window.__wxTap = { i, t: now }; } setTimeout(() => { const cc = el.querySelector('#ph-wx-chips'); if (cc) cc.innerHTML = chips(); phWxLabel(); }, 0); });
 }
@@ -6728,10 +6879,11 @@ function phLaunch(id, a) {
     const el = phOpen('notes', 'Post-it', [], { from: a, pre: '<div class="ph-actions"><button class="btn small" type="button" data-bd="note-add">+ Post-it</button></div>' });
     if (el) { const w = document.createElement('div'); w.className = 'ph-notes'; const bd = $('#bd-board'), ph = document.createComment('b'); bd.parentNode.insertBefore(ph, bd); phSheet.moved.push({ n: bd, ph }); w.appendChild(bd); el.querySelector('.ph-body').appendChild(w); phNotesFit(); phSheet.mo = new MutationObserver(phNotesFit); phSheet.mo.observe(bd, { childList: true }); }
   }
-  else if (id === 'inat') { const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); const mh = el.querySelector('.in-maphead'); if (mh && !mh.querySelector('.in-big')) { const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'in-big'; bb.dataset.ph = 'mapbig'; bb.setAttribute('aria-label', 'Agrandir la carte'); bb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'; mh.appendChild(bb); } [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
+  else if (id === 'inat') { if (inatKeep) inatKeep = false; else inatOv = null; const el = phOpen('inat', 'Autour de toi', [$('#bd-inat')], { from: a, tall: true }); if (el) { renderInat(); const mh = el.querySelector('.in-maphead'); if (mh && !mh.querySelector('.in-big')) { const bb = document.createElement('button'); bb.type = 'button'; bb.className = 'in-big'; bb.dataset.ph = 'mapbig'; bb.setAttribute('aria-label', 'Agrandir la carte'); bb.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>'; mh.appendChild(bb); } [60, 380, 700].forEach(t => setTimeout(() => { try { if (inatMap) inatMap.invalidateSize(); } catch (_) { /* rien */ } }, t)); } }
   else if (id === 'merlin') phMerlin(a);
   else if (id === 'obs') phObs(a);
   else if (id === 'classeur') phClasseur(a);
+  else if (id === 'shop') phShop(a);
 }
 /* ---- Écoute : micro, spectrogramme en direct et enregistrements (identification des chants : étape suivante) ---- */
 const REC = { stream: null, ctx: null, an: null, raf: 0, mr: null, chunks: [], t0: 0, on: false, last: 0, det: new Map(), sp: null, z: null };
@@ -6763,6 +6915,7 @@ function bnLoad(el) {
   })();
   return BN.loading;
 }
+BN.n = 0; BN.best = null;
 BN.init = () => {
   const mk = (N, step) => { const cs = new Float32Array(N / 2), sn = new Float32Array(N / 2), win = new Float32Array(N), rev = new Uint16Array(N); for (let i = 0; i < N / 2; i++) { cs[i] = Math.cos(2 * Math.PI * i / N); sn[i] = -Math.sin(2 * Math.PI * i / N); } for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N); const bits = Math.log2(N); for (let i = 0; i < N; i++) { let r = 0; for (let b = 0; b < bits; b++) if (i & (1 << b)) r |= 1 << (bits - 1 - b); rev[i] = r; } return { N, step, cs, sn, win, rev, re: new Float32Array(N), im: new Float32Array(N), T: new Float32Array(N), U: new Float32Array(N) }; };
   BN.f = [mk(2048, 278), mk(1024, 280)];
@@ -6801,18 +6954,21 @@ function bnAttach(src) {
 }
 async function bnQueue(w, sr) {
   if (!BN.ses || BN.busy || document.hidden) return; BN.busy = true;
-  try { const p = await bnRun(sr === 48000 ? w : bnResample(w, sr)); bnAdd(p); bnShow(); } catch (e) { /* fenêtre ignorée */ } finally { BN.busy = false; }
+  try { const p = await bnRun(sr === 48000 ? w : bnResample(w, sr)); bnAdd(p); bnShow(); } catch (e) { const st = document.querySelector('#mr-st'); if (st) st.textContent = 'Erreur d\'analyse : ' + (e && e.message || e); } finally { BN.busy = false; }
 }
 function bnAdd(p) {
-  const now = Date.now(); let any = false;
-  for (let i = 0; i < p.length; i++) { const c = p[i]; if (c < 0.25 || !BN.labels[i]) continue; any = true; const e = REC.det.get(i) || { i, max: 0, n: 0 }; e.n++; if (c > e.max) e.max = c; e.t = now; REC.det.set(i, e); }
+  const now = Date.now(); let any = false, bi = -1, bc = 0; BN.n++;
+  for (let i = 0; i < p.length; i++) { const c = p[i]; if (BN.labels[i] && c > bc) { bc = c; bi = i; } if (c < 0.1 || !BN.labels[i]) continue; any = true; const e = REC.det.get(i) || { i, max: 0, n: 0 }; e.n++; if (c > e.max) e.max = c; e.t = now; REC.det.set(i, e); }
+  BN.best = bi >= 0 ? { i: bi, c: bc } : null;
   const m = document.querySelector('.mr-msg'); if (m && REC.on && !any && !REC.det.size) m.textContent = 'J\'écoute… rapproche-toi du chant.';
 }
-function bnList(min) { return [...REC.det.values()].filter(e => e.max >= (min || 0.25)).sort((a, b) => b.max - a.max); }
+function bnList(min) { return [...REC.det.values()].filter(e => e.max >= (min || 0.1)).sort((a, b) => b.max - a.max); }
 function bnMine(sci) { const k = (sci || '').toLowerCase(); return S.data && S.data.species.find(x => x.sci && x.sci.toLowerCase() === k); }
 function bnShow() {
-  const box = document.querySelector('#mr-det'); if (!box) return; const l = bnList().slice(0, 8);
-  box.innerHTML = l.length ? l.map(e => { const lb = BN.labels[e.i], mine = bnMine(lb.sci), pc = Math.round(e.max * 100); return '<button type="button" class="mr-d' + (mine ? ' in' : '') + '"' + (mine ? ' data-spid="' + esc(mine.id) + '"' : '') + '><span><b>' + esc(lb.fr) + '</b><i>' + esc(lb.sci) + '</i><span class="mr-dbar"><u style="width:' + pc + '%"></u></span></span><em>' + pc + ' %</em></button>'; }).join('') + '<p class="mr-cr">Identification : BirdNET (Cornell Lab of Ornithology et TU Chemnitz). Un résultat sous 50 % reste incertain.</p>' : '<p class="ph-hint">Aucun chant reconnu pour l\'instant.</p>';
+  const box = document.querySelector('#mr-det'), st = document.querySelector('#mr-st'); const l = bnList().slice(0, 8);
+  if (st) st.textContent = BN.ses ? (BN.n ? BN.n + ' tranche' + (BN.n > 1 ? 's' : '') + ' de 3 s analysée' + (BN.n > 1 ? 's' : '') + (BN.best ? ' · meilleure piste : ' + BN.labels[BN.best.i].fr + ' (' + Math.round(BN.best.c * 100) + ' %)' : '') : 'Moteur prêt : première analyse dans quelques secondes…') : '';
+  if (!box) return;
+  box.innerHTML = l.length ? l.map(e => { const lb = BN.labels[e.i], mine = bnMine(lb.sci), pc = Math.round(e.max * 100); return '<button type="button" class="mr-d' + (mine ? ' in' : '') + (e.max < 0.25 ? ' low' : '') + '"' + (mine ? ' data-spid="' + esc(mine.id) + '"' : '') + '><span><b>' + esc(lb.fr) + '</b><i>' + esc(lb.sci) + (e.max < 0.25 ? ' · possible' : '') + '</i><span class="mr-dbar"><u style="width:' + pc + '%"></u></span></span><em>' + pc + ' %</em></button>'; }).join('') + '<p class="mr-cr">Identification : BirdNET (Cornell Lab of Ornithology et TU Chemnitz). Sous 50 %, le résultat reste incertain.</p>' : '<p class="ph-hint">Aucun chant reconnu pour l\'instant (il faut au moins 10 % de certitude).</p>';
   const top = l[0], m = document.querySelector('.mr-msg'); if (top && m && REC.on) m.textContent = 'J\'entends : ' + BN.labels[top.i].fr + ' (' + Math.round(top.max * 100) + ' %)';
 }
 
@@ -6834,7 +6990,7 @@ async function phMerlinStart(el) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { msg.textContent = 'Le micro n\'est pas disponible ici.'; return; }
   try { REC.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
   catch (e) { msg.textContent = 'Micro refusé : autorise-le dans les réglages du téléphone.'; return; }
-  const AC = window.AudioContext || window.webkitAudioContext; try { REC.ctx = new AC({ sampleRate: 48000 }); } catch (_) { REC.ctx = new AC(); } const src = REC.ctx.createMediaStreamSource(REC.stream), an = REC.an = REC.ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.2; src.connect(an); REC.det = new Map(); bnAttach(src); bnLoad(el);
+  const AC = window.AudioContext || window.webkitAudioContext; try { REC.ctx = new AC({ sampleRate: 48000 }); } catch (_) { REC.ctx = new AC(); } const src = REC.ctx.createMediaStreamSource(REC.stream), an = REC.an = REC.ctx.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.2; src.connect(an); REC.det = new Map(); BN.n = 0; BN.best = null; bnAttach(src); bnLoad(el);
   REC.chunks = []; try { REC.mr = new MediaRecorder(REC.stream); REC.mr.ondataavailable = e => { if (e.data && e.data.size) REC.chunks.push(e.data); }; REC.mr.start(1000); } catch (_) { REC.mr = null; }
   REC.on = true; REC.t0 = Date.now(); btn.classList.add('on'); btn.setAttribute('aria-pressed', 'true'); msg.textContent = 'J\'écoute… rapproche-toi du chant.';
   const w = cv.width = Math.round(cv.clientWidth * (devicePixelRatio > 2 ? 2 : devicePixelRatio || 1)), h = cv.height = Math.round(cv.clientHeight * (devicePixelRatio > 2 ? 2 : devicePixelRatio || 1)), g = cv.getContext('2d'), bins = new Uint8Array(an.frequencyBinCount);
@@ -6858,7 +7014,7 @@ async function phMerlinList() {
 }
 function phMerlin(from) {
   const el = phOpen('merlin', 'Écoute', [], { from, tall: true, onClose: () => { if (REC.on) recStop(true); document.querySelectorAll('.mr-audio').forEach(a => { try { a.pause(); URL.revokeObjectURL(a.src); } catch (_) { /* rien */ } }); },
-    html: '<div class="mr"><canvas class="mr-cv" aria-label="Spectrogramme en direct"></canvas><div class="mr-bar"><span class="mr-time">0:00</span><button type="button" class="mr-go" aria-pressed="false" aria-label="Écouter / arrêter">' + PH_ICO.mic + '</button><span class="mr-hz">0,5 – 9 kHz</span></div><p class="mr-msg ph-hint">Touche le micro pour écouter les chants autour de toi.</p><div class="ph-sec">Identification</div><div id="mr-det"><p class="ph-hint">Touche le micro : les chants sont reconnus automatiquement, directement sur ton téléphone.</p></div><div class="ph-sec">Mes écoutes</div><div id="mr-list"></div></div>' });
+    html: '<div class="mr"><canvas class="mr-cv" aria-label="Spectrogramme en direct"></canvas><div class="mr-bar"><span class="mr-time">0:00</span><button type="button" class="mr-go" aria-pressed="false" aria-label="Écouter / arrêter">' + PH_ICO.mic + '</button><span class="mr-hz">0,5 – 9 kHz</span></div><p class="mr-msg ph-hint">Touche le micro pour écouter les chants autour de toi.</p><div class="ph-sec">Identification</div><p class="mr-st ph-hint" id="mr-st"></p><div id="mr-det"><p class="ph-hint">Touche le micro : les chants sont reconnus automatiquement, directement sur ton téléphone.</p></div><div class="ph-sec">Mes écoutes</div><div id="mr-list"></div></div>' });
   if (!el) return; el.querySelector('.mr-go').addEventListener('click', () => phMerlinToggle(el));
   el.addEventListener('click', e => { const d = e.target.closest('.mr-d[data-spid]'); if (d) { openSpecies(d.dataset.spid); return; } const b = e.target.closest('[data-mr]'); if (!b) return; const row = b.closest('.mr-rec'), id = +row.dataset.id; if (b.dataset.mr === 'del') { recDel(id).then(phMerlinList); return; }
     recAll().then(all => { const r = all.find(x => x.id === id); if (!r) return; let a = row.querySelector('audio'); if (a) { a.paused ? a.play() : a.pause(); return; } a = document.createElement('audio'); a.className = 'mr-audio'; a.controls = true; a.src = URL.createObjectURL(r.blob); row.appendChild(a); a.play().catch(() => { /* rien */ }); }); });
@@ -6973,6 +7129,74 @@ function phClasseur(from) {
       '<div class="ph-row ob-acts"><button type="button" class="btn small" data-ob="copy" data-f="todo">Copier celles à noter</button><button type="button" class="btn small soft" data-ob="copy" data-f="all">Tout copier</button><button type="button" class="btn small soft" data-ob="allok">Tout marquer comme noté</button></div></div>' });
   if (!el) return; obsRefresh(el); obsRestore().then(() => obsRefresh(el)); el.addEventListener('click', e => obsClick(e, el));
 }
+/* ---- Shop : liste de souhaits et objectifs d'achat (enregistrée dans le bureau, comme les post-it) ---- */
+const SHOP_PR = [['Envie', '#9aa5a0'], ['Important', '#e0a030'], ['Prioritaire', '#d0584a']];
+const shopEur = n => (n == null || isNaN(n)) ? '' : Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €';
+function shopData() { if (!BD.shop || typeof BD.shop !== 'object') BD.shop = { items: [], budget: null }; if (!Array.isArray(BD.shop.items)) BD.shop.items = []; return BD.shop; }
+function shopLink(u) { u = String(u || '').trim(); if (!u) return ''; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
+function shopTot() {
+  const D = shopData(), todo = D.items.filter(i => !i.d), done = D.items.filter(i => i.d), sum = a => a.reduce((t, i) => t + (+i.p || 0), 0), t = sum(todo), d = sum(done);
+  return '<div><small>À acheter</small><b>' + (shopEur(t) || '0 €') + '</b><small>' + todo.length + ' article' + (todo.length > 1 ? 's' : '') + '</small></div><div><small>Déjà acheté</small><b>' + (shopEur(d) || '0 €') + '</b><small>' + done.length + ' article' + (done.length > 1 ? 's' : '') + '</small></div>';
+}
+function shopBud() {
+  const D = shopData(), t = D.items.filter(i => !i.d).reduce((a, i) => a + (+i.p || 0), 0), b = D.budget; if (!(b > 0)) return '';
+  const pc = Math.min(100, Math.round(t / b * 100)), left = b - t;
+  return '<div class="shp-bar' + (left < 0 ? ' over' : '') + '"><u style="width:' + pc + '%"></u></div><small>' + (left >= 0 ? 'Il te reste ' + shopEur(left) + ' une fois tous tes souhaits achetés.' : 'Tes souhaits dépassent le budget de ' + shopEur(-left) + '.') + '</small>';
+}
+function shopSum(el, full) {
+  const D = shopData(), sm = el.querySelector('.shp-sum');
+  if (full) sm.innerHTML = '<div class="shp-tot"></div><div class="shp-bud"><label>Mon budget<input type="text" inputmode="decimal" data-k="budget" placeholder="ex : 2000" value="' + (D.budget ? esc(String(D.budget)) : '') + '"></label><div class="shp-bi"></div></div>';
+  sm.querySelector('.shp-tot').innerHTML = shopTot(); sm.querySelector('.shp-bi').innerHTML = shopBud();
+}
+function shopRender(el) {
+  const D = shopData(), f = el.dataset.f || 'todo', cat = el.dataset.cat || '', open = el.dataset.open || '', list = el.querySelector('.shp-list');
+  const cats = [...new Set(D.items.map(i => i.c).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
+  if (cat && cats.indexOf(cat) < 0) el.dataset.cat = '';
+  el.querySelector('.shp-cats').innerHTML = cats.length ? '<button type="button" data-sh="cat" data-c="" class="' + (!el.dataset.cat ? 'on' : '') + '">Toutes</button>' + cats.map(c => '<button type="button" data-sh="cat" data-c="' + esc(c) + '" class="' + (el.dataset.cat === c ? 'on' : '') + '">' + esc(c) + '</button>').join('') : '';
+  el.querySelectorAll('.shp-flt button').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+  el.querySelector('#shp-dl').innerHTML = cats.map(c => '<option value="' + esc(c) + '">').join('');
+  let l = D.items.filter(i => (f === 'all' || (f === 'done') === !!i.d) && (!el.dataset.cat || i.c === el.dataset.cat));
+  l.sort((a, b) => f === 'done' ? (b.d || 0) - (a.d || 0) : (a.d ? 1 : 0) - (b.d ? 1 : 0) || (b.pr || 0) - (a.pr || 0) || (b.ts || 0) - (a.ts || 0));
+  list.innerHTML = l.length ? l.map(i => {
+    const pr = SHOP_PR[i.pr || 0], meta = [i.c, i.d ? 'acheté le ' + new Date(i.d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : ''].filter(Boolean).join(' · ');
+    return '<div class="shp-it' + (i.d ? ' done' : '') + (open === i.id ? ' open' : '') + '" data-id="' + i.id + '"><div class="shp-r"><button type="button" class="shp-ck" data-sh="done" aria-label="' + (i.d ? 'Remettre dans la liste' : 'Marquer comme acheté') + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><div class="shp-main" data-sh="edit"><b><i class="shp-dot" style="background:' + pr[1] + '"></i>' + esc(i.t || 'Sans nom') + '</b>' + (meta ? '<small>' + esc(meta) + '</small>' : '') + '</div><span class="shp-pr">' + esc(shopEur(i.p)) + '</span></div>' +
+      (open === i.id ? '<div class="shp-ed"><label>Nom<input type="text" data-k="t" value="' + esc(i.t || '') + '"></label><div class="shp-2"><label>Prix (€)<input type="text" inputmode="decimal" data-k="p" value="' + (i.p != null ? esc(String(i.p)) : '') + '"></label><label>Catégorie<input type="text" data-k="c" list="shp-dl" placeholder="ex : Optique" value="' + esc(i.c || '') + '"></label></div><div class="shp-seg" role="group" aria-label="Priorité">' + SHOP_PR.map((p, k) => '<button type="button" data-sh="pr" data-v="' + k + '" class="' + ((i.pr || 0) === k ? 'on' : '') + '"><i class="shp-dot" style="background:' + p[1] + '"></i>' + p[0] + '</button>').join('') + '</div><label>Lien<input type="text" inputmode="url" data-k="l" placeholder="https://…" value="' + esc(i.l || '') + '"></label><label>Note<textarea data-k="n" rows="3" placeholder="Modèle, taille, où le trouver…">' + esc(i.n || '') + '</textarea></label><div class="shp-acts">' + (i.l ? '<button type="button" class="btn small soft" data-sh="link">Ouvrir le lien</button>' : '') + '<button type="button" class="btn small soft" data-sh="del">Supprimer</button></div></div>' : '') + '</div>';
+  }).join('') : '<p class="ph-hint shp-empty">' + (D.items.length ? 'Rien dans cette liste.' : 'Rien pour l\'instant. Note ici ce dont tu rêves : matériel, livres, sorties…') + '</p>';
+  shopSum(el, !el.querySelector('.shp-tot'));
+}
+function shopAdd(el) {
+  const inp = el.querySelector('#shp-in'); let v = inp.value.trim(); if (!v) return; let p = null; const m = v.match(/\s(\d+(?:[.,]\d+)?)\s*(?:€|eur|euros)$/i); if (m) { p = parseFloat(m[1].replace(',', '.')); v = v.slice(0, m.index).trim(); }
+  const it = { id: bdId(), t: v, p, c: el.dataset.cat || '', pr: 0, l: '', n: '', d: 0, ts: Date.now() }; shopData().items.push(it); inp.value = ''; el.dataset.f = el.dataset.f === 'done' ? 'todo' : el.dataset.f; bdSave(); shopRender(el);
+}
+function shopClick(e, el) {
+  const b = e.target.closest('[data-sh]'); if (!b) return; const k = b.dataset.sh, D = shopData(), row = b.closest('.shp-it'), it = row && D.items.find(x => x.id === row.dataset.id);
+  if (k === 'add') { shopAdd(el); return; }
+  if (k === 'flt') { el.dataset.f = b.dataset.f; el.dataset.open = ''; shopRender(el); return; }
+  if (k === 'cat') { el.dataset.cat = b.dataset.c; shopRender(el); return; }
+  if (!it) return;
+  if (k === 'edit') { el.dataset.open = el.dataset.open === it.id ? '' : it.id; shopRender(el); const o = el.querySelector('.shp-it.open'); if (o) { o.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } }
+  else if (k === 'done') { it.d = it.d ? 0 : Date.now(); row.classList.add('bye'); bdSave(); setTimeout(() => shopRender(el), 220); }
+  else if (k === 'pr') { it.pr = +b.dataset.v; bdSave(); shopRender(el); }
+  else if (k === 'link') { const u = shopLink(it.l); if (u) window.open(u, '_blank', 'noopener'); }
+  else if (k === 'del') { if (b.dataset.sure) { D.items = D.items.filter(x => x !== it); el.dataset.open = ''; bdSave(); shopRender(el); } else { b.dataset.sure = '1'; b.textContent = 'Toucher encore pour supprimer'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = 'Supprimer'; } }, 3000); } }
+}
+function shopInput(e, el, ch) {
+  const t = e.target, k = t.dataset && t.dataset.k; if (!k) return; const D = shopData();
+  if (k === 'budget') { const n = parseFloat(String(t.value).replace(',', '.').replace(/\s/g, '')); D.budget = n > 0 ? n : null; bdSave(); shopSum(el, false); return; }
+  const row = t.closest('.shp-it'), it = row && D.items.find(x => x.id === row.dataset.id); if (!it) return;
+  if (k === 'p') { const n = parseFloat(String(t.value).replace(',', '.').replace(/\s/g, '')); it.p = isNaN(n) ? null : n; } else it[k] = t.value;
+  bdSave(); shopSum(el, false); const pr = row.querySelector('.shp-pr'); if (pr && k === 'p') pr.textContent = shopEur(it.p); const nm = row.querySelector('.shp-main b'); if (nm && k === 't') nm.lastChild.textContent = it.t || 'Sans nom';
+  if (k === 'c') { let sm = row.querySelector('.shp-main small'); const mt = [it.c, it.d ? sm && sm.textContent.split(' · ').pop() : ''].filter(Boolean).join(' · '); if (!sm && mt) { sm = document.createElement('small'); row.querySelector('.shp-main').appendChild(sm); } if (sm) sm.textContent = mt; }
+  if (k === 'l') { const a = row.querySelector('[data-sh=link]'), box = row.querySelector('.shp-acts'); if (box && !a && it.l) { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn small soft'; bt.dataset.sh = 'link'; bt.textContent = 'Ouvrir le lien'; box.prepend(bt); } else if (a && !it.l) a.remove(); }
+}
+function phShop(from) {
+  BD.shop = shopData();
+  const el = phOpen('shop', 'Shop', [], { from, tall: true,
+    html: '<div class="shp"><div class="shp-add"><input id="shp-in" type="text" enterkeyhint="done" autocomplete="off" placeholder="Ajouter un souhait… (ex : Objectif 300 mm 1200 €)" aria-label="Nouveau souhait"><button type="button" data-sh="add" aria-label="Ajouter">+</button></div><div class="shp-flt"><button type="button" data-sh="flt" data-f="todo">À acheter</button><button type="button" data-sh="flt" data-f="done">Achetés</button><button type="button" data-sh="flt" data-f="all">Tout</button></div><div class="shp-cats"></div><div class="shp-list"></div><datalist id="shp-dl"></datalist><div class="shp-sum"></div></div>' });
+  if (!el) return; el.dataset.f = 'todo'; shopRender(el);
+  el.addEventListener('click', e => shopClick(e, el)); el.addEventListener('input', e => shopInput(e, el, false)); el.addEventListener('change', e => shopInput(e, el, true));
+  el.querySelector('#shp-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); shopAdd(el); } });
+}
 function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
@@ -6986,7 +7210,7 @@ function phRenameStart(h) {
   let done = false; const fin = () => { if (done) return; done = true; f.n = inp.value.trim() || 'Dossier'; bdSave(); h.textContent = h.dataset.keep || f.n; if (inp.parentNode) inp.replaceWith(h); phGridRender(); };
   inp.addEventListener('blur', fin); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
 }
-const PH_INFO = { classeur: 'Toutes tes observations à noter, gardées jusqu\'à ce que tu les effaces.', obs: 'Dis à voix haute ce que tu viens de voir : l\'appli note l\'espèce, l\'heure et l\'endroit.', wx: 'La météo des villes que tu as ajoutées, heure par heure.', carte: 'Toutes tes observations sur une carte, à filtrer par année, groupe et lieu.', especes: 'Ton encyclopédie : les espèces rangées par groupe, avec leurs fiches et leurs photos.', arbre: 'L\'arbre du vivant : tes espèces classées par famille, à explorer en zoomant.', cal: 'Tes sorties et tes post-it datés, jour par jour.', light: 'Lever et coucher du soleil, heures dorées et phase de la lune.', quest: 'Les espèces dont il te manque encore des étapes de quête.', outs: 'Tes prochaines sorties sur le terrain.', notes: 'Tes post-it, à placer et à colorer.', inat: 'Les espèces vues autour de toi par la communauté iNaturalist.', merlin: 'Reconnaître les chants d\'oiseaux au micro, sans rien envoyer en ligne.', profil: 'Ta photo de profil, les couleurs du thème et les réglages.' };
+const PH_INFO = { shop: 'Ta liste de souhaits : ce que tu veux acheter, les prix, un budget à ne pas dépasser.', classeur: 'Toutes tes observations à noter, gardées jusqu\'à ce que tu les effaces.', obs: 'Dis à voix haute ce que tu viens de voir : l\'appli note l\'espèce, l\'heure et l\'endroit.', wx: 'La météo des villes que tu as ajoutées, heure par heure.', carte: 'Toutes tes observations sur une carte, à filtrer par année, groupe et lieu.', especes: 'Ton encyclopédie : les espèces rangées par groupe, avec leurs fiches et leurs photos.', arbre: 'L\'arbre du vivant : tes espèces classées par famille, à explorer en zoomant.', cal: 'Tes sorties et tes post-it datés, jour par jour.', light: 'Lever et coucher du soleil, heures dorées et phase de la lune.', quest: 'Les espèces dont il te manque encore des étapes de quête.', outs: 'Tes prochaines sorties sur le terrain.', notes: 'Tes post-it, à placer et à colorer.', inat: 'Les espèces vues autour de toi par la communauté iNaturalist.', merlin: 'Reconnaître les chants d\'oiseaux au micro, sans rien envoyer en ligne.', profil: 'Ta photo de profil, les couleurs du thème et les réglages.' };
 const phSwatches = (cur, id) => PH_PALETTE.map(c => '<button type="button" class="ph-sw' + (c === cur ? ' on' : '') + '" data-ph="setcol" data-id="' + id + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('');
 function phInfo(id) {
   const a = phApp(id); if (!a) return;
@@ -7327,7 +7551,8 @@ function bdBind() {
     else if (k === 'wx-day') { bdWxDay = +a.dataset.i; bdWxK = null; renderWxDetail(); }
     else if (k === 'cal-prev') { bdMonth.m--; if (bdMonth.m < 0) { bdMonth.m = 11; bdMonth.y--; } renderCalendar(); }
     else if (k === 'cal-next') { bdMonth.m++; if (bdMonth.m > 11) { bdMonth.m = 0; bdMonth.y++; } renderCalendar(); }
-    else if (k === 'day') outForm({ date: a.dataset.d });
+    else if (k === 'day') outDay(a.dataset.d);
+    else if (k === 'out-open') outOpen(a.dataset.id, a);
     else if (k === 'out-new') outForm({ date: bdToday() });
     else if (k === 'out-edit') { const o = BD.outings.find(x => x.id === a.dataset.id); if (o) outForm(o); }
     else if (k === 'note-add') bdNoteAdd();
@@ -7355,7 +7580,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-25.106';
+const ENC_VERSION = '2026-12-27.110';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
