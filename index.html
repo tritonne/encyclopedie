@@ -2580,7 +2580,7 @@ html.phone header.top{background:#050807!important}
 .ev-prep{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:#c98a4b;color:#fff;font:inherit}.ev-prep small{opacity:.9;font-size:.8rem}
 .ev-acts{display:flex;gap:8px;flex-wrap:wrap}
 .dk-e .dk-et{font-weight:600;font-size:.98rem;line-height:1.2;margin:4px 0 5px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.dk-ep{margin-top:2px}.dk-e{cursor:pointer}
-html.phone .dk-e{width:152px}
+html.phone .dk-w.dk-e{width:276px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 16px}html.phone .dk-w.dk-e .dk-wn{grid-column:1;grid-row:1/4;font-size:1.02rem;font-weight:600;color:var(--ink);max-width:84px;text-align:center;line-height:1.15}html.phone .dk-w.dk-e .dk-et,html.phone .dk-w.dk-e .dk-wl{grid-column:2}html.phone .dk-w.dk-e .dk-et{margin:0 0 2px}
 .mr-d.low{opacity:.65}.mr-st{font-size:.78rem;margin:2px 0 8px;min-height:1.1em}
 .shp-add{display:flex;gap:8px;margin:2px 0 12px}.shp-add input{flex:1;min-width:0}
 .shp-add button{flex:none;width:46px;border-radius:14px;border:0;background:#c98a4b;color:#fff;font-size:1.6rem;line-height:1;padding:0}
@@ -3048,7 +3048,7 @@ html.phone .ph-bar .ph-pia{margin-right:auto}
     </div>
     <input type="file" id="pick-avatar" accept="image/*" hidden>
   </div>
-  <div class="home-swipe" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg><span>Glisse vers le haut pour ouvrir la carte</span></div>
+  <div class="home-swipe" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/></svg></div>
 </div>
 
 <!-- ============ Application ============ -->
@@ -6183,11 +6183,11 @@ function dkWidgets() {
   if (!BD) return; let box = document.getElementById('dk-wxw'); if (!box) { box = document.createElement('div'); box.id = 'dk-wxw'; document.body.appendChild(box); }
   const W = BD.ui.wxw || {}, names = Object.keys(W).filter(n => n.indexOf('ev:') === 0 ? BD.outings.some(o => o.id === n.slice(3)) : BD.cities.some(c => c.name === n));
   box.innerHTML = names.map(n => { if (n.indexOf('ev:') === 0) return dkEvHtml(n, W[n]); const c = BD.cities.find(x => x.name === n), d = c._d, cur = d && d.current; let nx = ''; if (d && cur) { let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; nx = [2, 4, 6].map(o => { const j = Math.min(k + o, d.hourly.time.length - 1); return '<span><small>' + d.hourly.time[j].slice(11, 13) + ' h</small>' + wxIcon(d.hourly.weather_code[j], !!d.hourly.is_day[j], 20) + '<b>' + Math.round(d.hourly.temperature_2m[j]) + '°</b></span>'; }).join(''); }
-    const p = W[n]; return '<div class="dk-w" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(n) + '</div><div class="dk-wm">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 44) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div><div class="dk-wl">' + (cur ? WX_LAB(cur.weather_code) : 'Météo indisponible') + '</div></div>'; }).join('');
+    const p = W[n]; return '<div class="dk-w" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(n) + '</div><div class="dk-wm">' + (cur ? wxIcon(cur.weather_code, !!cur.is_day, 44) + '<b>' + Math.round(cur.temperature_2m) + '°</b>' : '<b>–</b>') + '</div></div>'; }).join('');
 }
 function dkEvHtml(n, p) {
   const o = BD.outings.find(x => x.id === n.slice(3)), nd = outNDays(o), when = nd > 1 ? bdFmt(o.date, { day: 'numeric', month: 'short' }) + ' → ' + bdFmt(outLast(o), { day: 'numeric', month: 'short' }) : (o.date ? capFirst(bdFmt(o.date, { weekday: 'short', day: 'numeric', month: 'short' })) + (o.time ? ' · ' + outHm(o.time) : '') : '');
-  return '<div class="dk-w dk-e" data-n="' + esc(n) + '" style="left:' + p.x + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(outCountdown(o) || 'Sortie') + '</div><div class="dk-et">' + esc(o.title || 'Sortie') + '</div><div class="dk-wl">' + esc(when) + '</div>' + (o.place ? '<div class="dk-wl dk-ep">' + esc(o.place) + '</div>' : '') + '</div>';
+  return '<div class="dk-w dk-e" data-n="' + esc(n) + '" style="left:' + (PHONE ? Math.max(6, Math.min(p.x, innerWidth - 284)) : p.x) + 'px;top:' + p.y + 'px"><button type="button" class="dk-wx" aria-label="Retirer le widget">×</button><div class="dk-wn">' + esc(outCountdown(o) || 'Sortie') + '</div><div class="dk-et">' + esc(o.title || 'Sortie') + '</div><div class="dk-wl">' + esc(when) + '</div>' + (o.place ? '<div class="dk-wl dk-ep">' + esc(o.place) + '</div>' : '') + '</div>';
 }
 function dkWxToWidget(city) {
   BD.ui.wxw = BD.ui.wxw || {}; const n = Object.keys(BD.ui.wxw).length; if (!BD.ui.wxw[city]) BD.ui.wxw[city] = PHONE ? { x: Math.max(12, innerWidth - 178 - 14), y: 150 + n * 150 } : { x: Math.max(20, innerWidth - 230 - (n % 3) * 20), y: 200 + n * 170 }; bdSave(); dkWidgets();
@@ -6235,7 +6235,7 @@ function renderCalendar() {
     const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'), ev = by.get(iso) || [];
     cells += '<button type="button" class="cal-d' + (iso === today ? ' today' : '') + (ev.length ? ' has' : '') + (multi.has(iso) ? ' rng' : '') + '" data-bd="day" data-d="' + iso + '"><b>' + d + '</b><span class="dots">' + (ev.includes('o') ? '<i class="o"></i>' : '') + (ev.includes('n') ? '<i class="n"></i>' : '') + '</span></button>';
   }
-  box.innerHTML = '<div class="cal-head"><button type="button" class="cal-nav" data-bd="cal-prev" aria-label="Mois précédent">‹</button><strong>' + capFirst(MONTHS_LONG[m]) + ' ' + y + '</strong><button type="button" class="cal-nav" data-bd="cal-next" aria-label="Mois suivant">›</button></div><div class="cal-w"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-g">' + cells + '</div><div class="cal-leg"><span><i class="o"></i>Sortie</span><span><i class="n"></i>Note datée</span></div><div class="cal-up"><div class="out-sub">Sorties à venir</div>' + (outUpcoming().length ? outUpcoming().slice(0, 6).map(outRow).join('') : '<div class="bd-empty sm">Aucune sortie prévue. Touche un jour du calendrier pour en créer une.</div>') + '<div class="out-top end"><button class="btn small" type="button" data-bd="out-new">+ Nouvelle sortie</button></div></div>';
+  box.innerHTML = '<div class="cal-head"><button type="button" class="cal-nav" data-bd="cal-prev" aria-label="Mois précédent">‹</button><strong>' + capFirst(MONTHS_LONG[m]) + ' ' + y + '</strong><button type="button" class="cal-nav" data-bd="cal-next" aria-label="Mois suivant">›</button></div><div class="cal-w"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div><div class="cal-g">' + cells + '</div><div class="cal-leg"><span><i class="o"></i>Sortie</span><span><i class="n"></i>Note datée</span></div><div class="cal-up"><div class="out-sub">Sorties à venir</div>' + (outUpcoming().length ? outUpcoming().slice(0, 6).map(outRow).join('') : '<div class="bd-empty sm">Aucune sortie prévue.</div>') + '<div class="out-top end"><button class="btn small" type="button" data-bd="out-new">+ Nouvelle sortie</button></div></div>';
 }
 function renderOutings() {
   const box = $('#bd-outs'); if (!box || !BD) return; const today = bdToday();
@@ -6243,7 +6243,7 @@ function renderOutings() {
   const row = o => { const dd = o.date ? bdDays(o.date) : null, when = dd === 0 ? 'Aujourd\'hui' : dd === 1 ? 'Demain' : dd > 1 ? 'Dans ' + dd + ' j' : o.done ? 'Terminée' : 'Passée';
     const sp = (o.species || []).map(id => S.data && S.data.species.find(s => s.id === id)).filter(Boolean).slice(0, 4).map(s => '<span class="chip">' + esc(s.fr) + '</span>').join('');
     return '<button type="button" class="out" data-bd="out-edit" data-id="' + o.id + '"><span class="out-d"><b>' + (o.date ? bdFmt(o.date, { day: 'numeric' }) : '–') + '</b><small>' + (o.date ? bdFmt(o.date, { month: 'short' }) : '') + '</small></span><span class="out-b"><strong>' + esc(o.title || 'Sortie') + '</strong><span>' + [o.time, o.place].filter(Boolean).map(esc).join(' · ') + '</span>' + (sp ? '<span class="out-sp">' + sp + '</span>' : '') + '</span><span class="out-w' + (dd === 0 || dd === 1 ? ' soon' : '') + '">' + when + '</span></button>'; };
-  box.innerHTML = '<div class="out-top end"><button class="btn small" type="button" data-bd="out-new">+ Nouvelle sortie</button></div>' + (up.length ? up.slice(0, 6).map(row).join('') : '<div class="bd-empty sm">Aucune sortie prévue. Clique sur un jour du calendrier ou sur « Nouvelle sortie ».</div>') + (past.length ? '<div class="out-sub">Passées</div>' + past.map(row).join('') : '');
+  box.innerHTML = '<div class="out-top end"><button class="btn small" type="button" data-bd="out-new">+ Nouvelle sortie</button></div>' + (up.length ? up.slice(0, 6).map(row).join('') : '<div class="bd-empty sm">Aucune sortie prévue.</div>') + (past.length ? '<div class="out-sub">Passées</div>' + past.map(row).join('') : '');
 }
 function bdModal(html, onReady) {
   const m = $('#bd-modal'); m.innerHTML = '<div class="bd-sheet" role="dialog" aria-modal="true">' + html + '</div>'; m.hidden = false; requestAnimationFrame(() => m.classList.add('on'));
@@ -6288,12 +6288,12 @@ function outDay(iso) {
 function outPick(o, done) {
   if (typeof L === 'undefined') { toast('La carte n\'est pas disponible pour le moment.'); return; }
   const wrap = document.createElement('div'); wrap.id = 'out-pick'; wrap.style.zIndex = 99600;
-  wrap.innerHTML = '<div class="op-top"><strong>Où vas-tu ?</strong></div><div class="op-search"><input type="search" id="op-q" placeholder="Chercher une commune, un lieu-dit…" autocomplete="off" aria-label="Chercher un lieu"><ul class="op-res"></ul></div><div id="op-map"></div><div class="op-foot"><span class="op-t">Touche la carte pour placer ton point. Le cercle montre les 10 km autour.</span><div class="op-btns"><button type="button" class="btn soft" data-op="no">Annuler</button><button type="button" class="btn soft" data-op="me">Ma position</button><button type="button" class="btn primary" data-op="ok" disabled>Valider</button></div></div>';
+  wrap.innerHTML = '<div class="op-top"><strong>Où vas-tu ?</strong></div><div class="op-search"><input type="search" id="op-q" placeholder="Chercher une commune, un lieu-dit…" autocomplete="off" aria-label="Chercher un lieu"><ul class="op-res"></ul></div><div id="op-map"></div><div class="op-foot"><div class="op-btns"><button type="button" class="btn soft" data-op="no">Annuler</button><button type="button" class="btn soft" data-op="me">Ma position</button><button type="button" class="btn primary" data-op="ok" disabled>Valider</button></div></div>';
   try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (_) { /* rien */ }
   document.body.appendChild(wrap);
   const c0 = BD.cities[bdSel], start = o.lat != null ? [o.lat, o.lon] : c0 ? [c0.lat, c0.lon] : [46.6, 2.4], map = L.map('op-map', { minZoom: 3, maxZoom: 17, zoomSnap: 1, fadeAnimation: false, markerZoomAnimation: false }); try { mapDevDrag(map); } catch (_) { /* rien */ }
   new PadTile(BASES[0].url, BASES[0].opt).addTo(map); new PadTile('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 17, opacity: 0.95 }).addTo(map);
-  map.setView(start, o.lat != null ? 11 : (c0 ? 9 : 6)); let pt = null, ring = null, dot = null; const okb = wrap.querySelector('[data-op=ok]'), tip = wrap.querySelector('.op-t');
+  map.setView(start, o.lat != null ? 11 : (c0 ? 9 : 6)); let pt = null, ring = null, dot = null; const okb = wrap.querySelector('[data-op=ok]'), tip = { textContent: '' };
   const set = ll => { pt = { lat: Math.round(ll.lat * 10000) / 10000, lon: Math.round(ll.lng * 10000) / 10000 }; if (!dot) { dot = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#d0584a', fillOpacity: 1 }).addTo(map); ring = L.circle(ll, { radius: 10000, color: '#2f7f8f', weight: 1.5, dashArray: '5 5', fillColor: '#2f7f8f', fillOpacity: 0.08, interactive: false }).addTo(map); } else { dot.setLatLng(ll); ring.setLatLng(ll); } okb.disabled = false; tip.textContent = 'Point placé : ' + pt.lat.toFixed(3) + ', ' + pt.lon.toFixed(3) + '. Touche ailleurs pour le déplacer.'; };
   map.on('click', e => set(e.latlng)); if (o.lat != null) set(L.latLng(o.lat, o.lon));
   setTimeout(() => map.invalidateSize(), 60); try { const mp = wrap.querySelector('#op-map'); let sz = mp.clientWidth + 'x' + mp.clientHeight, rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const n = mp.clientWidth + 'x' + mp.clientHeight; if (n === sz) return; sz = n; try { map.invalidateSize({ animate: false, pan: false }); } catch (_) { /* rien */ } }, 150); }); ro.observe(mp); wrap._ro = ro; } catch (_) { /* rien */ }
@@ -6342,7 +6342,7 @@ function outOpenHtml(o) {
     '<div class="ev-row">' + ico('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/>') + '<span><b>' + esc(outWhen(o)) + '</b><small>' + esc(outDuration(o)) + '</small></span></div>' +
     '<div class="ev-row">' + ico('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>') + '<span><b>' + esc(o.place || (o.lat != null ? 'Point choisi sur la carte' : 'Lieu non précisé')) + '</b><small>' + (o.lat != null ? 'Position enregistrée sur ton appareil' : 'Ajoute un point sur la carte pour préparer ta sortie') + '</small></span></div>' +
     (sp ? '<div class="ev-sec">Espèces visées</div><div class="chips">' + sp + '</div>' : '') + (o.note ? '<div class="ev-sec">Notes</div><p class="ev-n">' + esc(o.note).replace(/\n/g, '<br>') + '</p>' : '') +
-    '<button type="button" class="ev-prep" data-ev="prep"><b>Comment se préparer</b><small>' + (o.lat != null ? 'Les animaux observés à 10 km autour de ce lieu (iNaturalist)' : 'Choisis d\'abord le lieu sur la carte') + '</small></button>' +
+    '<button type="button" class="ev-prep" data-ev="prep"><b>Comment se préparer</b><small>' + (o.lat != null ? 'iNaturalist · 10 km' : 'Choisis d\'abord le lieu sur la carte') + '</small></button>' +
     '<div class="ev-acts"><button type="button" class="btn small soft" data-ev="widget">' + (onHome ? 'Retirer de l\'accueil' : 'Poser sur l\'accueil') + '</button><button type="button" class="btn small soft" data-ev="done">' + (o.done ? 'Rouvrir' : 'Marquer terminée') + '</button><button type="button" class="btn small soft" data-ev="edit">Modifier</button></div></div>';
 }
 function outOpen(id, from) {
@@ -6444,7 +6444,7 @@ function inatShell() {
     '<label>Ville<select data-in="city" id="in-city"></select></label><label>Période<select data-in="per"><option value="cur">Ce mois-ci</option><option value="next">Mois prochain</option><option value="3">3 prochains mois</option><option value="6">6 prochains mois</option><option value="12">Toute l\'année</option></select></label>' +
     '<label>Groupe<select data-in="taxon">' + INAT_TAX.map(t => '<option value="' + t[0] + '">' + t[1] + '</option>').join('') + '</select></label>' +
     '<label class="chk"><input type="checkbox" data-in="all"> Montrer aussi celles que j\'ai déjà</label></div>' +
-    '<div class="in-wrap"><div class="in-left"><div class="in-list" id="in-list"></div></div><div class="in-mapbox"><div class="in-maphead"><span id="in-maptitle">Clique une espèce pour voir où elle a été observée</span><a id="in-maplink" target="_blank" rel="noopener noreferrer" hidden>Voir sur iNaturalist ↗</a></div><div id="in-map" class="in-map"></div><div class="bd-note" id="in-mapnote"></div></div></div>';
+    '<div class="in-wrap"><div class="in-left"><div class="in-list" id="in-list"></div></div><div class="in-mapbox"><div class="in-maphead"><span id="in-maptitle">Carte des observations</span><a id="in-maplink" target="_blank" rel="noopener noreferrer" hidden>Voir sur iNaturalist ↗</a></div><div id="in-map" class="in-map"></div><div class="bd-note" id="in-mapnote"></div></div></div>';
   inatBind();
 }
 function inatSync() {   /* remet les réglages dans les contrôles */
@@ -6519,7 +6519,7 @@ if (true) {
     const ew = e.target.closest('.dk-w.dk-e'); if (ew && BD) { if (!(window.__wxMoved && Date.now() - window.__wxMoved < 350)) outOpen(ew.dataset.n.slice(3), ew); return; }
     if (PHONE) { const w = e.target.closest('.dk-w'); if (w && BD && !(window.__wxMoved && Date.now() - window.__wxMoved < 350)) { const i = BD.cities.findIndex(c => c.name === w.dataset.n); if (i >= 0) { bdSel = i; bdWxDay = 0; bdWxK = null; phWeather(w); } } } });
   let wd = null; document.addEventListener('pointerdown', e => { const w = e.target.closest('.dk-w'); if (!w || e.target.closest('.dk-wx') || e.button > 0) return; const r = w.getBoundingClientRect(); wd = { w, dx: e.clientX - r.left, dy: e.clientY - r.top, n: w.dataset.n, sx: e.clientX, sy: e.clientY, mv: false }; w.setPointerCapture(e.pointerId); w.classList.add('drag'); });
-  document.addEventListener('pointermove', e => { if (!wd) return; if (!wd.mv) { if (Math.hypot(e.clientX - wd.sx, e.clientY - wd.sy) < 9) return; wd.mv = true; } const x = Math.max(0, Math.min(innerWidth - 150, e.clientX - wd.dx)), y = Math.max(0, Math.min(innerHeight - 90, e.clientY - wd.dy)); wd.w.style.left = x + 'px'; wd.w.style.top = y + 'px'; window.__wxMoved = Date.now(); wd.x = x; wd.y = y; });
+  document.addEventListener('pointermove', e => { if (!wd) return; if (!wd.mv) { if (Math.hypot(e.clientX - wd.sx, e.clientY - wd.sy) < 9) return; wd.mv = true; } const x = Math.max(0, Math.min(innerWidth - (wd.w.offsetWidth || 150), e.clientX - wd.dx)), y = Math.max(0, Math.min(innerHeight - 90, e.clientY - wd.dy)); wd.w.style.left = x + 'px'; wd.w.style.top = y + 'px'; window.__wxMoved = Date.now(); wd.x = x; wd.y = y; });
   const wup = () => { if (!wd) return; wd.w.classList.remove('drag'); if (wd.x != null && BD.ui.wxw && BD.ui.wxw[wd.n]) { BD.ui.wxw[wd.n] = { x: Math.round(wd.x), y: Math.round(wd.y) }; bdSave(); } wd = null; };
   document.addEventListener('pointerup', wup); document.addEventListener('pointercancel', wup);
 }
@@ -6745,10 +6745,10 @@ function phClose(now, which) {
 function phWeather(from) {
   const chips = () => BD.cities.map((c, i) => '<button type="button" class="ph-chip' + (i === bdSel ? ' on' : '') + '" data-bd="city-sel" data-i="' + i + '">' + esc(c.name) + '</button>').join('') + '<button type="button" class="ph-chip" data-bd="city-add" aria-label="Ajouter une ville">+</button>';
   if (!BD.cities.length) { phOpen('wx', 'Météo', [], { from, html: '<p class="ph-hint">Ajoute une ville pour voir la météo.</p><div class="ph-row"><button type="button" class="btn small" data-bd="city-add">+ Ajouter une ville</button></div>' }); return; }
-  const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { from, pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div><p class="ph-hint wx-tip">' + (PHONE ? 'Reste appuyé sur une ville, déplace-la où tu veux sur l\'accueil, puis relâche : le widget est posé.' : 'Double-clique sur une ville pour la poser en widget sur le bureau.') + '</p>' });
+  const el = phOpen('wx', 'Météo', [$('#bd-wx-detail')], { from, pre: '<div class="ph-chips" id="ph-wx-chips">' + chips() + '</div>' });
   if (!el) return; renderWxDetail();
   { const pb = document.createElement('button'); pb.type = 'button'; pb.className = 'ph-pen'; pb.setAttribute('aria-label', 'Modifier la liste des villes'); pb.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>'; el.querySelector('.ph-head h3').after(pb);
-    pb.addEventListener('click', () => { const on = el.classList.toggle('wx-edit'); pb.classList.toggle('on', on); const t = el.querySelector('.wx-tip'); if (t) { if (!t.dataset.keep) t.dataset.keep = t.textContent; t.textContent = on ? 'Touche une ville pour la retirer de la liste.' : t.dataset.keep; } });
+    pb.addEventListener('click', () => { const on = el.classList.toggle('wx-edit'); pb.classList.toggle('on', on); });
     el.querySelector('#ph-wx-chips').addEventListener('click', e => { const ch = e.target.closest('.ph-chip[data-bd=city-sel]'); if (!ch || !el.classList.contains('wx-edit')) return; e.stopPropagation(); e.preventDefault();
       const i = +ch.dataset.i, c = BD.cities[i]; if (!c) return; BD.cities.splice(i, 1); if (BD.ui.wxw) delete BD.ui.wxw[c.name]; bdSel = 0; bdSave(); dkWidgets(); renderWeather(); phWxLabel();
       if (!BD.cities.length) { phClose(false, phStack.find(x => x.key === 'wx')); return; } el.querySelector('#ph-wx-chips').innerHTML = chips(); renderWxDetail(); }, true); }
@@ -7029,7 +7029,7 @@ async function phMerlinList() {
 }
 function phMerlin(from) {
   const el = phOpen('merlin', 'Écoute', [], { from, tall: true, onClose: () => { if (REC.on) recStop(true); document.querySelectorAll('.mr-audio').forEach(a => { try { a.pause(); URL.revokeObjectURL(a.src); } catch (_) { /* rien */ } }); },
-    html: '<div class="mr"><canvas class="mr-cv" aria-label="Spectrogramme en direct"></canvas><div class="mr-bar"><span class="mr-time">0:00</span><button type="button" class="mr-go" aria-pressed="false" aria-label="Écouter / arrêter">' + PH_ICO.mic + '</button><span class="mr-hz">0,5 – 9 kHz</span></div><p class="mr-msg ph-hint">Touche le micro pour écouter les chants autour de toi.</p><div class="ph-sec">Identification</div><p class="mr-st ph-hint" id="mr-st"></p><div id="mr-det"><p class="ph-hint">Touche le micro : les chants sont reconnus automatiquement, directement sur ton téléphone.</p></div><div class="ph-sec">Mes écoutes</div><div id="mr-list"></div></div>' });
+    html: '<div class="mr"><canvas class="mr-cv" aria-label="Spectrogramme en direct"></canvas><div class="mr-bar"><span class="mr-time">0:00</span><button type="button" class="mr-go" aria-pressed="false" aria-label="Écouter / arrêter">' + PH_ICO.mic + '</button><span class="mr-hz">0,5 – 9 kHz</span></div><p class="mr-msg ph-hint"></p><div class="ph-sec">Identification</div><p class="mr-st ph-hint" id="mr-st"></p><div id="mr-det"><p class="ph-hint"></p></div><div class="ph-sec">Mes écoutes</div><div id="mr-list"></div></div>' });
   if (!el) return; el.querySelector('.mr-go').addEventListener('click', () => phMerlinToggle(el));
   el.addEventListener('click', e => { const d = e.target.closest('.mr-d[data-spid]'); if (d) { openSpecies(d.dataset.spid); return; } const b = e.target.closest('[data-mr]'); if (!b) return; const row = b.closest('.mr-rec'), id = +row.dataset.id; if (b.dataset.mr === 'del') { recDel(id).then(phMerlinList); return; }
     recAll().then(all => { const r = all.find(x => x.id === id); if (!r) return; let a = row.querySelector('audio'); if (a) { a.paused ? a.play() : a.pause(); return; } a = document.createElement('audio'); a.className = 'mr-audio'; a.controls = true; a.src = URL.createObjectURL(r.blob); row.appendChild(a); a.play().catch(() => { /* rien */ }); }); });
@@ -7140,7 +7140,7 @@ function phObs(from) {
 }
 function phClasseur(from) {
   const el = phOpen('classeur', 'Classeur', [], { from, tall: true,
-    html: '<div class="ob"><p class="ph-hint">Tes observations restent ici jusqu\'à ce que tu les effaces. Marque-les « notées » quand tu les as recopiées.</p><div class="ob-filter"><button type="button" data-ob="filter" data-f="todo" class="on">À noter</button><button type="button" data-ob="filter" data-f="done">Notées</button><button type="button" data-ob="filter" data-f="all">Toutes</button></div><div id="ob-list" data-f="todo"></div>' +
+    html: '<div class="ob"><div class="ob-filter"><button type="button" data-ob="filter" data-f="todo" class="on">À noter</button><button type="button" data-ob="filter" data-f="done">Notées</button><button type="button" data-ob="filter" data-f="all">Toutes</button></div><div id="ob-list" data-f="todo"></div>' +
       '<div class="ph-row ob-acts"><button type="button" class="btn small" data-ob="copy" data-f="todo">Copier celles à noter</button><button type="button" class="btn small soft" data-ob="copy" data-f="all">Tout copier</button><button type="button" class="btn small soft" data-ob="allok">Tout marquer comme noté</button></div></div>' });
   if (!el) return; obsRefresh(el); obsRestore().then(() => obsRefresh(el)); el.addEventListener('click', e => obsClick(e, el));
 }
@@ -7149,6 +7149,7 @@ const SHOP_PR = [['Envie', '#9aa5a0'], ['Important', '#e0a030'], ['Prioritaire',
 const shopEur = n => (n == null || isNaN(n)) ? '' : Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €';
 function shopData() { if (!BD.shop || typeof BD.shop !== 'object') BD.shop = { items: [], budget: null }; if (!Array.isArray(BD.shop.items)) BD.shop.items = []; return BD.shop; }
 function shopOpen(u) {
+  if (window.EncAndroid) { location.href = u; return true; }   /* appli Android : la coque ouvre le vrai navigateur */
   const droid = /Android/i.test(navigator.userAgent), pwa = (matchMedia('(display-mode: standalone)').matches || navigator.standalone);
   if (droid && pwa && !window.EncAndroid) { try { const x = new URL(u); location.href = 'intent://' + x.host + x.pathname + x.search + x.hash + '#Intent;scheme=' + x.protocol.replace(':', '') + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(u) + ';end'; return true; } catch (_) { /* on laisse le lien faire */ } }
   return false;
@@ -7166,7 +7167,7 @@ function shopBud() {
 }
 function shopSum(el, full) {
   const D = shopData(), sm = el.querySelector('.shp-sum');
-  if (full) sm.innerHTML = '<div class="shp-tot"></div><div class="shp-bud"><label>Mon budget<input type="text" inputmode="decimal" data-k="budget" placeholder="ex : 2000" value="' + (D.budget ? esc(String(D.budget)) : '') + '"></label><div class="shp-bi"></div></div>';
+  if (full) sm.innerHTML = '<div class="shp-tot"></div><div class="shp-bud"><label>Mon budget<input type="text" inputmode="decimal" data-k="budget" placeholder="Budget" value="' + (D.budget ? esc(String(D.budget)) : '') + '"></label><div class="shp-bi"></div></div>';
   sm.querySelector('.shp-tot').innerHTML = shopTot(); sm.querySelector('.shp-bi').innerHTML = shopBud();
 }
 function shopRender(el) {
@@ -7190,6 +7191,7 @@ function shopAdd(el) {
   const it = { id: bdId(), t: v, p, c: el.dataset.cat || '', pr: 0, l: '', n: '', d: 0, ts: Date.now() }; shopData().items.push(it); inp.value = ''; el.dataset.f = el.dataset.f === 'done' ? 'todo' : el.dataset.f; bdSave(); shopRender(el);
 }
 function shopClick(e, el) {
+  if (e.target.closest('a.shp-lk,a.shp-go')) return;   /* un lien ne doit rien redessiner : sinon le navigateur annule l'ouverture */
   const b = e.target.closest('[data-sh]'); if (!b) return; const k = b.dataset.sh, D = shopData(), row = b.closest('.shp-it'), it = row && D.items.find(x => x.id === row.dataset.id);
   if (k === 'add') { shopAdd(el); return; }
   if (k === 'flt') { el.dataset.f = b.dataset.f; el.dataset.open = ''; shopRender(el); return; }
@@ -7213,7 +7215,7 @@ function shopInput(e, el, ch) {
 function phShop(from) {
   BD.shop = shopData();
   const el = phOpen('shop', 'Shop', [], { from, tall: true,
-    html: '<div class="shp"><div class="shp-add"><input id="shp-in" type="text" enterkeyhint="done" autocomplete="off" placeholder="Ajouter un souhait… (ex : Objectif 300 mm 1200 €)" aria-label="Nouveau souhait"><button type="button" data-sh="add" aria-label="Ajouter">+</button></div><div class="shp-flt"><button type="button" data-sh="flt" data-f="todo">À acheter</button><button type="button" data-sh="flt" data-f="done">Achetés</button><button type="button" data-sh="flt" data-f="all">Tout</button></div><div class="shp-cats"></div><div class="shp-list"></div><datalist id="shp-dl"></datalist><div class="shp-sum"></div></div>' });
+    html: '<div class="shp"><div class="shp-add"><input id="shp-in" type="text" enterkeyhint="done" autocomplete="off" placeholder="Ajouter un souhait…" aria-label="Nouveau souhait"><button type="button" data-sh="add" aria-label="Ajouter">+</button></div><div class="shp-flt"><button type="button" data-sh="flt" data-f="todo">À acheter</button><button type="button" data-sh="flt" data-f="done">Achetés</button><button type="button" data-sh="flt" data-f="all">Tout</button></div><div class="shp-cats"></div><div class="shp-list"></div><datalist id="shp-dl"></datalist><div class="shp-sum"></div></div>' });
   if (!el) return; el.dataset.f = 'todo'; shopRender(el);
   el.addEventListener('click', e => shopClick(e, el)); el.addEventListener('input', e => shopInput(e, el, false)); el.addEventListener('change', e => shopInput(e, el, true));
   el.querySelector('#shp-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); shopAdd(el); } });
@@ -7239,7 +7241,7 @@ function phInfo(id) {
 }
 function phSetHtml() {
   const L = lauState();
-  return '<div class="ph-sec">Taille des icônes</div><div class="ph-row">' + ['Petites', 'Moyennes', 'Grandes'].map((t, i) => '<button type="button" class="btn small' + (L.size === i ? '' : ' soft') + '" data-ph="size" data-v="' + i + '">' + t + '</button>').join('') + '</div><div class="ph-sec">Style des icônes</div><div class="ph-row"><button type="button" class="btn small' + (L.solid ? ' soft' : '') + '" data-ph="style" data-v="0">Doux</button><button type="button" class="btn small' + (L.solid ? '' : ' soft') + '" data-ph="style" data-v="1">Plein</button></div><div class="ph-sec">Palettes</div><div class="ph-row wrap">' + Object.keys(PH_PRESETS).map(k => '<button type="button" class="btn small soft" data-ph="preset" data-k="' + esc(k) + '">' + k + '</button>').join('') + '</div><div class="ph-sec">Applis retirées de l\'écran</div>' + (L.hid.length ? '<div class="ph-hlist">' + L.hid.map(id => '<div class="ph-hrow" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><b>' + phApp(id).n + '</b><button type="button" class="btn small" data-ph="unhide" data-id="' + id + '">Remettre</button></div>').join('') + '</div>' : '<p class="ph-hint">Aucune. Reste appuyé sur une appli puis touche la corbeille pour la retirer.</p>') + '<p class="ph-hint">Astuce : reste appuyé sur une appli pour l\'infos, la retirer ou la déplacer ; glisse-la sur une autre pour faire un dossier.</p>';
+  return '<div class="ph-sec">Taille des icônes</div><div class="ph-row">' + ['Petites', 'Moyennes', 'Grandes'].map((t, i) => '<button type="button" class="btn small' + (L.size === i ? '' : ' soft') + '" data-ph="size" data-v="' + i + '">' + t + '</button>').join('') + '</div><div class="ph-sec">Style des icônes</div><div class="ph-row"><button type="button" class="btn small' + (L.solid ? ' soft' : '') + '" data-ph="style" data-v="0">Doux</button><button type="button" class="btn small' + (L.solid ? '' : ' soft') + '" data-ph="style" data-v="1">Plein</button></div><div class="ph-sec">Palettes</div><div class="ph-row wrap">' + Object.keys(PH_PRESETS).map(k => '<button type="button" class="btn small soft" data-ph="preset" data-k="' + esc(k) + '">' + k + '</button>').join('') + '</div><div class="ph-sec">Applis retirées de l\'écran</div>' + (L.hid.length ? '<div class="ph-hlist">' + L.hid.map(id => '<div class="ph-hrow" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><b>' + phApp(id).n + '</b><button type="button" class="btn small" data-ph="unhide" data-id="' + id + '">Remettre</button></div>').join('') + '</div>' : '<p class="ph-hint">Aucune.</p>') + '';
 }
 /* ---- Synchronisation PC ↔ téléphone (post-it + classeur d'observations) via un dépôt GitHub PRIVÉ ----
    Les données vont dans un fichier JSON d'un dépôt privé à toi ; le jeton reste uniquement dans ce navigateur/cette appli. */
@@ -7370,7 +7372,7 @@ function phDrawerClose(now) { const r = document.getElementById('ph-dr'); if (!r
 function phDrawer(live) {
   if (document.getElementById('ph-dr') || !BD) return null; const L = lauState(), hid = new Set(L.hid), r = document.createElement('div'); r.id = 'ph-dr'; r.className = 'ph-dr' + (live ? ' pd-live' : ''); r.style.zIndex = typeof zTop === 'function' ? zTop() : 3000;
   r.innerHTML = '<div class="pd-bk" style="opacity:0"></div><div class="pd-p" role="dialog" aria-label="Toutes les applis" style="transform:translate3d(0,100%,0)"><div class="pd-h"><i class="pd-grip"></i><b>Toutes les applis</b></div><div class="pd-g">' +
-    PH_APPS.map((a, i) => '<div class="pd-c' + (hid.has(a.id) ? ' pd-off' : '') + '">' + phAppBtn(a.id, i).replace(/ id="phi-[a-z]+"/, '') + '</div>').join('') + '</div><p class="pd-t">Touche pour ouvrir. Maintiens et glisse pour poser sur l\'accueil. Pointillés : pas sur l\'accueil. Glisse vers le bas pour fermer.</p></div>';
+    PH_APPS.map((a, i) => '<div class="pd-c' + (hid.has(a.id) ? ' pd-off' : '') + '">' + phAppBtn(a.id, i).replace(/ id="phi-[a-z]+"/, '') + '</div>').join('') + '</div></div>';
   document.body.appendChild(r); r._p = 0; if (!live) requestAnimationFrame(() => requestAnimationFrame(() => phDrawerSettle(r, true)));
   const g = r.querySelector('.pd-g'); let pp = null, ghost = null, hl = null, last = 0;
   r.querySelector('.pd-bk').addEventListener('click', () => phDrawerClose());
@@ -7660,7 +7662,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-28.112';
+const ENC_VERSION = '2026-12-28.113';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
