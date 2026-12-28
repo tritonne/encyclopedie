@@ -7149,7 +7149,7 @@ const SHOP_PR = [['Envie', '#9aa5a0'], ['Important', '#e0a030'], ['Prioritaire',
 const shopEur = n => (n == null || isNaN(n)) ? '' : Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €';
 function shopData() { if (!BD.shop || typeof BD.shop !== 'object') BD.shop = { items: [], budget: null }; if (!Array.isArray(BD.shop.items)) BD.shop.items = []; return BD.shop; }
 function shopOpen(u) {
-  if (window.EncAndroid) { location.href = u; return true; }   /* appli Android : la coque ouvre le vrai navigateur */
+  if (window.EncAndroid) { try { if (typeof EncAndroid.openUrl === 'function') { EncAndroid.openUrl(u); return true; } } catch (_) { /* ancienne coque */ } location.href = u; return true; }   /* appli Android : la coque ouvre le vrai navigateur */
   const droid = /Android/i.test(navigator.userAgent), pwa = (matchMedia('(display-mode: standalone)').matches || navigator.standalone);
   if (droid && pwa && !window.EncAndroid) { try { const x = new URL(u); location.href = 'intent://' + x.host + x.pathname + x.search + x.hash + '#Intent;scheme=' + x.protocol.replace(':', '') + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(u) + ';end'; return true; } catch (_) { /* on laisse le lien faire */ } }
   return false;
@@ -7662,7 +7662,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-28.113';
+const ENC_VERSION = '2026-12-28.114';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
