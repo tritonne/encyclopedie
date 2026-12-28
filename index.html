@@ -2573,7 +2573,7 @@ html.phone header.top{background:#050807!important}
 .op-search{position:relative;z-index:20;padding:0 12px 8px}.op-search input{width:100%;box-sizing:border-box;font:inherit;color:inherit;background:rgba(128,128,128,.14);border:0;border-radius:12px;padding:10px 12px;outline:0}
 .op-res{list-style:none;margin:4px 0 0;padding:0;position:absolute;left:12px;right:12px;z-index:5;background:var(--paper);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25)}.op-res:empty{display:none}
 .op-res li button{display:flex;flex-direction:column;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:9px 12px}.op-res li button span,.op-res .none{font-size:.78rem;color:var(--ink2)}.op-res .none{padding:9px 12px}
-#op-map{flex:1;min-height:0;position:relative;z-index:0;isolation:isolate}.op-foot{display:flex;flex-direction:column;gap:10px;padding:10px 12px calc(14px + max(var(--sab,0px),8px));font-size:.8rem;color:var(--ink2)}.op-btns{display:flex;gap:8px}.op-btns .btn{flex:1;padding:13px 8px;font-size:.92rem}.op-btns .btn.primary{flex:1.5}.op-btns .btn:disabled{opacity:.45}
+#op-map{flex:1;min-height:0;contain:strict;position:relative;z-index:0;isolation:isolate}.op-foot .op-t{display:block;height:2.7em;overflow:hidden;line-height:1.35}.op-foot{display:flex;flex-direction:column;gap:10px;padding:10px 12px calc(14px + max(var(--sab,0px),8px));font-size:.8rem;color:var(--ink2)}.op-btns{display:flex;gap:8px}.op-btns .btn{flex:1;padding:13px 8px;font-size:.92rem}.op-btns .btn.primary{flex:1.5}.op-btns .btn:disabled{opacity:.45}
 .ev{padding:2px 4px 16px;display:flex;flex-direction:column;gap:12px}.ev-cd{align-self:flex-start;background:var(--teal);color:#fff;border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:600}
 .ev-row{display:flex;gap:12px;align-items:flex-start}.ev-row svg{flex:none;margin-top:2px;color:var(--ink2)}.ev-row span{display:flex;flex-direction:column}.ev-row small{color:var(--ink2);font-size:.82rem}
 .ev-sec{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:4px}.ev-n{margin:0;line-height:1.45}
@@ -2597,15 +2597,18 @@ html.phone .dk-e{width:152px}
 .shp-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;cursor:pointer}.shp-main b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .shp-main small{color:var(--ink2);font-size:.78rem}.shp-it.done .shp-main b{text-decoration:line-through;opacity:.6}
 .shp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}.shp-pr{flex:none;font-weight:600;font-size:.92rem}
-#ph-pull{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab,0px) + 16px);z-index:6;touch-action:none}
+#ph-pull{position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab,0px) + 16px);z-index:6}
 #ph-pull::after{content:'';position:absolute;left:50%;bottom:calc(var(--sab,0px) + 5px);width:44px;height:4px;margin-left:-22px;border-radius:3px;background:var(--ink);opacity:.22}
-html.phone #ph-dock{touch-action:none}
-.ph-dr{position:fixed;inset:0}.pd-bk{position:absolute;inset:0;background:rgba(0,0,0,.34);opacity:0;transition:opacity .28s}
-.pd-p{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat,0px) + 64px);background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.9,.3,1),opacity .15s;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
-.ph-dr.on .pd-bk{opacity:1}.ph-dr.on .pd-p{transform:none}.ph-dr.pd-drag .pd-p,.ph-dr.pd-drag .pd-bk{opacity:0}.ph-dr.pd-drag .pd-p{transition:opacity .15s}
-.pd-h{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0 6px;touch-action:none}.pd-grip{width:44px;height:5px;border-radius:3px;background:var(--ink);opacity:.2}.pd-h b{font-weight:600;font-size:.98rem}
+.ph-dr{position:fixed;inset:0}.pd-bk{position:absolute;inset:0;background:rgba(0,0,0,.34);opacity:0;transition:opacity .36s ease}
+.pd-p{position:absolute;left:0;right:0;bottom:0;top:calc(var(--sat,0px) + 64px);background:var(--paper);color:var(--ink);border-radius:28px 28px 0 0;display:flex;flex-direction:column;transform:translate3d(0,100%,0);will-change:transform;transition:transform .36s cubic-bezier(.22,.8,.26,1),opacity .15s;box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+.ph-dr.pd-live .pd-p,.ph-dr.pd-live .pd-bk{transition:none}.ph-dr.pd-drag .pd-p,.ph-dr.pd-drag .pd-bk{opacity:0!important}.ph-dr.pd-drag .pd-p{transition:opacity .15s}
+.pd-h{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 0 6px}.pd-grip{width:44px;height:5px;border-radius:3px;background:var(--ink);opacity:.2}.pd-h b{font-weight:600;font-size:.98rem}
 .pd-g{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:var(--rowh,102px);padding:8px 8px 6px;touch-action:pan-y;align-content:start}
 .pd-c{display:grid}.pd-c .ph-app{grid-row:auto;grid-column:auto}.pd-off .ph-app-i{outline:2px dashed color-mix(in srgb,var(--ink) 35%,transparent);outline-offset:3px}
+.ph-dt{display:none}
+html.phone .ph-dt{display:flex;justify-content:center;align-items:baseline;gap:.5em;margin:-2px 0 6px;font-family:var(--display);font-size:.8rem;font-weight:400;letter-spacing:.26em;color:var(--ink2);font-variant-numeric:tabular-nums;text-transform:uppercase}
+html.phone .ph-dt i{font-style:normal;opacity:.45;letter-spacing:0}
+html.phone .bd-top{display:none}
 .pd-t{margin:0;padding:6px 18px calc(12px + var(--sab,0px));font-size:.76rem;color:var(--ink2);text-align:center}
 .shp-lk{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#c98a4b;background:rgba(201,138,75,.14);text-decoration:none}.shp-go{text-decoration:none;display:inline-flex;align-items:center}
 .shp-ed{padding:2px 12px 12px;display:flex;flex-direction:column;gap:10px}.shp-ed label,.shp-bud label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--ink2)}
@@ -6287,14 +6290,14 @@ function outPick(o, done) {
   const wrap = document.createElement('div'); wrap.id = 'out-pick'; wrap.style.zIndex = 99600;
   wrap.innerHTML = '<div class="op-top"><strong>Où vas-tu ?</strong></div><div class="op-search"><input type="search" id="op-q" placeholder="Chercher une commune, un lieu-dit…" autocomplete="off" aria-label="Chercher un lieu"><ul class="op-res"></ul></div><div id="op-map"></div><div class="op-foot"><span class="op-t">Touche la carte pour placer ton point. Le cercle montre les 10 km autour.</span><div class="op-btns"><button type="button" class="btn soft" data-op="no">Annuler</button><button type="button" class="btn soft" data-op="me">Ma position</button><button type="button" class="btn primary" data-op="ok" disabled>Valider</button></div></div>';
   try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (_) { /* rien */ }
-  document.body.appendChild(wrap); if (wrap.animate) wrap.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-  const c0 = BD.cities[bdSel], start = o.lat != null ? [o.lat, o.lon] : c0 ? [c0.lat, c0.lon] : [46.6, 2.4], map = L.map('op-map', { minZoom: 3, maxZoom: 17, zoomSnap: 1 }); try { mapDevDrag(map); } catch (_) { /* rien */ }
+  document.body.appendChild(wrap);
+  const c0 = BD.cities[bdSel], start = o.lat != null ? [o.lat, o.lon] : c0 ? [c0.lat, c0.lon] : [46.6, 2.4], map = L.map('op-map', { minZoom: 3, maxZoom: 17, zoomSnap: 1, fadeAnimation: false, markerZoomAnimation: false }); try { mapDevDrag(map); } catch (_) { /* rien */ }
   new PadTile(BASES[0].url, BASES[0].opt).addTo(map); new PadTile('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 13, maxZoom: 17, opacity: 0.95 }).addTo(map);
   map.setView(start, o.lat != null ? 11 : (c0 ? 9 : 6)); let pt = null, ring = null, dot = null; const okb = wrap.querySelector('[data-op=ok]'), tip = wrap.querySelector('.op-t');
   const set = ll => { pt = { lat: Math.round(ll.lat * 10000) / 10000, lon: Math.round(ll.lng * 10000) / 10000 }; if (!dot) { dot = L.circleMarker(ll, { radius: 9, color: '#fff', weight: 3, fillColor: '#d0584a', fillOpacity: 1 }).addTo(map); ring = L.circle(ll, { radius: 10000, color: '#2f7f8f', weight: 1.5, dashArray: '5 5', fillColor: '#2f7f8f', fillOpacity: 0.08, interactive: false }).addTo(map); } else { dot.setLatLng(ll); ring.setLatLng(ll); } okb.disabled = false; tip.textContent = 'Point placé : ' + pt.lat.toFixed(3) + ', ' + pt.lon.toFixed(3) + '. Touche ailleurs pour le déplacer.'; };
   map.on('click', e => set(e.latlng)); if (o.lat != null) set(L.latLng(o.lat, o.lon));
-  setTimeout(() => map.invalidateSize(), 60); try { const ro = new ResizeObserver(() => { try { map.invalidateSize(); } catch (_) { /* rien */ } }); ro.observe(wrap.querySelector('#op-map')); wrap._ro = ro; } catch (_) { /* rien */ }
-  const close = () => { try { if (wrap._ro) wrap._ro.disconnect(); } catch (_) { /* rien */ } try { map.remove(); } catch (_) { /* rien */ } if (wrap.animate) { const a = wrap.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); a.onfinish = () => wrap.remove(); } else wrap.remove(); };
+  setTimeout(() => map.invalidateSize(), 60); try { const mp = wrap.querySelector('#op-map'); let sz = mp.clientWidth + 'x' + mp.clientHeight, rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { const n = mp.clientWidth + 'x' + mp.clientHeight; if (n === sz) return; sz = n; try { map.invalidateSize({ animate: false, pan: false }); } catch (_) { /* rien */ } }, 150); }); ro.observe(mp); wrap._ro = ro; } catch (_) { /* rien */ }
+  const close = () => { try { if (wrap._ro) wrap._ro.disconnect(); } catch (_) { /* rien */ } try { map.remove(); } catch (_) { /* rien */ } wrap.remove(); };
   const q = wrap.querySelector('#op-q'), res = wrap.querySelector('.op-res'); let tm = null;
   q.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(async () => { const v = q.value.trim(); if (v.length < 2) { res.innerHTML = ''; return; } res.innerHTML = '<li class="none">Recherche…</li>';
     try { const r = await wxSearch(v); res.innerHTML = r.length ? r.map((x, i) => '<li><button type="button" data-i="' + i + '"><b>' + esc(x.name) + '</b><span>' + esc(x.sub) + '</span></button></li>').join('') : '<li class="none">Aucun résultat.</li>'; res._r = r; } catch (_) { res.innerHTML = '<li class="none">Recherche impossible (pas de connexion ?).</li>'; } }, 350); });
@@ -6829,7 +6832,7 @@ function phGridRender() {
   const g = $('#ph-grid'), dk = $('#ph-dock'); if (!g || !BD) return; const L = lauState(), G = phGeom(), root = document.documentElement.style;
   const z0 = PH_SIZES[L.size] || PH_SIZES[1], avail = g.clientHeight; if (avail <= 60 && g.children.length) return;   /* bureau caché : on ne touche à rien (sinon les rangements étaient réinitialisés) */
    let rows = avail > 60 ? Math.round(avail / z0.r) : 6; rows = Math.max(3, rows); phRowH = avail > 60 ? Math.max(z0.r * .8, avail / rows) : z0.r; G.rh = phRowH;
-  root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C); g.style.gridTemplateRows = 'repeat(' + rows + ',' + G.rh + 'px)'; g.dataset.rows = rows; g.classList.toggle('solid', !!L.solid); if (dk) { dk.classList.toggle('solid', !!L.solid); dk.style.height = G.rh + 'px'; }
+  root.setProperty('--ic', G.ic + 'px'); root.setProperty('--rowh', G.rh + 'px'); g.style.setProperty('--cols', G.C); g.style.gridTemplateRows = 'repeat(' + rows + ',' + G.rh + 'px)'; g.dataset.rows = rows; g.classList.toggle('solid', !!L.solid); if (dk) { dk.classList.toggle('solid', !!L.solid); dk.style.height = (PHONE ? Math.round(G.ic + 20) : G.rh) + 'px'; }
   const cap = rows * G.C, SL = Object.assign({}, L.slot); L.items.forEach(it => { const k = phKey(it); if (SL[k] < 1000 && SL[k] >= cap) { const used = new Set(Object.values(SL)); let n = 0; while (used.has(n) && n < cap) n++; if (n < cap) SL[k] = n; } });   /* copie d'affichage : le rangement enregistré n'est jamais modifié ici */
   const WXC = new Set(), WXL = []; WXL.forEach(n => { const w = L.wx[n]; for (let dr = 0; dr < 2; dr++) for (let dc = 0; dc < 2; dc++) WXC.add((w.r + dr) * G.C + w.c + dc); });
   if (WXC.size) L.items.forEach(it => { const k = phKey(it); if (SL[k] < 1000 && WXC.has(SL[k])) { const used = new Set(Object.values(SL)); let n = 0; while ((used.has(n) || WXC.has(n)) && n < cap) n++; if (n < cap) SL[k] = n; } });
@@ -7145,6 +7148,12 @@ function phClasseur(from) {
 const SHOP_PR = [['Envie', '#9aa5a0'], ['Important', '#e0a030'], ['Prioritaire', '#d0584a']];
 const shopEur = n => (n == null || isNaN(n)) ? '' : Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' €';
 function shopData() { if (!BD.shop || typeof BD.shop !== 'object') BD.shop = { items: [], budget: null }; if (!Array.isArray(BD.shop.items)) BD.shop.items = []; return BD.shop; }
+function shopOpen(u) {
+  const droid = /Android/i.test(navigator.userAgent), pwa = (matchMedia('(display-mode: standalone)').matches || navigator.standalone);
+  if (droid && pwa && !window.EncAndroid) { try { const x = new URL(u); location.href = 'intent://' + x.host + x.pathname + x.search + x.hash + '#Intent;scheme=' + x.protocol.replace(':', '') + ';action=android.intent.action.VIEW;S.browser_fallback_url=' + encodeURIComponent(u) + ';end'; return true; } catch (_) { /* on laisse le lien faire */ } }
+  return false;
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.shp-lk,a.shp-go'); if (a && shopOpen(a.href)) e.preventDefault(); });
 function shopLink(u) { u = String(u || '').trim(); if (!u) return ''; return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
 function shopTot() {
   const D = shopData(), todo = D.items.filter(i => !i.d), done = D.items.filter(i => i.d), sum = a => a.reduce((t, i) => t + (+i.p || 0), 0), t = sum(todo), d = sum(done);
@@ -7352,18 +7361,20 @@ function phPlaceApp(id, c) {
   delete L.slot[id]; const used = new Set(Object.values(L.slot)); let sl = c ? c.idx : phFreeSlot(0); if (used.has(sl)) sl = phFreeSlot(c && !c.dock ? c.idx : 0);
   L.items.push(id); L.slot[id] = sl; bdSave(); phGridRender();
 }
-function phDrawerClose(now) {
-  const r = document.getElementById('ph-dr'); if (!r || r._closing) return; r._closing = 1; r.classList.remove('on'); setTimeout(() => r.remove(), now ? 0 : 320);
+function phDrawerSet(r, p) { p = Math.max(0, Math.min(1, p)); r._p = p; r.querySelector('.pd-p').style.transform = 'translate3d(0,' + ((1 - p) * 100) + '%,0)'; r.querySelector('.pd-bk').style.opacity = p; }
+function phDrawerSettle(r, open) {
+  if (!r || r._closing) return; r.classList.remove('pd-live'); const pn = r.querySelector('.pd-p'), bk = r.querySelector('.pd-bk');
+  if (open) { r._p = 1; pn.style.transform = 'translate3d(0,0,0)'; bk.style.opacity = 1; } else { r._closing = 1; pn.style.transform = 'translate3d(0,100%,0)'; bk.style.opacity = 0; setTimeout(() => r.remove(), 380); }
 }
-function phDrawer() {
-  if (document.getElementById('ph-dr') || !BD) return; const L = lauState(), hid = new Set(L.hid), r = document.createElement('div'); r.id = 'ph-dr'; r.className = 'ph-dr'; r.style.zIndex = typeof zTop === 'function' ? zTop() : 3000;
-  r.innerHTML = '<div class="pd-bk"></div><div class="pd-p" role="dialog" aria-label="Toutes les applis"><div class="pd-h"><i class="pd-grip"></i><b>Toutes les applis</b></div><div class="pd-g">' +
-    PH_APPS.map((a, i) => '<div class="pd-c' + (hid.has(a.id) ? ' pd-off' : '') + '">' + phAppBtn(a.id, i).replace(/ id="phi-[a-z]+"/, '') + '</div>').join('') + '</div><p class="pd-t">Touche pour ouvrir. Maintiens et glisse pour poser sur l\'accueil. Pointillés : pas sur l\'accueil.</p></div>';
-  document.body.appendChild(r); requestAnimationFrame(() => requestAnimationFrame(() => r.classList.add('on')));
+function phDrawerClose(now) { const r = document.getElementById('ph-dr'); if (!r || r._closing) return; if (now) { r._closing = 1; r.remove(); } else phDrawerSettle(r, false); }
+function phDrawer(live) {
+  if (document.getElementById('ph-dr') || !BD) return null; const L = lauState(), hid = new Set(L.hid), r = document.createElement('div'); r.id = 'ph-dr'; r.className = 'ph-dr' + (live ? ' pd-live' : ''); r.style.zIndex = typeof zTop === 'function' ? zTop() : 3000;
+  r.innerHTML = '<div class="pd-bk" style="opacity:0"></div><div class="pd-p" role="dialog" aria-label="Toutes les applis" style="transform:translate3d(0,100%,0)"><div class="pd-h"><i class="pd-grip"></i><b>Toutes les applis</b></div><div class="pd-g">' +
+    PH_APPS.map((a, i) => '<div class="pd-c' + (hid.has(a.id) ? ' pd-off' : '') + '">' + phAppBtn(a.id, i).replace(/ id="phi-[a-z]+"/, '') + '</div>').join('') + '</div><p class="pd-t">Touche pour ouvrir. Maintiens et glisse pour poser sur l\'accueil. Pointillés : pas sur l\'accueil. Glisse vers le bas pour fermer.</p></div>';
+  document.body.appendChild(r); r._p = 0; if (!live) requestAnimationFrame(() => requestAnimationFrame(() => phDrawerSettle(r, true)));
   const g = r.querySelector('.pd-g'); let pp = null, ghost = null, hl = null, last = 0;
   r.querySelector('.pd-bk').addEventListener('click', () => phDrawerClose());
-  { let sy = null; const h = r.querySelector('.pd-h'); h.addEventListener('pointerdown', e => { sy = e.clientY; h.setPointerCapture(e.pointerId); }); h.addEventListener('pointermove', e => { if (sy != null && e.clientY - sy > 40) { sy = null; phDrawerClose(); } }); h.addEventListener('pointerup', () => { sy = null; }); h.addEventListener('click', () => phDrawerClose()); }
-  g.addEventListener('click', e => { const b = e.target.closest('.ph-app'); if (!b || Date.now() - last < 500) return; const id = b.dataset.app; phDrawerClose(); setTimeout(() => phLaunch(id, null), 180); });
+  g.addEventListener('click', e => { const b = e.target.closest('.ph-app'); if (!b || Date.now() - last < 500) return; const id = b.dataset.app; phDrawerClose(); setTimeout(() => phLaunch(id, null), 200); });
   g.addEventListener('pointerdown', e => { const b = e.target.closest('.ph-app'); if (!b || e.button > 0) return; pp = { b, x: e.clientX, y: e.clientY, long: false, t: setTimeout(() => { if (!pp) return; pp.long = true; try { navigator.vibrate && navigator.vibrate(14); } catch (_) { /* rien */ } b.classList.add('ph-hold'); }, 380) }; });
   g.addEventListener('pointermove', e => {
     if (!pp) return; const dd = Math.hypot(e.clientX - pp.x, e.clientY - pp.y);
@@ -7373,14 +7384,30 @@ function phDrawer() {
   });
   const end = cancel => () => { if (!pp) return; clearTimeout(pp.t); const q = pp; pp = null; q.b.classList.remove('ph-hold'); if (q.long) last = Date.now();
     if (ghost) { const gh = ghost, h = hl; ghost = hl = null; gh.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140 }).onfinish = () => gh.remove(); h.remove(); if (!cancel && q.cell) { phPlaceApp(q.b.dataset.app, q.cell); phDrawerClose(true); toast('Posée sur l\'accueil.', true); } else r.classList.remove('pd-drag'); } };
-  g.addEventListener('pointerup', end(false)); g.addEventListener('pointercancel', end(true));
-  g.addEventListener('touchmove', e => { if (pp && pp.long) e.preventDefault(); }, { passive: false }); g.addEventListener('contextmenu', e => e.preventDefault());
+  g.addEventListener('pointerup', end(false)); g.addEventListener('pointercancel', end(true)); g.addEventListener('contextmenu', e => e.preventDefault());
+  /* glisser vers le bas, de n'importe où : le tiroir suit le doigt puis se ferme */
+  let t0 = null;
+  r.addEventListener('touchstart', e => { t0 = null; if (e.touches.length !== 1 || (pp && pp.long) || r._closing) return; const tc = e.touches[0]; t0 = { x: tc.clientX, y: tc.clientY, on: false, ly: tc.clientY, lt: performance.now(), v: 0 }; }, { passive: true });
+  r.addEventListener('touchmove', e => {
+    if (pp && pp.long) { if (e.cancelable) e.preventDefault(); return; } if (!t0) return; const tc = e.touches[0], dy = tc.clientY - t0.y, dx = tc.clientX - t0.x;
+    if (!t0.on) { if (dy > 8 && dy > Math.abs(dx) * 1.1 && g.scrollTop <= 0) { t0.on = true; t0.y = tc.clientY; t0.hp = r.querySelector('.pd-p').offsetHeight || innerHeight; if (pp) { clearTimeout(pp.t); pp = null; } r.classList.add('pd-live'); } else { if (Math.abs(dx) > 14 || dy < -8) t0 = null; return; } }
+    const now = performance.now(); t0.v = (tc.clientY - t0.ly) / Math.max(1, now - t0.lt); t0.ly = tc.clientY; t0.lt = now; if (e.cancelable) e.preventDefault(); phDrawerSet(r, 1 - (tc.clientY - t0.y) / t0.hp);
+  }, { passive: false });
+  const te = () => { if (t0 && t0.on) { last = Date.now(); phNoClick = Date.now(); phDrawerSettle(r, !(r._p < .72 || t0.v > .5)); } t0 = null; };
+  r.addEventListener('touchend', te); r.addEventListener('touchcancel', te);
+  return r;
 }
 function phPullInit() {
   if (!PHONE || document._pdo) return; document._pdo = 1; let sw = null;
-  document.addEventListener('pointerdown', e => { sw = null; if (e.pointerType === 'mouse' || e.button > 0 || S.view !== 'bureau' || phDrag || phSel || document.getElementById('ph-dr') || (typeof phStack !== 'undefined' && phStack.length)) return; if (e.clientY < innerHeight - 150 || e.target.closest('input,textarea,select,.pi,#bd-modal,#modal,#lightbox,.ph-bub')) return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId, go: false }; }, true);
-  document.addEventListener('pointermove', e => { if (!sw || e.pointerId !== sw.id || sw.go) return; if (phDrag || (phPress && phPress.long)) { sw = null; return; } const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (dy < -38 && Math.abs(dx) < -dy * .9) { sw.go = true; if (phPress) { clearTimeout(phPress.t); phPress = null; } phNoClick = Date.now(); phDrawer(); } else if (Math.abs(dx) > 48 || dy > 30) sw = null; }, true);
-  const up = () => { if (sw && sw.go) phNoClick = Date.now(); sw = null; }; document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
+  const free = () => S.view === 'bureau' && !phDrag && !phSel && !document.getElementById('ph-dr') && !(typeof phStack !== 'undefined' && phStack.length) && !document.getElementById('out-pick') && !document.querySelector('#bd-modal:not([hidden])') && !document.querySelector('.ph-bub');
+  document.addEventListener('touchstart', e => { sw = null; if (e.touches.length !== 1 || !free()) return; if (e.target.closest('input,textarea,select,.dk-w,.pi,.ph-wxw,.leaflet-container,#lightbox')) return; const tc = e.touches[0]; sw = { x: tc.clientX, y: tc.clientY, on: false, r: null, ly: tc.clientY, lt: performance.now(), v: 0 }; }, { capture: true, passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!sw) return; if (phDrag || (phPress && phPress.long)) { if (sw.r) { sw.r.remove(); } sw = null; return; } const tc = e.touches[0], dy = tc.clientY - sw.y, dx = tc.clientX - sw.x;
+    if (!sw.on) { if (dy < -10 && -dy > Math.abs(dx) * 1.1) { const r = phDrawer(true); if (!r) { sw = null; return; } sw.on = true; sw.r = r; sw.y = tc.clientY; sw.hp = r.querySelector('.pd-p').offsetHeight || innerHeight; if (phPress) { clearTimeout(phPress.t); phPress = null; } } else { if (Math.abs(dx) > 14 || dy > 12) sw = null; return; } }
+    const now = performance.now(); sw.v = (sw.ly - tc.clientY) / Math.max(1, now - sw.lt); sw.ly = tc.clientY; sw.lt = now; if (e.cancelable) e.preventDefault(); phDrawerSet(sw.r, (sw.y - tc.clientY) / sw.hp);
+  }, { capture: true, passive: false });
+  const up = () => { if (sw && sw.on && sw.r) { phNoClick = Date.now(); phDrawerSettle(sw.r, sw.r._p > .28 || sw.v > .5); } sw = null; };
+  document.addEventListener('touchend', up, true); document.addEventListener('touchcancel', up, true);
 }
 function phHideApp(id) { const L = lauState(), cell = document.querySelector('#ph-grid [data-app="' + id + '"]'); L.items = L.items.filter(it => it !== id); delete L.slot[id]; L.hid.push(id); bdSave(); if (cell && cell.animate) cell.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.4)' }], { duration: 200 }).onfinish = phGridRender; else phGridRender(); }
 function phExtract(fid, id) {   /* sort une appli du dossier ; le dossier disparaît tout seul s'il ne reste qu'une appli */
@@ -7460,7 +7487,7 @@ function phBind() {
     z.addEventListener('contextmenu', e => { e.preventDefault(); if (DESK) { const b = e.target.closest('.ph-app'); if (b) { phNoClick = Date.now(); phSelect(b); } } });
   });
   { const bm = document.getElementById('bd-modal'); if (bm && bm.parentNode !== document.body) document.body.appendChild(bm); }
-  if (PHONE) { const vb = $('#view-bureau'); if (vb && !document.getElementById('ph-pull')) { const pl = document.createElement('div'); pl.id = 'ph-pull'; pl.setAttribute('aria-label', 'Toutes les applis'); pl.addEventListener('click', () => { if (Date.now() - phNoClick > 400) phDrawer(); }); vb.appendChild(pl); } phPullInit(); }
+  if (PHONE) { const vb = $('#view-bureau'); if (vb && !document.getElementById('ph-pull')) { const pl = document.createElement('div'); pl.id = 'ph-pull'; pl.setAttribute('aria-label', 'Toutes les applis'); pl.addEventListener('click', () => { if (Date.now() - phNoClick > 400) phDrawer(false); }); vb.appendChild(pl); } phPullInit(); }
   phGridRender(); phThemeIcon(); if (!document._pho) { document._pho = new MutationObserver(phThemeIcon); document._pho.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] }); }
 }
 /* ---------- page ---------- */
@@ -7576,7 +7603,7 @@ function renderBureau() {
   if (!BD || !S.data) return; const v = $('#view-bureau'); if (!v) return;
   if (!v.dataset.built) {
     v.dataset.built = '1';
-    v.querySelector('.page').innerHTML = (LAU ? '<div class="ph-bar"><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button><button class="ph-gear ph-pia" id="ph-pi-add" type="button" aria-label="Ajouter un post-it" title="Ajouter un post-it"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (LAU ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"' + (LAU ? ' hidden' : '') + '></div></div></div>' +
+    v.querySelector('.page').innerHTML = '<div class="ph-dt" id="ph-dt" aria-label="Date du jour"></div>' + (LAU ? '<div class="ph-bar"><button class="ph-gear ph-star" id="ph-star" type="button" aria-label="Quêtes" title="Quêtes">' + PH_ICO.star.replace(/width="22" height="22"/, 'width="20" height="20"') + '<i class="ph-badge" id="ph-qn"' + (phQn ? '' : ' hidden') + '>' + phQn + '</i></button><button class="ph-gear ph-pia" id="ph-pi-add" type="button" aria-label="Ajouter un post-it" title="Ajouter un post-it"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button><button class="ph-gear ph-theme" id="ph-theme" type="button" aria-label="Mode clair ou sombre"></button></div>' : '') + '<div class="bd-top"><div><h2 id="bd-hello"></h2><p id="bd-date"></p></div><div class="bd-top-r">' + (LAU ? '' : '<button class="btn small soft" type="button" data-bd="mod-reset" title="Remettre les blocs en place automatiquement">Ranger</button><button class="btn small" type="button" data-bd="note-add">+ Post-it</button>') + '<div id="bd-store" class="bd-store"' + (LAU ? ' hidden' : '') + '></div></div></div>' +
       (LAU ? '<div class="ph-grid" id="ph-grid"></div><div class="ph-dock" id="ph-dock"></div>' +
         '<div id="bd-lay" class="bd-lay" hidden></div><div id="bd-hold" hidden><div class="wx-row" id="bd-wx"></div><div id="bd-wx-detail"></div><div id="bd-cal"></div><div id="bd-outs"></div><div id="bd-light"></div><div id="bd-targets"></div><div id="bd-inat"></div><div class="board" id="bd-board"></div></div>'
         : '<div class="bd-lay" id="bd-lay"></div><div class="board" id="bd-board"></div>');
@@ -7586,6 +7613,7 @@ function renderBureau() {
     bdModBuild(); bdModBind(); bdBoardBind(); inatBind(); phBind(); try { syInit(); } catch (_) { /* rien */ }
   }
   if (BD.ui.pos) bdModApplyAll(); else bdAuto();
+  { const dt = $('#ph-dt'); if (dt) { const d = new Date(), z = n => String(n).padStart(2, '0'); dt.innerHTML = '<span>' + z(d.getDate()) + '</span><i>/</i><span>' + z(d.getMonth() + 1) + '</span><i>/</i><span>' + d.getFullYear() + '</span>'; } }
   $('#bd-hello').textContent = bdGreeting(); $('#bd-date').textContent = capFirst(new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
   bdStoreChip(); renderCalendar(); renderOutings(); renderBoard(); renderTargets(); renderWeather();
   if (LAU && !phDrag && !phSel) phGridRender();
@@ -7632,7 +7660,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-27.111';
+const ENC_VERSION = '2026-12-28.112';
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
