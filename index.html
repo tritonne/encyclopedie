@@ -2579,6 +2579,28 @@ html.phone header.top{background:#050807!important}
 .ev-sec{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin-top:4px}.ev-n{margin:0;line-height:1.45}
 .ev-prep{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:16px;padding:14px 16px;background:#c98a4b;color:#fff;font:inherit}.ev-prep small{opacity:.9;font-size:.8rem}
 .ev-acts{display:flex;gap:8px;flex-wrap:wrap}
+.gk-add input,.gr-add input{font:inherit;color:inherit;background:rgba(128,128,128,.12);border:1px solid transparent;border-radius:12px;padding:10px 12px;outline:0}.gk-add input:focus,.gr-add input:focus{border-color:#6b8f71}
+.gr-add{display:flex;gap:8px;margin:2px 0 12px}.gr-add input{flex:1;min-width:0}
+.gr-add button{flex:none;width:46px;border-radius:14px;border:0;background:#6b8f71;color:#fff;font-size:1.6rem;line-height:1;padding:0}
+.gr-rem{display:flex;align-items:center;gap:12px;justify-content:space-between;border-radius:16px;background:rgba(128,128,128,.1);padding:11px 14px;margin:0 0 12px;font-weight:600}
+.gr-sw{flex:none;width:46px;height:28px;border-radius:14px;border:0;background:rgba(128,128,128,.35);position:relative;transition:background .22s;padding:0}
+.gr-sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .22s}
+.gr-sw.on{background:#6b8f71}.gr-sw.on::after{transform:translateX(18px)}
+.gr-it{display:flex;align-items:center;gap:8px;border-radius:16px;background:rgba(128,128,128,.1);margin:0 0 8px;padding:6px 6px 6px 14px;animation:gkIn .24s ease-out;transition:opacity .2s,transform .2s}
+.gr-it.bye,.gk-r.bye{opacity:0;transform:translateX(20px)}
+.gr-t{flex:1;min-width:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:600;padding:8px 0;outline:0}
+.gr-bell,.gr-x{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;background:transparent;color:var(--ink2);font:inherit;padding:0}
+.gr-bell.on{color:#6b8f71;background:rgba(107,143,113,.16)}.gr-x{font-size:1.3rem;line-height:1}.gr-x.sure{width:auto;border-radius:19px;padding:0 12px;font-size:.78rem;color:#d0584a;background:rgba(208,88,74,.14)}
+.gr-empty{text-align:center;padding:18px 0;color:var(--ink2)}
+@keyframes gkIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.gk-w{display:flex;flex-direction:column;gap:6px}.gk-h{display:flex;justify-content:space-between;align-items:baseline}.gk-h b{font-size:.78rem;color:var(--ink2);font-weight:600}
+.gk-r{display:flex;align-items:center;gap:4px;border-radius:14px;background:rgba(128,128,128,.1);transition:opacity .2s,transform .2s;animation:gkIn .22s ease-out}
+.gk-t{flex:1;min-width:0;display:flex;align-items:center;gap:11px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:11px 6px 11px 12px}
+.gk-t i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(128,128,128,.5);display:grid;place-items:center;color:transparent;transition:background .18s,border-color .18s,color .18s}
+.gk-r.on .gk-t i{background:#5aa17a;border-color:#5aa17a;color:#fff}.gk-r.on .gk-t span{text-decoration:line-through;opacity:.55}
+.gk-x{flex:none;width:36px;height:36px;border:0;background:transparent;color:var(--ink2);font-size:1.2rem;padding:0}
+.gk-add{display:flex;gap:8px}.gk-add input{flex:1;min-width:0}.gk-add button{flex:none;width:44px;border-radius:12px;border:0;background:#6b8f71;color:#fff;font-size:1.5rem;line-height:1;padding:0}
+
 .dk-e .dk-et{font-weight:600;font-size:.98rem;line-height:1.2;margin:4px 0 5px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.dk-ep{margin-top:2px}.dk-e{cursor:pointer}
 html.phone .dk-w.dk-e{width:276px;display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 16px}html.phone .dk-w.dk-e .dk-wn{grid-column:1;grid-row:1/4;font-size:1.02rem;font-weight:600;color:var(--ink);max-width:84px;text-align:center;line-height:1.15}html.phone .dk-w.dk-e .dk-et,html.phone .dk-w.dk-e .dk-wl{grid-column:2}html.phone .dk-w.dk-e .dk-et{margin:0 0 2px}
 .mr-d.low{opacity:.65}.mr-st{font-size:.78rem;margin:2px 0 8px;min-height:1.1em}
@@ -6088,7 +6110,7 @@ function bdSave() {
   bdT = setTimeout(async () => {
     try { localStorage.setItem(BD_KEY, JSON.stringify(BD, bdRep)); } catch (_) { /* tant pis */ }
     if (S.fsRoot) { try { if (await bdCanWrite(false)) { await bdWriteFile(); bdStore = 'dossier'; } else bdStore = 'lecture'; } catch (_) { bdStore = 'lecture'; } }
-    bdStoreChip();
+    bdStoreChip(); remSync();
   }, 350);
 }
 async function bdAskRW() {   /* appelé depuis un clic : propose une seule fois d'enregistrer dans le dossier */
@@ -6353,15 +6375,17 @@ function outOpenHtml(o) {
     '<div class="ev-row">' + ico('<rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/>') + '<span><b>' + esc(outWhen(o)) + '</b><small>' + esc(outDuration(o)) + '</small></span></div>' +
     '<div class="ev-row">' + ico('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>') + '<span><b>' + esc(o.place || (o.lat != null ? 'Point choisi sur la carte' : 'Lieu non précisé')) + '</b><small>' + (o.lat != null ? 'Position enregistrée sur ton appareil' : 'Ajoute un point sur la carte pour préparer ta sortie') + '</small></span></div>' +
     (sp ? '<div class="ev-sec">Espèces visées</div><div class="chips">' + sp + '</div>' : '') + (o.note ? '<div class="ev-sec">Notes</div><p class="ev-n">' + esc(o.note).replace(/\n/g, '<br>') + '</p>' : '') +
+    '<div class="gk-w">' + gkHtml(o) + '</div>' +
     '<button type="button" class="ev-prep" data-ev="prep"><b>Comment se préparer</b><small>' + (o.lat != null ? 'iNaturalist · 10 km' : 'Choisis d\'abord le lieu sur la carte') + '</small></button>' +
     '<div class="ev-acts"><button type="button" class="btn small soft" data-ev="widget">' + (onHome ? 'Retirer de l\'accueil' : 'Poser sur l\'accueil') + '</button><button type="button" class="btn small soft" data-ev="done">' + (o.done ? 'Rouvrir' : 'Marquer terminée') + '</button><button type="button" class="btn small soft" data-ev="edit">Modifier</button></div></div>';
 }
 function outOpen(id, from) {
   const o = BD.outings.find(x => x.id === id); if (!o) return;
   const el = phOpen('evt', o.title || 'Sortie', [], { from, tall: false, html: outOpenHtml(o) }); if (!el) { const s = phStack.find(x => x.key === 'evt'); if (s) { s.el.querySelector('.ph-body').innerHTML = outOpenHtml(o); s.el.querySelector('h3').textContent = o.title || 'Sortie'; } return; }
+  gkBind(el, o);
   el.addEventListener('click', e => { const b = e.target.closest('[data-ev]'); if (!b) return; const k = b.dataset.ev, cur = BD.outings.find(x => x.id === id); if (!cur) return;
     if (k === 'edit') outForm(cur);
-    else if (k === 'done') { cur.done = !cur.done; bdSave(); renderCalendar(); renderOutings(); dkWidgets(); el.querySelector('.ph-body').innerHTML = outOpenHtml(cur); }
+    else if (k === 'done') { cur.done = !cur.done; bdSave(); renderCalendar(); renderOutings(); dkWidgets(); el.querySelector('.ph-body').innerHTML = outOpenHtml(cur); gkBind(el, cur); }
     else if (k === 'widget') { BD.ui.wxw = BD.ui.wxw || {}; const key = 'ev:' + id; if (BD.ui.wxw[key]) { delete BD.ui.wxw[key]; toast('Widget retiré de l\'accueil.', true); } else { const n = Object.keys(BD.ui.wxw).length; BD.ui.wxw[key] = PHONE ? { x: Math.max(12, innerWidth - 150 - 14), y: 150 + (n % 5) * 124 } : { x: Math.max(20, innerWidth - 250 - (n % 3) * 20), y: 200 + (n % 4) * 150 }; toast('Widget posé sur l\'accueil : tu peux le déplacer.', true); } bdSave(); dkWidgets(); el.querySelector('.ph-body').innerHTML = outOpenHtml(cur); }
     else if (k === 'prep') { if (cur.lat == null) { toast('Choisis d\'abord le lieu sur la carte (bouton « Modifier »).', true); outForm(cur); return; } outPrep(cur); } });
 }
@@ -6577,11 +6601,12 @@ const PH_APPS = [
   { id: 'wx', n: 'Météo', ico: 'cloud', c: '#4f8fc0' },
   { id: 'carte', n: 'Carte', view: 1, c: '#3f9aa8' }, { id: 'especes', n: 'Espèces', ico: 'help', view: 1, c: '#d08a3c' }, { id: 'arbre', n: 'Arbre', view: 1, c: '#4f9a68' },
   { id: 'cal', n: 'Calendrier', ico: 'cal', c: '#4f8fc0' }, { id: 'light', n: 'Lumière', ico: 'sun', c: '#d9a21f' },   { id: 'notes', n: 'Post-it', ico: 'note', c: '#d8b13a' }, { id: 'inat', n: 'iNaturalist', ico: 'leaf', c: '#5a9a52' },
-  { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'shop', n: 'Shop', ico: 'shop', c: '#c98a4b' }, { id: 'profil', n: 'Profil', ico: PHONE ? 'gear' : 'user', c: '#8a78c0' }
+  { id: 'obs', n: 'Observation', ico: 'mic', c: '#c0584a' }, { id: 'classeur', n: 'Classeur', ico: 'book', c: '#b0689f' }, { id: 'merlin', n: 'Écoute', ico: 'radar', c: '#6b7fb8' }, { id: 'shop', n: 'Shop', ico: 'shop', c: '#c98a4b' }, { id: 'mat', n: 'Matériel', ico: 'pack', c: '#6b8f71' }, { id: 'profil', n: 'Profil', ico: PHONE ? 'gear' : 'user', c: '#8a78c0' }
 ].filter(a => a.id !== 'notes' && (!DESK || (a.id !== 'obs' && a.id !== 'merlin')));
 const PH_PALETTE = ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#8a78c0', '#b0689f', '#c9684e', '#d08a3c', '#d9a21f', '#8aa84a', '#5a9a52', '#3f8f78', '#7a8a92'];
 const PH_PRESETS = { 'Par défaut': null, 'Nature': ['#4f9a68', '#5a9a52', '#3f8f78', '#8aa84a', '#6b9a7a', '#7da05a'], 'Chaud': ['#c9684e', '#d08a3c', '#d9a21f', '#b0689f', '#c47a5a'], 'Océan': ['#3f9aa8', '#4f8fc0', '#6b7fb8', '#5a8fa0', '#4a7fb0'], 'Monochrome': ['#7a8a92'] };
 const PH_ICO = {
+  pack: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6.5V6a3 3 0 0 1 6 0v.5"/><rect x="5" y="6.5" width="14" height="14" rx="4.5"/><path d="M9 13h6M9 16.5h6"/></svg>',
   shop: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 8h13l1 12.5h-15z"/><path d="M9 10.5V7a3 3 0 0 1 6 0v3.5"/></svg>',
   cal: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10.5h17"/><circle cx="8.5" cy="14.5" r="1" fill="currentColor"/><circle cx="12" cy="14.5" r="1" fill="currentColor"/><circle cx="15.5" cy="14.5" r="1" fill="currentColor"/></svg>',
   pin: '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>',
@@ -6655,7 +6680,7 @@ function phOpen(key, title, nodes, o) {
 }
 document.addEventListener('keydown', e => { if (DESK && e.key === 'Escape' && phStack.length && !e.defaultPrevented) { const bm = document.getElementById('bd-modal'), lb = document.getElementById('lightbox'), md = document.getElementById('modal'); if ((bm && !bm.hidden) || (lb && !lb.hidden) || (md && !md.hidden) || /input|textarea/i.test((e.target.tagName || ''))) return; phClose(); } });
 /* PC : fenêtre flottante déplaçable / redimensionnable (même contenu que sur le téléphone) */
-const DK_SIZE = { evt: [460, 640], shop: [520, 700], wx: [560, 640], cal: [470, 560], light: [440, 460], outs: [500, 560], notes: [760, 620], inat: [760, 700], quest: [480, 560], prof: [520, 680], classeur: [560, 680], inmap: [820, 640], carte: [1040, 660], especes: [940, 660], arbre: [940, 660] };
+const DK_SIZE = { evt: [460, 640], shop: [520, 700], mat: [480, 660], wx: [560, 640], cal: [470, 560], light: [440, 460], outs: [500, 560], notes: [760, 620], inat: [760, 700], quest: [480, 560], prof: [520, 680], classeur: [560, 680], inmap: [820, 640], carte: [1040, 660], especes: [940, 660], arbre: [940, 660] };
 let dkN = 0;
 const DK_TITLE = { carte: 'Carte', especes: 'Espèces', arbre: 'Arbre' };
 function dkView(id) {   /* Carte, Espèces, Arbre : la vue entière vit dans une fenêtre */
@@ -6916,6 +6941,7 @@ function phLaunch(id, a) {
   else if (id === 'obs') phObs(a);
   else if (id === 'classeur') phClasseur(a);
   else if (id === 'shop') phShop(a);
+  else if (id === 'mat') phGear(a);
 }
 /* ---- Écoute : micro, spectrogramme en direct et enregistrements (identification des chants : étape suivante) ---- */
 const REC = { stream: null, ctx: null, an: null, raf: 0, mr: null, chunks: [], t0: 0, on: false, last: 0, det: new Map(), sp: null, z: null };
@@ -7237,6 +7263,66 @@ function phShop(from) {
   el.addEventListener('click', e => shopClick(e, el)); el.addEventListener('input', e => shopInput(e, el, false)); el.addEventListener('change', e => shopInput(e, el, true));
   el.querySelector('#shp-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); shopAdd(el); } });
 }
+
+/* ---- Matériel : liste globale (rappel par élément) + check-list de chaque sortie + notifications ---- */
+function gearData() { if (!BD.gear || typeof BD.gear !== 'object') BD.gear = { items: [] }; if (!Array.isArray(BD.gear.items)) BD.gear.items = []; return BD.gear; }
+const GK_OK = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const GR_BELL = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 21h4"/></svg>';
+function gearRender(el) {
+  const D = gearData(), on = BD.ui.rem !== false;
+  el.querySelector('.gr-rem button').classList.toggle('on', on);
+  el.querySelector('.gr-list').innerHTML = D.items.length ? D.items.map(i => '<div class="gr-it" data-id="' + i.id + '"><input class="gr-t" data-gr="t" type="text" value="' + esc(i.t) + '" aria-label="Nom"><button type="button" class="gr-bell' + (i.r !== 0 ? ' on' : '') + '" data-gr="bell" aria-label="Rappel">' + GR_BELL + '</button><button type="button" class="gr-x" data-gr="del" aria-label="Supprimer">×</button></div>').join('') : '<p class="gr-empty">Aucun matériel</p>';
+}
+function gearAdd(el) { const inp = el.querySelector('#gr-in'), v = inp.value.trim(); if (!v) return; gearData().items.push({ id: bdId(), t: v, r: 1 }); inp.value = ''; bdSave(); gearRender(el); }
+function phGear(from) {
+  gearData();
+  const el = phOpen('mat', 'Matériel', [], { from, tall: true, html: '<div class="gr"><div class="gr-add"><input id="gr-in" type="text" enterkeyhint="done" autocomplete="off" placeholder="Ajouter du matériel…" aria-label="Nouveau matériel"><button type="button" data-gr="add" aria-label="Ajouter">+</button></div><div class="gr-rem"><span>Rappels de sortie</span><button type="button" class="gr-sw" data-gr="rem" aria-label="Rappels de sortie"></button></div><div class="gr-list"></div></div>' });
+  if (!el) return; gearRender(el);
+  el.addEventListener('click', e => { const b = e.target.closest('[data-gr]'); if (!b) return; const k = b.dataset.gr, D = gearData(), row = b.closest('.gr-it'), it = row && D.items.find(x => x.id === row.dataset.id);
+    if (k === 'add') gearAdd(el);
+    else if (k === 'rem') { BD.ui.rem = BD.ui.rem === false; bdSave(); gearRender(el); }
+    else if (k === 'bell' && it) { it.r = it.r === 0 ? 1 : 0; b.classList.toggle('on', it.r !== 0); bdSave(); }
+    else if (k === 'del' && it) { if (b.dataset.sure) { row.classList.add('bye'); D.items = D.items.filter(x => x !== it); bdSave(); setTimeout(() => gearRender(el), 200); } else { b.dataset.sure = '1'; b.classList.add('sure'); b.textContent = 'Supprimer ?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.classList.remove('sure'); b.textContent = '×'; } }, 3000); } } });
+  el.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.gr === 't') { const it = gearData().items.find(x => x.id === t.closest('.gr-it').dataset.id); if (it) { const v = t.value.trim(); if (v) { it.t = v; bdSave(); } else t.value = it.t; } } });
+  el.querySelector('#gr-in').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); gearAdd(el); } });
+}
+/* check-list d'une sortie : tout le matériel (sauf ce qui est retiré pour cette sortie) + ce qu'on ajoute rien que pour elle */
+function gkItems(o) { const gx = o.gx || [], pk = o.pk || []; return gearData().items.filter(i => gx.indexOf(i.id) < 0).map(i => ({ id: i.id, t: i.t, r: i.r !== 0, on: pk.indexOf(i.id) >= 0, own: false })).concat((o.xt || []).map(i => ({ id: i.id, t: i.t, r: true, on: pk.indexOf(i.id) >= 0, own: true }))); }
+function gkHtml(o) {
+  const l = gkItems(o), n = l.filter(i => i.on).length;
+  return '<div class="gk-h ev-sec"><span>À emporter</span>' + (l.length ? '<b>' + n + ' / ' + l.length + '</b>' : '') + '</div>' +
+    l.map(i => '<div class="gk-r' + (i.on ? ' on' : '') + '" data-id="' + i.id + '"><button type="button" class="gk-t" data-gk="t"><i>' + GK_OK + '</i><span>' + esc(i.t) + '</span></button><button type="button" class="gk-x" data-gk="x" aria-label="Retirer pour cette sortie">×</button></div>').join('') +
+    '<div class="gk-add"><input type="text" enterkeyhint="done" autocomplete="off" placeholder="Ajouter pour cette sortie…" aria-label="Ajouter pour cette sortie"><button type="button" data-gk="add" aria-label="Ajouter">+</button></div>';
+}
+function gkBind(el, o) {
+  const box = el.querySelector('.gk-w'); if (!box) return; const redraw = () => { const a = box.querySelector('.gk-add input'), v = a ? a.value : '', foc = a && document.activeElement === a; box.innerHTML = gkHtml(o); const b = box.querySelector('.gk-add input'); b.value = v; if (foc) b.focus(); };
+  const add = () => { const inp = box.querySelector('.gk-add input'), v = inp.value.trim(); if (!v) return; (o.xt = o.xt || []).push({ id: bdId(), t: v }); inp.value = ''; bdSave(); redraw(); };
+  box.addEventListener('click', e => { const b = e.target.closest('[data-gk]'); if (!b) return; const k = b.dataset.gk, row = b.closest('.gk-r'), id = row && row.dataset.id;
+    if (k === 'add') { add(); return; }
+    if (k === 't') { o.pk = o.pk || []; const i = o.pk.indexOf(id); if (i >= 0) o.pk.splice(i, 1); else o.pk.push(id); const on = i < 0; row.classList.toggle('on', on); const h = box.querySelector('.gk-h b'); if (h) h.textContent = gkItems(o).filter(x => x.on).length + ' / ' + gkItems(o).length; bdSave(); }
+    else if (k === 'x') { row.classList.add('bye'); if ((o.xt || []).some(x => x.id === id)) o.xt = o.xt.filter(x => x.id !== id); else (o.gx = o.gx || []).push(id); o.pk = (o.pk || []).filter(x => x !== id); bdSave(); setTimeout(redraw, 200); } });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.gk-add input')) { e.preventDefault(); add(); } });
+}
+/* rappels : la veille à 18 h et 2 h avant (ou à 8 h si pas d'heure). Android : alarmes programmées par la coque ; ailleurs : bandeau à l'ouverture. */
+const remHash = s => { let h = 7; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 90000; return h + 100; };
+function remList() {
+  if (!BD || BD.ui.rem === false) return []; const now = Date.now(), r = [];
+  BD.outings.filter(o => o.date && !o.done).forEach(o => {
+    const p = o.date.split('-').map(Number), hm = (o.time || '').match(/^(\d\d):(\d\d)/), at = new Date(p[0], p[1] - 1, p[2], hm ? +hm[1] : 8, hm ? +hm[2] : 0).getTime();
+    const miss = gkItems(o).filter(i => i.r && !i.on).map(i => i.t), what = (o.title || 'Sortie') + (hm ? ' à ' + hm[1] + 'h' + hm[2] : '') + (o.place ? ' · ' + o.place : ''), lst = miss.length ? '\nÀ prendre : ' + miss.slice(0, 14).join(', ') + (miss.length > 14 ? '…' : '') : '', c = remHash(o.id || '') * 2;
+    r.push({ n: c, at: new Date(p[0], p[1] - 1, p[2] - 1, 18, 0).getTime(), t: 'Prochaine sortie demain', x: what + lst });
+    r.push({ n: c + 1, at: at - 2 * 3600e3, t: hm ? 'Prochaine sortie dans 2 h' : 'Sortie aujourd\'hui', x: what + lst });
+  });
+  return r.filter(x => x.at > now).sort((a, b) => a.at - b.at).slice(0, 40);
+}
+let remLast = '';
+function remSync() { try { if (!BD || !window.EncAndroid || typeof EncAndroid.setReminders !== 'function') return; const j = JSON.stringify(remList()); if (j === remLast) return; remLast = j; EncAndroid.setReminders(j); } catch (_) { /* ancienne coque */ } }
+function remBanner() {
+  try { if (!BD || BD.ui.rem === false || window.EncAndroid) return; const t = Date.now(), nx = BD.outings.filter(o => o.date && !o.done).map(o => { const p = o.date.split('-').map(Number), m = (o.time || '').match(/^(\d\d):(\d\d)/); return { o, at: new Date(p[0], p[1] - 1, p[2], m ? +m[1] : 8, m ? +m[2] : 0).getTime() }; }).filter(x => x.at > t - 3600e3 && x.at - t < 36 * 3600e3).sort((a, b) => a.at - b.at)[0]; if (!nx) return;
+    const k = 'enc_rem_' + nx.o.id + '_' + new Date().toISOString().slice(0, 10); if (localStorage.getItem(k)) return; localStorage.setItem(k, '1');
+    const h = Math.round((nx.at - t) / 3600e3), miss = gkItems(nx.o).filter(i => i.r && !i.on).length; toast('Prochaine sortie ' + (h <= 1 ? 'dans moins d\'1 h' : 'dans ' + (h < 24 ? h + ' h' : '1 jour')) + ' : ' + (nx.o.title || 'Sortie') + (miss ? ' · ' + miss + ' à prendre' : ''));
+  } catch (_) { /* rien */ }
+}
 function phFolderHtml(f) { return '<div class="ph-fgrid">' + f.a.map(id => '<div class="ph-fcell"><button type="button" class="ph-app" data-ph="open" data-id="' + id + '" style="--ac:' + phCol(id) + '"><span class="ph-app-i">' + phIcon(id) + '</span><span class="ph-app-n">' + phApp(id).n + '</span></button><button type="button" class="ph-out" data-ph="out" data-id="' + id + '" data-f="' + f.f + '" title="Sortir du dossier" aria-label="Sortir du dossier">↗</button></div>').join('') + '</div>'; }
 function phFolderOpen(fid, from, ren) {
   const f = lauState().items.find(x => typeof x !== 'string' && x.f === fid); if (!f) return;
@@ -7250,7 +7336,7 @@ function phRenameStart(h) {
   let done = false; const fin = () => { if (done) return; done = true; f.n = inp.value.trim() || 'Dossier'; bdSave(); h.textContent = h.dataset.keep || f.n; if (inp.parentNode) inp.replaceWith(h); phGridRender(); };
   inp.addEventListener('blur', fin); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
 }
-const PH_INFO = { shop: 'Ta liste de souhaits : ce que tu veux acheter, les prix, un budget à ne pas dépasser.', classeur: 'Toutes tes observations à noter, gardées jusqu\'à ce que tu les effaces.', obs: 'Dis à voix haute ce que tu viens de voir : l\'appli note l\'espèce, l\'heure et l\'endroit.', wx: 'La météo des villes que tu as ajoutées, heure par heure.', carte: 'Toutes tes observations sur une carte, à filtrer par année, groupe et lieu.', especes: 'Ton encyclopédie : les espèces rangées par groupe, avec leurs fiches et leurs photos.', arbre: 'L\'arbre du vivant : tes espèces classées par famille, à explorer en zoomant.', cal: 'Tes sorties et tes post-it datés, jour par jour.', light: 'Lever et coucher du soleil, heures dorées et phase de la lune.', quest: 'Les espèces dont il te manque encore des étapes de quête.', outs: 'Tes prochaines sorties sur le terrain.', notes: 'Tes post-it, à placer et à colorer.', inat: 'Les espèces vues autour de toi par la communauté iNaturalist.', merlin: 'Reconnaître les chants d\'oiseaux au micro, sans rien envoyer en ligne.', profil: 'Ta photo de profil, les couleurs du thème et les réglages.' };
+const PH_INFO = { mat: 'Ton matériel de sortie : coche-le dans chaque sortie du calendrier et reçois un rappel pour ne rien oublier.', shop: 'Ta liste de souhaits : ce que tu veux acheter, les prix, un budget à ne pas dépasser.', classeur: 'Toutes tes observations à noter, gardées jusqu\'à ce que tu les effaces.', obs: 'Dis à voix haute ce que tu viens de voir : l\'appli note l\'espèce, l\'heure et l\'endroit.', wx: 'La météo des villes que tu as ajoutées, heure par heure.', carte: 'Toutes tes observations sur une carte, à filtrer par année, groupe et lieu.', especes: 'Ton encyclopédie : les espèces rangées par groupe, avec leurs fiches et leurs photos.', arbre: 'L\'arbre du vivant : tes espèces classées par famille, à explorer en zoomant.', cal: 'Tes sorties et tes post-it datés, jour par jour.', light: 'Lever et coucher du soleil, heures dorées et phase de la lune.', quest: 'Les espèces dont il te manque encore des étapes de quête.', outs: 'Tes prochaines sorties sur le terrain.', notes: 'Tes post-it, à placer et à colorer.', inat: 'Les espèces vues autour de toi par la communauté iNaturalist.', merlin: 'Reconnaître les chants d\'oiseaux au micro, sans rien envoyer en ligne.', profil: 'Ta photo de profil, les couleurs du thème et les réglages.' };
 const phSwatches = (cur, id) => PH_PALETTE.map(c => '<button type="button" class="ph-sw' + (c === cur ? ' on' : '') + '" data-ph="setcol" data-id="' + id + '" data-c="' + c + '" style="background:' + c + '" aria-label="' + c + '"></button>').join('');
 function phInfo(id) {
   const a = phApp(id); if (!a) return;
@@ -7679,7 +7765,8 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-29.115';
+const ENC_VERSION = '2026-12-30.116';
+setTimeout(() => { remSync(); remBanner(); }, 4500); setTimeout(remSync, 15000);
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
 function phUpdating(v) {   /* écran « mise à jour » : on voit que ça travaille, puis l'appli redémarre toute seule */
