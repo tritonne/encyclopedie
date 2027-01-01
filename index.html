@@ -1714,7 +1714,7 @@ body.has-banner #view-bureau{padding-top:58px}
 .wx-h{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;background:var(--tint);font-size:.8rem;color:var(--ink2)}
 .wx-h.now{background:var(--teal);color:#fff}.wx-h.now .t,.wx-h.now b{color:#fff}
 .wx-h b{color:var(--ink);font-weight:600}.wx-h .t{color:var(--ink);font-size:1rem;font-weight:600}
-.wx-h .p{color:#4f8fd0;min-height:1em}.wx-h.now .p{color:#cfe4ff}
+.wx-h .p{color:#4f8fd0;min-height:1em;white-space:nowrap}.wx-h .p.z{opacity:.4}.wx-h.now .p{color:#cfe4ff}
 /* lumière */
 .lt-top{display:flex;align-items:center;gap:14px}
 .lt-top strong{display:block}.lt-top span{color:var(--ink2);font-size:.85rem}
@@ -6130,7 +6130,7 @@ const WX_CACHE = {};
 let wxStore = {}; try { wxStore = JSON.parse(localStorage.getItem(WX_KEY) || '{}') || {}; } catch (_) { wxStore = {}; }
 async function wxGet(c) {
   const key = c.lat + ',' + c.lon, hit = WX_CACHE[key]; if (hit && Date.now() - hit.t < 600000) return hit.d;
-  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto&forecast_days=7&wind_speed_unit=kmh';
+  const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + c.lat + '&longitude=' + c.lon + '&current=temperature_2m,weather_code,is_day,wind_speed_10m&hourly=temperature_2m,precipitation,weather_code,wind_speed_10m,cloud_cover,is_day&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_sum&timezone=auto&forecast_days=7&wind_speed_unit=kmh';
   try {
     const r = await fetch(u); if (!r.ok) throw new Error('HTTP ' + r.status); const d = await r.json();
     WX_CACHE[key] = { t: Date.now(), d }; wxStore[key] = { t: Date.now(), d }; try { localStorage.setItem(WX_KEY, JSON.stringify(wxStore)); } catch (_) { /* rien */ }
@@ -6172,9 +6172,9 @@ async function renderWeather() {
       const d = await wxGet(c); c._d = d; const cur = d.current;
       if (open) { el.querySelector('.wx-ico').innerHTML = wxIcon(cur.weather_code, !!cur.is_day, 40); el.querySelector('.wx-temp').textContent = Math.round(cur.temperature_2m) + '°'; }
       else {
-        let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; const n = Math.min(k + 1, d.hourly.time.length - 1), p = d.hourly.precipitation_probability[n];
+        let k = d.hourly.time.indexOf(cur.time ? cur.time.slice(0, 13) + ':00' : ''); if (k < 0) k = 0; const n = Math.min(k + 1, d.hourly.time.length - 1), p = d.hourly.precipitation ? d.hourly.precipitation[n] : null;
         el.querySelector('.wm-ico').innerHTML = wxIcon(cur.weather_code, !!cur.is_day, 38); el.querySelector('.wm-now').textContent = Math.round(cur.temperature_2m) + '° · ' + WX_LAB(cur.weather_code);
-        el.querySelector('.wm-next span').innerHTML = wxIcon(d.hourly.weather_code[n], !!d.hourly.is_day[n], 22) + '<em>' + Math.round(d.hourly.temperature_2m[n]) + '°' + (p ? ' · ' + p + ' %' : '') + '</em>';
+        el.querySelector('.wm-next span').innerHTML = wxIcon(d.hourly.weather_code[n], !!d.hourly.is_day[n], 22) + '<em>' + Math.round(d.hourly.temperature_2m[n]) + '°' + (p ? ' · ' + wxMm(p) : '') + '</em>';
       }
       el.title = WX_LAB(cur.weather_code) + (d._old ? ' (dernière donnée connue)' : '');
     } catch (_) { const t = el.querySelector('.wx-temp,.wm-now'); if (t) t.textContent = '×'; el.title = 'Météo indisponible (pas de connexion ?)'; }
@@ -6182,13 +6182,15 @@ async function renderWeather() {
   if (open) renderWxDetail(); else { const dt = $('#bd-wx-detail'); if (dt) dt.innerHTML = ''; }
   renderLight(); renderInat(); bdAuto(); phWxLabel();
 }
+/* millimètres d'eau : 0,3 mm · 2,4 mm · 12 mm */
+const wxMm = v => (v < 0.05 ? '0' : v < 10 ? (Math.round(v * 10) / 10).toString().replace('.', ',') : String(Math.round(v))) + ' mm';
 function wxHours(d, day, nowH, sel) {
   return d.hourly.time.map((t, k) => ({ t, k })).filter(o => o.t.slice(0, 10) === day).map(o => {
-    const k = o.k, cur = o.t.slice(0, 13) === nowH, p = d.hourly.precipitation_probability[k];
-    return '<div class="wx-h' + (cur ? ' now' : '') + (k === sel ? ' sel' : '') + '" data-k="' + k + '"><b>' + o.t.slice(11, 13) + ' h</b>' + wxIcon(d.hourly.weather_code[k], !!d.hourly.is_day[k], 34) + '<span class="t">' + Math.round(d.hourly.temperature_2m[k]) + '°</span><span class="p" title="Probabilité de pluie">' + (p == null ? '' : p + ' %') + '</span><span class="w" title="Vent">' + Math.round(d.hourly.wind_speed_10m[k]) + ' km/h</span></div>';
+    const k = o.k, cur = o.t.slice(0, 13) === nowH, p = d.hourly.precipitation ? d.hourly.precipitation[k] : null;
+    return '<div class="wx-h' + (cur ? ' now' : '') + (k === sel ? ' sel' : '') + '" data-k="' + k + '"><b>' + o.t.slice(11, 13) + ' h</b>' + wxIcon(d.hourly.weather_code[k], !!d.hourly.is_day[k], 34) + '<span class="t">' + Math.round(d.hourly.temperature_2m[k]) + '°</span><span class="p' + (p ? '' : ' z') + '" title="Précipitations sur l\'heure">' + (p == null ? '' : wxMm(p)) + '</span><span class="w" title="Vent">' + Math.round(d.hourly.wind_speed_10m[k]) + ' km/h</span></div>';
   }).join('');
 }
-function wxSub(d, days, i) { return WX_LAB(d.daily.weather_code[i]) + ' · ' + Math.round(d.daily.temperature_2m_min[i]) + '° / ' + Math.round(d.daily.temperature_2m_max[i]) + '°'; }
+function wxSub(d, days, i) { const r = d.daily.precipitation_sum ? d.daily.precipitation_sum[i] : null; return WX_LAB(d.daily.weather_code[i]) + ' · ' + Math.round(d.daily.temperature_2m_min[i]) + '° / ' + Math.round(d.daily.temperature_2m_max[i]) + '°' + (r ? ' · ' + wxMm(r) : ''); }
 function renderWxDetail() {
   const box = $('#bd-wx-detail'); if (!box || !BD) return; const c = BD.cities[bdSel]; if (!c || !c._d) { box.innerHTML = c ? '<div class="bd-note">Météo indisponible pour le moment. Il faut une connexion internet.</div>' : ''; return; }
   const d = c._d, days = Array.from(new Set(d.hourly.time.map(t => t.slice(0, 10))));
@@ -7765,7 +7767,7 @@ document.addEventListener('DOMContentLoaded', bdBoot); if (document.readyState !
 
 
 /* ---------- application installable + mise à jour de l'interface (seulement quand la page vient d'un site, pas d'un fichier) ---------- */
-const ENC_VERSION = '2026-12-30.116';
+const ENC_VERSION = '2027-01-01.117';
 setTimeout(() => { remSync(); remBanner(); }, 4500); setTimeout(remSync, 15000);
 /* ---- retour Android : ferme d'abord les fenêtres ouvertes ; sur un onglet, double appui pour quitter ---- */
 /* rechargement fiable (dans l'appli Android, location.reload() peut ne rien faire) : on recharge l'adresse avec un paramètre neuf */
